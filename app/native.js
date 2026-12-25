@@ -47,15 +47,15 @@ export async function nativePairStart(device) {
   if (!bridge) return { ok: false, reason: "web" };
   return bridge.pairStart({ host: device.host, platform: device.platform }).then(
     (result) => result,
-    () => ({ ok: false }),
+    (error) => ({ ok: false, reason: String(error?.message || error || "error") }),
   );
 }
 
 export async function nativePairFinish(device, pin = "") {
   const bridge = plugin();
-  if (!bridge) return { ok: true, token: `${device.platform}-token` };
+  if (!bridge) return { ok: false, reason: "Falta verificar el PIN con la TV" };
   return bridge.pairFinish({ host: device.host, platform: device.platform, pin }).then(
     (result) => result,
-    () => ({ ok: false }),
+    (error) => ({ ok: false, reason: String(error?.message || error || "error") }),
   );
 }

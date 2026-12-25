@@ -1,11 +1,25 @@
 import { codesetsFor } from "./catalog.js";
 import { createDevice } from "./store.js";
 
+const PIN_PLATFORMS = new Set(["firetv", "androidtv", "vizio"]);
+
+export function usesPinPair(found) {
+  return found?.pair === "pin" || PIN_PLATFORMS.has(found?.platform);
+}
+
+export function wifiLinked(device) {
+  if (!device || device.transport !== "wifi") return true;
+  if (device.demo) return Boolean(device.token);
+  if (!PIN_PLATFORMS.has(device.platform)) return true;
+  const token = String(device.token || "").trim();
+  return token.length > 0 && token !== `${device.platform}-token` && !token.endsWith("-token");
+}
+
 export function beginWifiPair(found) {
-  if (found.pair === "none") {
+  if (found.pair === "none" && !usesPinPair(found)) {
     return { step: "ready", found, token: `roku-${found.id}` };
   }
-  if (found.pair === "pin") {
+  if (usesPinPair(found)) {
     return { step: "pin", found, pin: found.pin || "" };
   }
   return { step: "approve", found };
@@ -13,6 +27,9 @@ export function beginWifiPair(found) {
 
 export function confirmWifiPair(session, input = "") {
   if (session.step === "approve") {
+    if (usesPinPair(session.found)) {
+      return { ...session, step: "pin", error: "Escribe el PIN de la TV" };
+    }
     return {
       step: "ready",
       found: session.found,
@@ -20,7 +37,10 @@ export function confirmWifiPair(session, input = "") {
     };
   }
   if (session.step === "pin") {
-    if (session.pin && String(input).trim().toUpperCase() !== String(session.pin).toUpperCase()) {
+    const entered = String(input).trim();
+    if (!entered) return { ...session, error: "Escribe el PIN de la TV" };
+    if (!session.pin) return { ...session, error: "Falta verificar el PIN con la TV" };
+    if (entered.toUpperCase() !== String(session.pin).toUpperCase()) {
       return { ...session, error: "PIN incorrecto" };
     }
     return {
@@ -35,7 +55,7 @@ export function confirmWifiPair(session, input = "") {
 export function deviceFromWifi(session, room = "Sala") {
   if (session.step !== "ready") throw new Error("El emparejado Wi-Fi no terminó");
   const found = session.found;
-  return createDevice({
+  const device = createDevice({
     name: found.name,
     room,
     kind: found.kind,
@@ -44,7 +64,10 @@ export function deviceFromWifi(session, room = "Sala") {
     platform: found.platform,
     host: found.host,
     token: session.token,
+    demo: Boolean(found.demo),
   });
+  if (!wifiLinked(device)) throw new Error("La TV no quedó emparejada");
+  return device;
 }
 
 export function beginIrProbe(catalog, kind, brand) {

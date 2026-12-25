@@ -1,18 +1,20 @@
-# MaxController
+# 📱 MaxController
 
 MaxController es un control remoto en el teléfono. Sirve para la TV, el aire acondicionado y la radio o barra de sonido.
 
 No hace falta desinstalar la versión anterior. Si ya tienes MaxController, instala el APK nuevo encima: la app se actualiza y conserva tus dispositivos.
 
-## Qué puedes hacer
+Versión actual: **1.4**.
 
-- Encender, cambiar volumen, moverte por el menú, volver atrás y elegir HDMI.
-- Abrir Netflix, YouTube, Prime Video y otras apps cuando la TV está en la misma Wi-Fi.
-- Subir o bajar la temperatura del aire acondicionado.
-- Guardar varios equipos por habitación: sala, cuarto o patio.
-- Usar modo claro u oscuro.
+## ✨ Qué puedes hacer
 
-## Antes de empezar
+- ⏻ Encender, cambiar volumen, moverte por el menú, volver atrás y elegir HDMI.
+- 📺 Abrir Netflix, YouTube, Prime Video y otras apps cuando la TV está en la misma Wi-Fi.
+- ❄️ Subir o bajar la temperatura del aire acondicionado.
+- 🏠 Guardar varios equipos por habitación: sala, cuarto o patio.
+- 🌙 Usar modo claro u oscuro.
+
+## 📡 Antes de empezar
 
 1. Conecta el teléfono y la TV a la **misma red Wi-Fi**.
 2. Enciende la TV.
@@ -21,7 +23,7 @@ No hace falta desinstalar la versión anterior. Si ya tienes MaxController, inst
 
 La marca sola no alcanza. Una Toshiba, una JVC o una Hisense se controlan por el sistema que traen: Fire TV, Roku, Google TV u otro. MaxController busca ese sistema en la red.
 
-## Instalar o actualizar
+## 📦 Instalar o actualizar
 
 El archivo es `dist/MaxController-debug.apk`.
 
@@ -44,28 +46,32 @@ adb install -r dist/MaxController-debug.apk
 
 Al abrirla después de actualizar, MaxController carga las firmas nuevas solo. En **Firmas** verás la versión del catálogo.
 
-## Primer uso
+## 🚀 Primer uso
 
 1. Abre MaxController.
 2. Toca **Agregar**.
 3. Elige **Escanear Wi-Fi** si la TV es Smart TV, o **Por marca · IR** para TV antigua, aire o radio.
 
-### TV por Wi-Fi
+### 📺 TV por Wi-Fi
 
 1. Espera a que aparezca el equipo.
 2. Tócalo.
 3. Según la TV:
    - **Roku:** entra directo.
-   - **Fire TV, Google TV o Vizio:** escribe el PIN que sale en la pantalla.
+   - **Fire TV:** mira la TV. Tiene que salir un PIN de 4 números. Escríbelo en el teléfono y toca **Confirmar PIN**. Si el código no aparece, toca **Pedir PIN otra vez**.
    - **Samsung o LG:** acepta el aviso en la TV.
 4. Ponle nombre y habitación.
 5. Toca **Guardar y controlar**.
+
+El emparejado Fire TV sirve para cualquier tele que use ese mismo flujo, aunque la marca sea Toshiba, Insignia, Amazon u otra. La app despierta el servicio remoto, pide el PIN y solo guarda la TV cuando el código es correcto.
+
+Si no escribes el PIN, o el PIN no es válido, MaxController no guarda la TV y no la muestra como conectada.
 
 Si no aparece tu TV, confirma que el teléfono y la TV están en la misma red. En Fire TV, el nombre a veces sale genérico: fíjate en la IP y en el sistema, no solo en la palabra Google TV.
 
 En el emulador no hay TVs reales. Ahí puedes usar **Usar red de prueba**.
 
-### Por marca, con infrarrojo
+### 📻 Por marca, con infrarrojo
 
 1. Elige **TV**, **AC** o **Radio**.
 2. Toca la marca.
@@ -79,7 +85,7 @@ Marcas incluidas, entre otras:
 - **AC:** Mirage, Mabe, Midea, LG, Samsung, Hisense, Daikin, Carrier y Frikko.
 - **Radio y audio:** Sony, Bose, JBL, Yamaha, Sonos, Samsung y LG.
 
-## Uso diario
+## 🎮 Uso diario
 
 - **Casa:** tus dispositivos y un acceso rápido a las apps.
 - **Control:** el mando de la TV o del aire.
@@ -88,18 +94,31 @@ Marcas incluidas, entre otras:
 
 El botón de atrás, HDMI y las entradas están en el mando. En el aire, cada cambio reenvía el estado completo: encendido, modo y temperatura.
 
-## Si algo no funciona
+Una Fire TV emparejada se ve con el punto verde y **Wi-Fi**. Si falta el PIN, no aparece como conectada.
+
+## 🛠️ Si algo no funciona
 
 | Qué ves | Qué hacer |
 | --- | --- |
 | No aparece ninguna TV | Misma Wi-Fi, TV encendida, y vuelve a escanear. |
 | Sale una Google TV y la tuya es Fire TV | Entra igual si la IP es la de tu tele. En Fire TV escribe el PIN de la pantalla. |
-| Pide PIN y no lo ves | Mira la TV. En Fire TV el código tiene 4 números. |
+| Pide PIN y no lo ves | Deja la TV encendida en la entrada de Fire TV. Toca **Pedir PIN otra vez** y mira la pantalla: el código tiene 4 números. |
+| El PIN está vacío o es incorrecto | La app se queda en esa pantalla. La TV no se guarda ni queda conectada. |
 | El teléfono no tiene IR | Usa Wi-Fi para Smart TV. Para aire o radio hace falta un teléfono con infrarrojo. |
 | Instalaste encima y sigue la versión vieja | Cierra la app por completo y ábrela otra vez. Las firmas se ponen al día al abrir. |
 | Samsung o LG no obedecen | Acepta el aviso en la TV y vuelve a pulsar el botón. |
 
-## Para quien genera el APK
+## 🧱 Stack
+
+- 🟨 Interfaz y lógica: HTML, CSS y JavaScript.
+- 📱 App Android: Capacitor 9, con el plugin nativo `MaxBridge`.
+- ☕ Nativo: Java, JDK 21, Android SDK, `minSdk` 24 y `compileSdk` 36.
+- 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Roku usa ECP. Samsung y LG usan WebSocket.
+- 📡 Infrarrojo: `ConsumerIrManager` cuando el teléfono tiene emisor.
+- 🧪 Pruebas: `node:test`.
+- 🏗️ APK: Gradle. El archivo sale en `dist/MaxController-debug.apk`.
+
+## 🧰 Para quien genera el APK
 
 Hace falta Node, JDK 21 y Android SDK.
 

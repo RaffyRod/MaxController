@@ -21,6 +21,7 @@ import {
   sendText,
   updateCatalog,
   patternFor,
+  wifiLinked,
 } from "../src/logic/index.js";
 
 test("saved devices survive a reload and become the active remote", () => {
@@ -50,6 +51,19 @@ test("Android TV pairing rejects a wrong PIN and accepts the on-screen code", ()
   assert.equal(session.step, "pin");
   assert.equal(confirmWifiPair(session, "000000").error, "PIN incorrecto");
   assert.equal(confirmWifiPair(session, "a1b2c3").step, "ready");
+});
+
+test("PIN pairing stays disconnected when the code is empty or was never checked", () => {
+  const found = scanNetwork().find((item) => item.platform === "firetv");
+  const session = beginWifiPair({ ...found, pin: "", demo: false });
+  assert.equal(session.step, "pin");
+  assert.equal(confirmWifiPair(session, "").error, "Escribe el PIN de la TV");
+  assert.equal(confirmWifiPair(session, "0000").error, "Falta verificar el PIN con la TV");
+  assert.equal(confirmWifiPair(session, "4821").step, "pin");
+  assert.throws(() => deviceFromWifi(session), /no terminó/);
+  assert.equal(wifiLinked({ transport: "wifi", platform: "firetv", token: "firetv-token" }), false);
+  assert.equal(wifiLinked({ transport: "wifi", platform: "firetv", token: "" }), false);
+  assert.equal(wifiLinked({ transport: "wifi", platform: "firetv", token: "Wj9PP8I" }), true);
 });
 
 test("IR probe tries the next codeset until the TV responds", () => {

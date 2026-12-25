@@ -66,6 +66,7 @@ export function createDevice(input) {
     codesetId: input.codesetId || null,
     host: input.host || null,
     token: input.token || null,
+    demo: Boolean(input.demo),
     acState: input.kind === "ac" ? input.acState || defaultAcState() : null,
     lastSeen: now,
   };

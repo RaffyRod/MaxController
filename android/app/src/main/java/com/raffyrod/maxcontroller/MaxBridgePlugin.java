@@ -88,7 +88,9 @@ public class MaxBridgePlugin extends Plugin {
                 discover(found, "ssdp:all");
                 discover(found, "roku:ecp");
                 discover(found, "urn:dial-multiscreen-org:service:dial:1");
-                for (JSObject device : found.values()) devices.put(device);
+                for (JSObject device : found.values()) {
+                    devices.put(refine(device));
+                }
                 result.put("devices", devices);
                 call.resolve(result);
             } catch (Exception error) {
@@ -108,18 +110,17 @@ public class MaxBridgePlugin extends Plugin {
             String host = call.getString("host", "");
             String platform = call.getString("platform", "");
             try {
-                if ("firetv".equals(platform)) {
-                    http("POST", "http://" + host + ":8009/apps/FireTVRemote", null, null);
-                    http(
-                        "POST",
-                        "https://" + host + ":8080/v1/FireTV/pin/display",
-                        "{\"friendlyName\":\"Pulso\"}",
-                        fireHeaders(null)
-                    );
+                platform = resolvePlatform(host, platform);
+                if ("firetv".equals(platform) || speaksFire(host)) {
+                    platform = "firetv";
+                    showFirePin(host);
                 } else if ("samsung".equals(platform) || "lg".equals(platform)) {
                     websocket(host, platform, null, null);
+                } else if (!"roku".equals(platform)) {
+                    throw new Exception("Esta TV pide un emparejado que todavía no está listo");
                 }
                 result.put("ok", true);
+                result.put("platform", platform);
                 call.resolve(result);
             } catch (Exception error) {
                 result.put("ok", false);
@@ -137,26 +138,56 @@ public class MaxBridgePlugin extends Plugin {
             String platform = call.getString("platform", "");
             String pin = call.getString("pin", "");
             try {
-                String token = platform + "-token";
+                platform = resolvePlatform(host, platform);
+                if (speaksFire(host)) platform = "firetv";
+                String token = "";
                 if ("firetv".equals(platform)) {
+                    String clean = pin == null ? "" : pin.trim();
+                    if (clean.isEmpty()) {
+                        result.put("ok", false);
+                        result.put("reason", "Escribe el PIN de la TV");
+                        call.resolve(result);
+                        return;
+                    }
+                    if (!clean.matches("\\d{4}")) {
+                        result.put("ok", false);
+                        result.put("reason", "PIN incorrecto");
+                        call.resolve(result);
+                        return;
+                    }
                     String body = http(
                         "POST",
                         "https://" + host + ":8080/v1/FireTV/pin/verify",
-                        "{\"pin\":\"" + pin.replace("\"", "") + "\"}",
+                        "{\"pin\":\"" + clean + "\"}",
                         fireHeaders(null)
                     );
                     String parsed = jsonField(body, "description");
-                    if (parsed == null || parsed.isEmpty() || "OK".equals(parsed)) {
+                    if (!realFireToken(parsed)) {
                         result.put("ok", false);
+                        result.put("reason", "PIN incorrecto");
+                        call.resolve(result);
+                        return;
+                    }
+                    if (!fireTokenWorks(host, parsed)) {
+                        result.put("ok", false);
+                        result.put("reason", "La TV no aceptó el emparejado");
                         call.resolve(result);
                         return;
                     }
                     token = parsed;
                 } else if ("samsung".equals(platform) || "lg".equals(platform)) {
                     String paired = websocket(host, platform, null, null);
-                    if (paired != null && !paired.isEmpty()) token = paired;
+                    token = paired != null && !paired.isEmpty() ? paired : platform + "-token";
+                } else if ("roku".equals(platform)) {
+                    token = "roku-" + host;
+                } else {
+                    result.put("ok", false);
+                    result.put("reason", "No pude emparejar esta TV");
+                    call.resolve(result);
+                    return;
                 }
                 result.put("ok", true);
+                result.put("platform", platform);
                 result.put("token", token);
                 call.resolve(result);
             } catch (Exception error) {
@@ -178,10 +209,12 @@ public class MaxBridgePlugin extends Plugin {
             String target = call.getString("target", "");
             String text = call.getString("text", "");
             try {
+                platform = resolvePlatform(host, platform);
+                if (speaksFire(host)) platform = "firetv";
                 if ("roku".equals(platform)) sendRoku(host, command, target, text);
                 else if ("firetv".equals(platform)) sendFire(host, token, command, target, text);
                 else if ("samsung".equals(platform) || "lg".equals(platform)) websocket(host, platform, token, command);
-                else throw new Exception("Plataforma sin control Wi-Fi todavía");
+                else throw new Exception("Esta TV todavía no se puede controlar por Wi-Fi");
                 result.put("ok", true);
                 call.resolve(result);
             } catch (Exception error) {
@@ -207,21 +240,24 @@ public class MaxBridgePlugin extends Plugin {
     }
 
     private void sendFire(String host, String token, String command, String target, String text) throws Exception {
-        http("POST", "http://" + host + ":8009/apps/FireTVRemote", null, null);
+        if (!realFireToken(token)) {
+            throw new Exception("Falta emparejar la Fire TV");
+        }
+        wakeFire(host);
         Map<String, String> headers = fireHeaders(token);
+        String response;
         if ("launch".equals(command)) {
-            http("POST", "https://" + host + ":8080/v1/FireTV/app/" + target, null, headers);
-            return;
+            response = http("POST", "https://" + host + ":8080/v1/FireTV/app/" + target, null, headers);
+        } else if ("text".equals(command)) {
+            response = http("POST", "https://" + host + ":8080/v1/FireTV/text", "{\"text\":\"" + text.replace("\"", "") + "\"}", headers);
+        } else if ("play".equals(command)) {
+            response = http("POST", "https://" + host + ":8080/v1/media?action=play", null, headers);
+        } else {
+            response = http("POST", "https://" + host + ":8080/v1/FireTV?action=" + fireKey(command), null, headers);
         }
-        if ("text".equals(command)) {
-            http("POST", "https://" + host + ":8080/v1/FireTV/text", "{\"text\":\"" + text.replace("\"", "") + "\"}", headers);
-            return;
+        if (response != null && response.toLowerCase(Locale.US).contains("unauthorized")) {
+            throw new Exception("La Fire TV rechazó el control");
         }
-        if ("play".equals(command)) {
-            http("POST", "https://" + host + ":8080/v1/media?action=play", null, headers);
-            return;
-        }
-        http("POST", "https://" + host + ":8080/v1/FireTV?action=" + fireKey(command), null, headers);
     }
 
     private String websocket(String host, String platform, String token, String command) throws Exception {
@@ -276,7 +312,9 @@ public class MaxBridgePlugin extends Plugin {
                 }
                 String body = new String(packet.getData(), 0, packet.getLength(), StandardCharsets.UTF_8);
                 JSObject device = deviceFromSsdp(body, packet.getAddress().getHostAddress());
-                if (device != null) found.put(device.getString("id"), device);
+                if (device == null) continue;
+                JSObject previous = found.get(device.getString("id"));
+                if (previous == null || score(device) >= score(previous)) found.put(device.getString("id"), merge(previous, device));
             }
         }
     }
@@ -289,6 +327,14 @@ public class MaxBridgePlugin extends Plugin {
                 details = body + "\n" + http("GET", location, null, null);
             } catch (Exception ignored) {
                 details = body;
+            }
+        }
+        String friendly = header(body, "X-Friendly-Name");
+        if (friendly != null && !friendly.isEmpty()) {
+            try {
+                details = details + "\n" + new String(Base64.decode(friendly, Base64.DEFAULT), StandardCharsets.UTF_8);
+            } catch (Exception ignored) {
+                details = details + "\n" + friendly;
             }
         }
         String haystack = details.toLowerCase(Locale.US);
@@ -309,7 +355,7 @@ public class MaxBridgePlugin extends Plugin {
             platform = "roku";
             brand = haystack.contains("jvc") ? "JVC" : haystack.contains("tcl") ? "TCL" : haystack.contains("hisense") ? "Hisense" : "Roku";
             pair = "none";
-        } else if (haystack.contains("amazon") || haystack.contains("fire tv") || haystack.contains("firetv") || haystack.contains("aft")) {
+        } else if (isFireTv(haystack)) {
             platform = "firetv";
             brand = haystack.contains("toshiba") ? "Toshiba" : haystack.contains("insignia") ? "Insignia" : haystack.contains("jvc") ? "JVC" : "Fire TV";
             pair = "pin";
@@ -332,7 +378,15 @@ public class MaxBridgePlugin extends Plugin {
         } else {
             return null;
         }
-        if (name == null || name.isEmpty()) name = brand + " " + host;
+        if (name == null || name.isEmpty()) {
+            String decoded = "";
+            try {
+                if (friendly != null && !friendly.isEmpty()) decoded = new String(Base64.decode(friendly, Base64.DEFAULT), StandardCharsets.UTF_8);
+            } catch (Exception ignored) {
+                decoded = "";
+            }
+            name = decoded == null || decoded.isEmpty() ? brand + " " + host : decoded;
+        }
         JSObject device = new JSObject();
         device.put("id", "wifi-" + host);
         device.put("name", name);
@@ -348,27 +402,169 @@ public class MaxBridgePlugin extends Plugin {
     private String http(String method, String url, String body, Map<String, String> headers) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         if (conn instanceof HttpsURLConnection) trustLocal((HttpsURLConnection) conn);
-        conn.setConnectTimeout(1800);
-        conn.setReadTimeout(1800);
+        conn.setConnectTimeout(4000);
+        conn.setReadTimeout(5000);
         conn.setRequestMethod(method);
-        conn.setRequestProperty("Content-Type", "application/json");
+        conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        conn.setRequestProperty("User-Agent", "okhttp/4.10.0");
         if (headers != null) {
             for (Map.Entry<String, String> header : headers.entrySet()) conn.setRequestProperty(header.getKey(), header.getValue());
         }
-        if (body != null) {
+        if (body != null || "POST".equals(method) || "PUT".equals(method)) {
+            byte[] bytes = body == null ? new byte[0] : body.getBytes(StandardCharsets.UTF_8);
             conn.setDoOutput(true);
+            conn.setFixedLengthStreamingMode(bytes.length);
             try (OutputStream out = conn.getOutputStream()) {
-                out.write(body.getBytes(StandardCharsets.UTF_8));
+                out.write(bytes);
             }
         }
-        InputStream stream = conn.getResponseCode() >= 400 ? conn.getErrorStream() : conn.getInputStream();
-        if (stream == null) return "";
+        int status = conn.getResponseCode();
+        InputStream stream = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
         StringBuilder text = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) text.append(line).append('\n');
+        if (stream != null) {
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) text.append(line).append('\n');
+            }
         }
+        if (status >= 400) throw new Exception(text.length() == 0 ? "HTTP " + status : text.toString().trim());
         return text.toString();
+    }
+
+    private boolean isFireTv(String haystack) {
+        return haystack.contains("amazon")
+            || haystack.contains("amazo")
+            || haystack.contains("fire tv")
+            || haystack.contains("firetv")
+            || haystack.contains("aft")
+            || haystack.contains("ftv");
+    }
+
+    private int score(JSObject device) {
+        String platform = device.getString("platform");
+        if ("firetv".equals(platform) || "roku".equals(platform) || "samsung".equals(platform) || "lg".equals(platform) || "vizio".equals(platform)) {
+            return "Toshiba".equals(device.getString("brand")) ? 4 : 3;
+        }
+        return 1;
+    }
+
+    private JSObject merge(JSObject previous, JSObject next) {
+        if (previous == null) return next;
+        if (score(next) > score(previous)) return next;
+        if (score(next) == score(previous) && "Toshiba".equals(next.getString("brand"))) return next;
+        return previous;
+    }
+
+    private JSObject refine(JSObject device) {
+        String host = device.getString("host");
+        String platform = resolvePlatform(host, device.getString("platform"));
+        if (speaksFire(host)) platform = "firetv";
+        device.put("platform", platform);
+        if ("firetv".equals(platform)) {
+            device.put("pair", "pin");
+            if ("Google TV".equals(device.getString("brand"))) device.put("brand", "Fire TV");
+        }
+        return device;
+    }
+
+    private String resolvePlatform(String host, String platform) {
+        if ("firetv".equals(platform) || speaksFire(host)) return "firetv";
+        if ("roku".equals(platform) || "samsung".equals(platform) || "lg".equals(platform) || "vizio".equals(platform)) {
+            return platform;
+        }
+        try {
+            http("POST", "http://" + host + ":8009/apps/FireTVRemote", null, null);
+            if (speaksFire(host)) return "firetv";
+        } catch (Exception ignored) {
+            return platform;
+        }
+        return platform;
+    }
+
+    private boolean speaksFire(String host) {
+        try {
+            String xml = http("GET", "http://" + host + ":8009/apps/FireTVRemote", null, null);
+            return xml != null && xml.toLowerCase(Locale.US).contains("firetvremote");
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private boolean realFireToken(String token) {
+        if (token == null) return false;
+        String value = token.trim();
+        return !value.isEmpty()
+            && !"OK".equalsIgnoreCase(value)
+            && !value.endsWith("-token")
+            && !value.toLowerCase(Locale.US).contains("unauthorized");
+    }
+
+    private boolean fireTokenWorks(String host, String token) {
+        try {
+            String status = http("GET", "https://" + host + ":8080/v1/FireTV/status", null, fireHeaders(token));
+            if (status != null && !status.toLowerCase(Locale.US).contains("unauthorized")) return true;
+        } catch (Exception ignored) {
+            // Some firmware answers the paired token on the app list instead of status.
+        }
+        try {
+            String apps = http("GET", "https://" + host + ":8080/v1/FireTV/appsV2", null, fireHeaders(token));
+            return apps != null && !apps.toLowerCase(Locale.US).contains("unauthorized");
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private void wakeFire(String host) throws Exception {
+        startFireRemote(host);
+        long end = System.currentTimeMillis() + 8000;
+        while (System.currentTimeMillis() < end) {
+            if (fireRemoteRunning(host)) return;
+            Thread.sleep(400);
+        }
+    }
+
+    private void startFireRemote(String host) throws Exception {
+        try {
+            http("POST", "http://" + host + ":8009/apps/FireTVRemote", null, null);
+        } catch (Exception first) {
+            Thread.sleep(400);
+            http("POST", "http://" + host + ":8009/apps/FireTVRemote", null, null);
+        }
+    }
+
+    private boolean fireRemoteRunning(String host) {
+        try {
+            String xml = http("GET", "http://" + host + ":8009/apps/FireTVRemote", null, null);
+            return xml != null && xml.toLowerCase(Locale.US).contains("<state>running</state>");
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private void showFirePin(String host) throws Exception {
+        wakeFire(host);
+        Thread.sleep(4000);
+        String shown = requestFirePin(host);
+        if (shown != null && shown.toLowerCase(Locale.US).contains("ok") && fireRemoteRunning(host)) return;
+        Thread.sleep(1200);
+        wakeFire(host);
+        Thread.sleep(4000);
+        shown = requestFirePin(host);
+        if (shown == null || !shown.toLowerCase(Locale.US).contains("ok")) {
+            throw new Exception("La TV no mostró el PIN");
+        }
+        if (!fireRemoteRunning(host)) {
+            throw new Exception("La Fire TV no abrió la pantalla del PIN");
+        }
+    }
+
+    private String requestFirePin(String host) throws Exception {
+        return http(
+            "POST",
+            "https://" + host + ":8080/v1/FireTV/pin/display",
+            "{\"friendlyName\":\"MaxController\"}",
+            fireHeaders(null)
+        );
     }
 
     private void trustLocal(HttpsURLConnection conn) throws Exception {

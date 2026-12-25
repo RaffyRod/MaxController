@@ -16,6 +16,8 @@ export {
   beginWifiPair,
   confirmWifiPair,
   deviceFromWifi,
+  usesPinPair,
+  wifiLinked,
   beginIrProbe,
   answerIrProbe,
   deviceFromIr,

@@ -75,5 +75,5 @@ export const DEMO_NETWORK = [
 ];
 
 export function scanNetwork(network = DEMO_NETWORK) {
-  return network.map((item) => ({ ...item }));
+  return network.map((item) => ({ ...item, demo: true }));
 }
