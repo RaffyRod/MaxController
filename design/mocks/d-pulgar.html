@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pulso · D Pulgar</title>
+    <link rel="stylesheet" href="_proto.css" />
+    <style>
+      :root {
+        --bg: #eef2f8;
+        --surface: #ffffff;
+        --nav: #ffffff;
+        --line: #d5deea;
+        --text: #152033;
+        --muted: #5d6b80;
+        --accent: #2563eb;
+        --accent-ink: #ffffff;
+        --accent-soft: #dbe7ff;
+      }
+      .dock {
+        position: sticky;
+        bottom: 0;
+        background: linear-gradient(180deg, transparent, var(--bg) 18%);
+        padding-top: 8px;
+      }
+      .big {
+        min-height: 64px;
+        font-size: 18px;
+        border-radius: 20px;
+      }
+      .switcher {
+        display: flex;
+        gap: 8px;
+        overflow: auto;
+        padding: 4px 0 10px;
+      }
+      .switcher button {
+        min-width: 132px;
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .switcher button.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    </style>
+  </head>
+  <body data-start="tv">
+    <div class="app">
+      <header class="top">
+        <div class="brand">Pulso</div>
+        <button class="icon-btn" data-go="home" aria-label="Guardados">☰</button>
+      </header>
+      <div class="stage">
+        <section class="screen" data-screen="tv">
+          <div class="switcher">
+            <button class="on" data-go="tv"><b>TV sala</b><div class="meta">Wi-Fi</div></button>
+            <button data-go="ac"><b>AC cuarto</b><div class="meta">IR</div></button>
+            <button data-go="add"><b>+ Nuevo</b><div class="meta">Escanear</div></button>
+          </div>
+          <div class="remote">
+            <button class="power" data-press="Power">⏻</button>
+            <div class="dpad">
+              <span></span><button data-press="Arriba">▲</button><span></span>
+              <button data-press="Izquierda">◀</button>
+              <button class="ok" data-press="OK">OK</button>
+              <button data-press="Derecha">▶</button>
+              <span></span><button data-press="Abajo">▼</button><span></span>
+            </div>
+            <div class="dock" style="width:min(360px,100%)">
+              <div class="grid-2">
+                <button class="btn big" data-press="Vol +">Vol +</button>
+                <button class="btn ghost big" data-press="Vol −">Vol −</button>
+                <button class="btn ghost big" data-press="Atrás">Atrás</button>
+                <button class="btn ghost big" data-press="Home">Home</button>
+              </div>
+              <button class="btn ghost block" style="margin-top:8px" data-sheet="1">Desliza para más</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="ac">
+          <div class="switcher">
+            <button data-go="tv"><b>TV sala</b><div class="meta">Wi-Fi</div></button>
+            <button class="on" data-go="ac"><b>AC cuarto</b><div class="meta">IR</div></button>
+          </div>
+          <div class="remote">
+            <p class="muted">Apunta al equipo · un toque envía todo el estado</p>
+            <div class="ac-dial">
+              <div>
+                <div class="temp">24°</div>
+                <div class="row" style="justify-content:center">
+                  <button class="btn big" data-press="24→23">−</button>
+                  <button class="btn big" data-press="24→25">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2" style="width:min(360px,100%)">
+              <button class="btn big" data-press="Frío">Frío</button>
+              <button class="btn ghost big" data-press="Calor">Calor</button>
+              <button class="btn ghost big" data-press="Fan">Fan</button>
+              <button class="power" data-press="AC off" style="width:100%; border-radius:20px">⏻</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="home">
+          <h1 class="h1">Guardados</h1>
+          <p class="muted">Cárgalos y controla. El empareje queda hecho.</p>
+          <div class="stack" style="margin-top:12px">
+            <button class="device" data-go="tv"><div class="avatar">📺</div><div><b>TV sala</b><div class="meta">Reconectar automático</div></div><span>›</span></button>
+            <button class="device" data-go="ac"><div class="avatar">❄️</div><div><b>AC cuarto</b><div class="meta">Firma Mabe-04</div></div><span>›</span></button>
+            <button class="btn" data-go="add">Agregar otro</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="add">
+          <h1 class="h1">Alta rápida</h1>
+          <div class="stack">
+            <button class="btn big" data-go="scan">Escanear Wi-Fi</button>
+            <button class="btn ghost big" data-go="marca">Elegir marca IR</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="scan">
+          <h1 class="h1">Cerca de ti</h1>
+          <div class="scan">📶</div>
+          <button class="found" data-go="pair"><div class="avatar">📺</div><div><b>Samsung sala</b><div class="meta">Aceptar en TV</div></div><span>OK</span></button>
+        </section>
+
+        <section class="screen" data-screen="marca">
+          <h1 class="h1">Marca</h1>
+          <div class="grid-2">
+            <button class="tile big" data-go="probar">Samsung</button>
+            <button class="tile" data-go="probar">LG</button>
+            <button class="tile" data-go="probar">Mabe</button>
+            <button class="tile" data-go="probar">TCL</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="pair">
+          <h1 class="h1">Acepta en la TV</h1>
+          <button class="btn big block" data-go="guardar">Listo, guardar</button>
+        </section>
+
+        <section class="screen" data-screen="probar">
+          <h1 class="h1">Prueba Power</h1>
+          <button class="power" style="display:block;margin:20px auto" data-press="IR">⏻</button>
+          <button class="btn big block" data-go="guardar">Sí, funciona</button>
+          <button class="btn ghost block" style="margin-top:8px" data-press="Otro código">No, siguiente</button>
+        </section>
+
+        <section class="screen" data-screen="guardar">
+          <h1 class="h1">Nombre corto</h1>
+          <label class="field">Cómo lo vas a llamar<input value="TV sala" /></label>
+          <button class="btn big block" style="margin-top:12px" data-go="tv">Guardar</button>
+        </section>
+
+        <section class="screen" data-screen="firmas">
+          <h1 class="h1">Firmas</h1>
+          <div class="card" style="padding:16px">
+            <b>Pack 2026.12.1</b>
+            <p class="muted">Actualiza códigos sin reinstalar el APK.</p>
+            <button class="btn big block" data-press="Actualizando firmas">Actualizar ahora</button>
+          </div>
+          <button class="btn ghost block" style="margin-top:10px" data-go="tv">Volver al control</button>
+        </section>
+      </div>
+      <nav class="nav">
+        <button data-go="tv" data-nav="tv">▣<span>Control</span></button>
+        <button data-go="home" data-nav="home">★<span>Míos</span></button>
+        <button data-go="add" data-nav="add">＋<span>Alta</span></button>
+        <button data-go="firmas" data-nav="firmas">↻<span>Firmas</span></button>
+      </nav>
+    </div>
+    <div class="backdrop" data-close-sheet></div>
+    <div class="sheet">
+      <b>Más</b>
+      <div class="grid-3">
+        <button class="key" data-press="Mute">Mute</button>
+        <button class="key" data-press="Fuente">Fuente</button>
+        <button class="key" data-press="Teclado">ABC</button>
+        <button class="key" data-press="1">1</button>
+        <button class="key" data-press="2">2</button>
+        <button class="key" data-press="3">3</button>
+      </div>
+      <button class="btn ghost" data-close-sheet>Cerrar</button>
+    </div>
+    <div class="toast"></div>
+    <script src="_proto.js"></script>
+  </body>
+</html>

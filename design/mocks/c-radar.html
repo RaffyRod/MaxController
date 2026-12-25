@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pulso · C Radar</title>
+    <link rel="stylesheet" href="_proto.css" />
+    <style>
+      :root {
+        --bg: #071018;
+        --surface: #10202c;
+        --nav: #0b1720;
+        --line: #1e3444;
+        --text: #e9f6ff;
+        --muted: #8aa4b5;
+        --accent: #b8f255;
+        --accent-ink: #10200a;
+        --accent-soft: #1d3a22;
+      }
+      .stat {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .stat .card { padding: 12px; text-align: center; }
+      .stat b { display: block; font-size: 22px; color: var(--accent); }
+    </style>
+  </head>
+  <body data-start="scan">
+    <div class="app">
+      <header class="top">
+        <div class="brand">Pulso</div>
+        <button class="icon-btn" data-go="firmas">↻</button>
+      </header>
+      <div class="stage">
+        <section class="screen" data-screen="scan">
+          <p class="muted">En vivo · Wi-Fi + IR + BT</p>
+          <h1 class="h1">Radar de la casa</h1>
+          <div class="scan">◎</div>
+          <div class="stat">
+            <div class="card"><b>2</b><span class="muted">Wi-Fi</span></div>
+            <div class="card"><b>1</b><span class="muted">IR listo</span></div>
+            <div class="card"><b>1</b><span class="muted">BT</span></div>
+          </div>
+          <div class="stack">
+            <button class="found" data-go="pair">
+              <div class="avatar">📺</div>
+              <div><b>Google TV · TCL</b><div class="meta">mDNS · PIN de 6</div></div>
+              <span>Pair</span>
+            </button>
+            <button class="found" data-go="guardar">
+              <div class="avatar">📺</div>
+              <div><b>Roku Stick</b><div class="meta">ECP · sin PIN</div></div>
+              <span>Guardar</span>
+            </button>
+            <button class="found" data-go="marca">
+              <div class="avatar">❄️</div>
+              <div><b>AC no aparece en red</b><div class="meta">Camino IR · elegir marca</div></div>
+              <span>IR</span>
+            </button>
+          </div>
+          <p class="muted">Si no ves la TV: misma Wi-Fi, no red de invitados, permiso de red local.</p>
+        </section>
+
+        <section class="screen" data-screen="home">
+          <h1 class="h1">Guardados</h1>
+          <p class="muted">Se cargan sin volver a escanear.</p>
+          <div class="stack" style="margin-top:12px">
+            <button class="device" data-go="tv"><div class="avatar">📺</div><div><b>TCL Google TV</b><div class="meta">Certificado guardado</div></div><span class="dot"></span></button>
+            <button class="device" data-go="ac"><div class="avatar">❄️</div><div><b>AC Mabe</b><div class="meta">Firma IR #4</div></div><span class="dot"></span></button>
+            <button class="btn" data-go="scan">Escanear de nuevo</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="marca">
+          <h1 class="h1">Marca IR</h1>
+          <label class="field">Filtrar<input placeholder="Escribe la marca" /></label>
+          <div class="grid-2" style="margin-top:12px">
+            <button class="tile" data-go="probar">Mabe</button>
+            <button class="tile" data-go="probar">Samsung</button>
+            <button class="tile" data-go="probar">LG</button>
+            <button class="tile" data-go="probar">Panasonic</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="probar">
+          <h1 class="h1">Firma candidata</h1>
+          <p class="muted">Set Mabe-AC-04 · apunta y prueba</p>
+          <button class="power" style="display:block;margin:20px auto" data-press="Enviar firma 04">⏻</button>
+          <div class="row" style="justify-content:center">
+            <button class="btn" data-go="guardar">Funciona</button>
+            <button class="btn ghost" data-press="Siguiente firma">Otra</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="pair">
+          <h1 class="h1">Código en la TV</h1>
+          <p class="muted">Google TV muestra 6 caracteres.</p>
+          <label class="field">Código<input placeholder="A1B2C3" /></label>
+          <button class="btn block" style="margin-top:12px" data-go="guardar">Confirmar</button>
+        </section>
+
+        <section class="screen" data-screen="guardar">
+          <h1 class="h1">Guardar hallazgo</h1>
+          <div class="stack">
+            <label class="field">Nombre<input value="TCL Google TV" /></label>
+            <label class="field">Habitación<select><option>Sala</option><option>Cuarto</option></select></label>
+            <button class="btn" data-go="tv">Guardar y abrir control</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="tv">
+          <div class="remote">
+            <b>TCL Google TV</b>
+            <div class="dpad">
+              <span></span><button data-press="Arriba">▲</button><span></span>
+              <button data-press="Izquierda">◀</button>
+              <button class="ok" data-press="OK">OK</button>
+              <button data-press="Derecha">▶</button>
+              <span></span><button data-press="Abajo">▼</button><span></span>
+            </div>
+            <div class="grid-3" style="width:min(320px,100%)">
+              <button class="key" data-press="Vol +">Vol +</button>
+              <button class="key" data-press="Home">Home</button>
+              <button class="key" data-press="Vol −">Vol −</button>
+            </div>
+            <button class="btn ghost" data-go="home">Dispositivos guardados</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="ac">
+          <div class="remote">
+            <h1 class="h1">AC Mabe</h1>
+            <div class="ac-dial"><div><div class="temp">23°</div><div class="meta">firma guardada</div></div></div>
+            <button class="btn" data-press="Enviar estado AC">Enviar</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="firmas">
+          <h1 class="h1">Actualizar radar</h1>
+          <div class="card" style="padding:16px">
+            <b>Paquete de firmas</b>
+            <p class="muted">Nube propia · 2026.12.1 · hash verificado</p>
+            <div class="progress"><i style="width:40%"></i></div>
+            <button class="btn" style="margin-top:12px" data-press="Pack 2026.12.2 listo">Descargar pack nuevo</button>
+          </div>
+          <p class="muted">Si el servidor cae, el último pack local sigue funcionando. Por eso SURE se rompió cuando cerró su nube.</p>
+        </section>
+      </div>
+      <nav class="nav">
+        <button data-go="scan" data-nav="scan">◎<span>Radar</span></button>
+        <button data-go="home" data-nav="home">★<span>Guardados</span></button>
+        <button data-go="tv" data-nav="tv">▣<span>Control</span></button>
+        <button data-go="firmas" data-nav="firmas">↻<span>Firmas</span></button>
+      </nav>
+    </div>
+    <div class="toast"></div>
+    <script src="_proto.js"></script>
+  </body>
+</html>

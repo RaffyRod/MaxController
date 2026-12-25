@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MaxController</string>
+    <string name="title_activity_main">MaxController</string>
+    <string name="package_name">com.raffyrod.maxcontroller</string>
+    <string name="custom_url_scheme">com.raffyrod.maxcontroller</string>
+</resources>
