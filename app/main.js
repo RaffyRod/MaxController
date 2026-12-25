@@ -18,9 +18,11 @@ import {
   updateCatalog,
   upsertDevice,
   usesPinPair,
+  pinHint,
+  pinReady,
   wifiLinked,
 } from "../src/logic/index.js";
-import { isNativeApp, nativeCapabilities, nativeCommand, nativePairFinish, nativePairStart, nativeScan, nativeTransmit } from "./native.js";
+import { isNativeApp, nativeCapabilities, nativeCheckLink, nativeCommand, nativePairFinish, nativePairStart, nativeScan, nativeTransmit } from "./native.js";
 
 const storage = window.localStorage;
 const app = document.querySelector(".app");
@@ -34,6 +36,7 @@ let pendingDevice = null;
 let irKind = "tv";
 let foundDevices = [];
 let caps = { native: false, ir: false };
+let scanSeq = 0;
 
 const COMMANDS = {
   "Vol +": "vol-up",
@@ -105,6 +108,10 @@ function current() {
 function openDevice(device) {
   state = setActiveDevice(state, device.id);
   persist();
+  if (device.transport === "wifi" && !wifiLinked(device)) {
+    startRescan();
+    return;
+  }
   show(device.kind === "ac" ? "ac" : "tv");
 }
 
@@ -116,6 +123,10 @@ function renderHome() {
     if (!tv) {
       session.innerHTML = `<div><b>Sin TV</b><div class="meta">Agrega un dispositivo</div></div><span class="btn">Agregar</span>`;
       session.dataset.go = "add";
+    } else if (!wifiLinked(tv)) {
+      session.innerHTML = `<div><b>${tv.name}</b><div class="meta">${linkMeta(tv)}</div></div><span class="btn">Emparejar</span>`;
+      session.dataset.go = "scan";
+      delete session.dataset.device;
     } else {
       session.innerHTML = `<div><b>${tv.name}</b><div class="meta">${linkMeta(tv)}</div></div><span class="btn">Controlar</span>`;
       session.dataset.device = tv.id;
@@ -134,7 +145,9 @@ function renderHome() {
           ? `<span class="dot"></span> IR · ${device.acState?.temp ?? 24}°`
           : linkMeta(device, false);
       const icon = device.kind === "ac" ? "❄️" : device.kind === "audio" ? "🔊" : "📺";
-      return `<button class="device" data-device="${device.id}"><div class="avatar">${icon}</div><div><b>${device.name}</b><div class="meta">${detail}</div></div><span class="go-ctl">Abrir</span></button>`;
+      const action = device.transport === "wifi" && !wifiLinked(device) ? "Emparejar" : "Abrir";
+      const target = action === "Emparejar" ? `data-go="scan"` : `data-device="${device.id}"`;
+      return `<button class="device" ${target}><div class="avatar">${icon}</div><div><b>${device.name}</b><div class="meta">${detail}</div></div><span class="go-ctl">${action}</span></button>`;
     })
     .join("");
 }
@@ -154,6 +167,8 @@ function renderControl() {
   if (meta) {
     meta.innerHTML = device ? linkMeta(device) : "Agrega una TV";
   }
+  const rescan = document.querySelector("#tv-rescan");
+  if (rescan) rescan.hidden = device?.transport !== "wifi";
   const acTitle = document.querySelector('[data-screen="ac"] .h1');
   const temp = document.querySelector('[data-screen="ac"] .temp');
   if (device?.kind === "ac") {
@@ -166,7 +181,7 @@ function scanButtons(items) {
   return items
     .map((item) => {
       const hint = item.pair === "pin" ? "Pide PIN" : item.pair === "none" ? "Sin PIN" : "Aceptar en TV";
-      const platform = item.platform === "firetv" ? "Fire TV" : item.platform === "roku" ? "Roku" : item.brand;
+      const platform = item.platform === "firetv" ? "Fire TV" : item.platform === "roku" ? "Roku" : item.platform === "androidtv" ? "Google TV" : item.platform === "vizio" ? "Vizio" : item.brand;
       return `<button class="found" data-found="${item.id}"><div class="avatar">📺</div><div><b>${item.name}</b><div class="meta">${platform} · ${hint} · ${item.host || ""}</div></div><span>›</span></button>`;
     })
     .join("");
@@ -175,18 +190,46 @@ function scanButtons(items) {
 async function renderScan(useDemo = false) {
   const list = document.querySelector("#scan-list");
   if (!list) return;
+  const seq = ++scanSeq;
   list.innerHTML = `<p class="muted">Buscando TV en la red…</p>`;
   if (!isNativeApp() || useDemo) {
     foundDevices = scanNetwork();
   } else {
-    foundDevices = await nativeScan();
+    const hosts = state.devices.map((device) => device.host).filter(Boolean);
+    foundDevices = await nativeScan(hosts);
+    foundDevices = foundDevices.map((item) => {
+      const saved = state.devices.find((device) => device.host && device.host === item.host);
+      return saved ? { ...item, name: saved.name, brand: saved.brand || item.brand } : item;
+    });
   }
+  if (seq !== scanSeq) return;
   const demo = `<button class="btn ghost block" id="scan-demo">Usar red de prueba</button>`;
   if (!foundDevices.length) {
     list.innerHTML = `<p class="muted">No encontré TV en esta red.</p>${demo}`;
     return;
   }
   list.innerHTML = `${scanButtons(foundDevices)}${isNativeApp() ? demo : ""}`;
+}
+
+async function refreshLinks() {
+  if (!isNativeApp()) return;
+  let changed = false;
+  const devices = [];
+  for (const device of state.devices) {
+    if (device.transport === "wifi" && ["firetv", "androidtv", "vizio"].includes(device.platform) && device.token && !device.demo) {
+      const linked = await nativeCheckLink(device);
+      if (!linked) {
+        devices.push({ ...device, token: null });
+        changed = true;
+        continue;
+      }
+    }
+    devices.push(device);
+  }
+  if (!changed) return;
+  state = { ...state, devices };
+  persist();
+  render();
 }
 
 function renderBrands() {
@@ -212,7 +255,7 @@ function renderPair() {
     copy.textContent = pin
       ? wifiSession.pin
         ? `La TV muestra ${wifiSession.pin}.`
-        : "Mira la TV. Debe salir un PIN de 4 números."
+        : pinHint(wifiSession.found)
       : wifiSession.step === "ready"
         ? "Listo para guardar."
         : "Acepta el aviso en la pantalla.";
@@ -220,6 +263,14 @@ function renderPair() {
   if (field) field.hidden = !pin;
   if (confirm) confirm.textContent = pin ? "Confirmar PIN" : "Ya acepté";
   if (retry) retry.hidden = !pin || Boolean(wifiSession.pin);
+  const input = document.querySelector("#pin-input");
+  if (input && pin) {
+    const android = wifiSession.found?.platform === "androidtv";
+    input.maxLength = android ? 6 : 4;
+    input.inputMode = android ? "text" : "numeric";
+    input.autocapitalize = android ? "characters" : "off";
+    input.placeholder = android ? "Código de 6" : "PIN de 4 números";
+  }
 }
 
 function renderProbe() {
@@ -333,6 +384,22 @@ function ensureChrome() {
   });
 }
 
+function pairLost(reason) {
+  return /unauthorized|invalid client token|missing client token|ya no reconoce|Falta emparejar/i.test(String(reason || ""));
+}
+
+function forgetPair(device) {
+  if (!device) return;
+  state = upsertDevice(state, { ...device, token: null });
+  persist();
+  render();
+}
+
+async function startRescan() {
+  show("scan");
+  await renderScan();
+}
+
 async function dispatch(device, payload) {
   if (!caps.native || !device) return;
   if (device.transport === "ir") {
@@ -343,7 +410,15 @@ async function dispatch(device, payload) {
   }
   if (device.transport === "wifi") {
     const sent = await nativeCommand(payload);
-    if (!sent.ok) toast(sent.reason || "La TV no respondió por Wi-Fi");
+    if (!sent.ok) {
+      if (pairLost(sent.reason)) {
+        forgetPair(device);
+        toast("Hay que emparejar la TV otra vez");
+        await startRescan();
+        return;
+      }
+      toast(sent.reason || "La TV no respondió por Wi-Fi");
+    }
   }
 }
 
@@ -417,7 +492,7 @@ document.addEventListener("click", async (e) => {
           return;
         }
         if (started.platform) found.platform = started.platform;
-        if (started.platform === "firetv") found.pair = "pin";
+        if (started.platform === "firetv" || started.platform === "androidtv" || started.platform === "vizio") found.pair = "pin";
         wifiSession = beginWifiPair(found);
       }
       show("pair");
@@ -443,6 +518,10 @@ document.addEventListener("click", async (e) => {
     renderScan(true);
     return;
   }
+  if (e.target.closest("#scan-again") || e.target.closest("#tv-rescan") || e.target.closest("#add-rescan")) {
+    await startRescan();
+    return;
+  }
   const deviceBtn = e.target.closest("[data-device]");
   if (deviceBtn) {
     const device = state.devices.find((item) => item.id === deviceBtn.dataset.device);
@@ -465,6 +544,13 @@ document.addEventListener("click", async (e) => {
     if (usesPinPair(wifiSession.found) && !String(pin).trim()) {
       toast("Escribe el PIN de la TV");
       return;
+    }
+    if (usesPinPair(wifiSession.found) && isNativeApp() && !wifiSession.found.demo && !wifiSession.found.pin) {
+      const formatError = pinReady(wifiSession.found, pin);
+      if (formatError) {
+        toast(formatError);
+        return;
+      }
     }
     if (isNativeApp() && !wifiSession.found.demo && !wifiSession.found.pin) {
       const paired = await nativePairFinish(wifiSession.found, pin);
@@ -509,7 +595,7 @@ document.addEventListener("click", async (e) => {
     pendingDevice = { ...pendingDevice, name, room };
     state = upsertDevice(state, pendingDevice);
     persist();
-    openDevice(pendingDevice);
+    openDevice(activeDevice(state));
     return;
   }
   if (e.target.closest("#catalog-update")) {
@@ -528,6 +614,10 @@ document.addEventListener("click", async (e) => {
     if (go.dataset.go === "marca") renderBrands();
     if (go.dataset.go === "tv" || go.dataset.go === "control") {
       const tv = state.devices.find((item) => item.kind === "tv") || current();
+      if (tv && tv.transport === "wifi" && !wifiLinked(tv)) {
+        startRescan();
+        return;
+      }
       if (tv) state = setActiveDevice(state, tv.id);
     }
     if (go.dataset.go === "ac") {
@@ -560,10 +650,11 @@ if (isNativeApp()) document.body.classList.add("native");
 ensureChrome();
 mountPreview();
 applyTheme(localStorage.getItem("pulso-theme") || "light");
-nativeCapabilities().then((result) => {
+nativeCapabilities().then(async (result) => {
   caps = result;
   const irMeta = document.querySelector('[data-go="marca"] .meta');
   if (irMeta) irMeta.textContent = caps.native ? (caps.ir ? "IR disponible" : "Sin emisor IR") : "TV, AC, audio";
+  await refreshLinks();
 });
 show("home");
 window.addEventListener("resize", fitPreview);

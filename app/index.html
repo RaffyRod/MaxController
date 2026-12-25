@@ -457,6 +457,7 @@
               <button class="key" data-press="Play/Pause">▶❚❚</button>
               <button class="key" data-press="Adelantar">▶▶</button>
             </div>
+            <button class="btn ghost block" id="tv-rescan" hidden>Escanear de nuevo</button>
             <p class="note-ir">Las apps se abren en Smart TV por Wi-Fi.</p>
           </div>
         </section>
@@ -521,6 +522,7 @@
           <h1 class="h1">Agregar</h1>
           <div class="stack">
             <button class="device" data-go="scan"><div class="avatar">📶</div><div><b>Escanear Wi-Fi</b><div class="meta">Smart TV</div></div><span>›</span></button>
+            <button class="device" id="add-rescan" data-go="scan"><div class="avatar">↻</div><div><b>Escanear de nuevo</b><div class="meta">Volver a buscar la TV</div></div><span>›</span></button>
             <button class="device" data-go="marca"><div class="avatar">📡</div><div><b>Por marca · IR</b><div class="meta">TV, AC, audio</div></div><span>›</span></button>
           </div>
         </section>
@@ -528,6 +530,7 @@
         <section class="screen" data-screen="scan">
           <h1 class="h1">En esta red</h1>
           <div class="stack" id="scan-list"></div>
+          <button class="btn ghost block" id="scan-again" style="margin-top:8px">Escanear de nuevo</button>
         </section>
 
         <section class="screen" data-screen="marca">

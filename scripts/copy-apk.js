@@ -8,4 +8,6 @@ const dest = path.join(destDir, "MaxController-debug.apk");
 
 fs.mkdirSync(destDir, { recursive: true });
 fs.copyFileSync(source, dest);
+const now = new Date();
+fs.utimesSync(dest, now, now);
 console.log(dest);

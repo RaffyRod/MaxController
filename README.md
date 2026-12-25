@@ -4,7 +4,7 @@ MaxController es un control remoto en el teléfono. Sirve para la TV, el aire ac
 
 No hace falta desinstalar la versión anterior. Si ya tienes MaxController, instala el APK nuevo encima: la app se actualiza y conserva tus dispositivos.
 
-Versión actual: **1.4**.
+Versión actual: **1.7**.
 
 ## ✨ Qué puedes hacer
 
@@ -58,18 +58,23 @@ Al abrirla después de actualizar, MaxController carga las firmas nuevas solo. E
 2. Tócalo.
 3. Según la TV:
    - **Roku:** entra directo.
-   - **Fire TV:** mira la TV. Tiene que salir un PIN de 4 números. Escríbelo en el teléfono y toca **Confirmar PIN**. Si el código no aparece, toca **Pedir PIN otra vez**.
+   - **Fire TV o Vizio:** mira la TV. Tiene que salir un PIN de 4 números. Escríbelo en el teléfono y toca **Confirmar PIN**. Si el código no aparece, toca **Pedir PIN otra vez**.
+   - **Google TV o Android TV:** mira la TV. Tiene que salir un código de 6 caracteres. Escríbelo y toca **Confirmar PIN**.
    - **Samsung o LG:** acepta el aviso en la TV.
 4. Ponle nombre y habitación.
 5. Toca **Guardar y controlar**.
 
-El emparejado Fire TV sirve para cualquier tele que use ese mismo flujo, aunque la marca sea Toshiba, Insignia, Amazon u otra. La app despierta el servicio remoto, pide el PIN y solo guarda la TV cuando el código es correcto.
+El emparejado Fire TV sirve para cualquier tele que use ese mismo flujo, aunque la marca sea Toshiba, Insignia, Amazon u otra. Google TV y Android TV usan el mando remoto de Android, con código de 6 caracteres. Vizio usa SmartCast y un PIN de 4 números. La app solo guarda la TV cuando el código es correcto.
 
 Si no escribes el PIN, o el PIN no es válido, MaxController no guarda la TV y no la muestra como conectada.
 
 Si no aparece tu TV, confirma que el teléfono y la TV están en la misma red. En Fire TV, el nombre a veces sale genérico: fíjate en la IP y en el sistema, no solo en la palabra Google TV.
 
-En el emulador no hay TVs reales. Ahí puedes usar **Usar red de prueba**.
+Si el escaneo se queda buscando o no ves tu TV, toca **Escanear de nuevo**. Ese botón está en Agregar, en la lista de la red y en el mando.
+
+Si el emparejado venció, la TV queda **sin emparejar** y muestra **Emparejar**. No aparece como conectada ni con **Controlar**.
+
+En el emulador, si la computadora está en la misma Wi-Fi que la TV, puedes probar contra el televisor real. **Usar red de prueba** sirve cuando no hay una TV en la red.
 
 ### 📻 Por marca, con infrarrojo
 
@@ -94,7 +99,7 @@ Marcas incluidas, entre otras:
 
 El botón de atrás, HDMI y las entradas están en el mando. En el aire, cada cambio reenvía el estado completo: encendido, modo y temperatura.
 
-Una Fire TV emparejada se ve con el punto verde y **Wi-Fi**. Si falta el PIN, no aparece como conectada.
+Una Fire TV emparejada se ve con el punto verde y **Wi-Fi**. Si falta el PIN, o el permiso venció, no aparece como conectada.
 
 ## 🛠️ Si algo no funciona
 
@@ -102,8 +107,10 @@ Una Fire TV emparejada se ve con el punto verde y **Wi-Fi**. Si falta el PIN, no
 | --- | --- |
 | No aparece ninguna TV | Misma Wi-Fi, TV encendida, y vuelve a escanear. |
 | Sale una Google TV y la tuya es Fire TV | Entra igual si la IP es la de tu tele. En Fire TV escribe el PIN de la pantalla. |
-| Pide PIN y no lo ves | Deja la TV encendida en la entrada de Fire TV. Toca **Pedir PIN otra vez** y mira la pantalla: el código tiene 4 números. |
+| Pide PIN y no lo ves | Deja la TV encendida. Toca **Pedir PIN otra vez** y mira la pantalla: Fire TV y Vizio muestran 4 números; Google TV muestra 6 caracteres. |
 | El PIN está vacío o es incorrecto | La app se queda en esa pantalla. La TV no se guarda ni queda conectada. |
+| La TV pide emparejar otra vez | El permiso anterior ya no vale. Toca **Emparejar**, pide el PIN y escríbelo de nuevo. |
+| El escaneo se queda en Buscando | Toca **Escanear de nuevo**. Deja la TV encendida y en la misma Wi-Fi. |
 | El teléfono no tiene IR | Usa Wi-Fi para Smart TV. Para aire o radio hace falta un teléfono con infrarrojo. |
 | Instalaste encima y sigue la versión vieja | Cierra la app por completo y ábrela otra vez. Las firmas se ponen al día al abrir. |
 | Samsung o LG no obedecen | Acepta el aviso en la TV y vuelve a pulsar el botón. |
@@ -113,7 +120,7 @@ Una Fire TV emparejada se ve con el punto verde y **Wi-Fi**. Si falta el PIN, no
 - 🟨 Interfaz y lógica: HTML, CSS y JavaScript.
 - 📱 App Android: Capacitor 9, con el plugin nativo `MaxBridge`.
 - ☕ Nativo: Java, JDK 21, Android SDK, `minSdk` 24 y `compileSdk` 36.
-- 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Roku usa ECP. Samsung y LG usan WebSocket.
+- 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Google TV y Android TV usan el mando remoto en los puertos 6467 y 6466. Vizio usa SmartCast en 7345 o 9000. Roku usa ECP. Samsung y LG usan WebSocket.
 - 📡 Infrarrojo: `ConsumerIrManager` cuando el teléfono tiene emisor.
 - 🧪 Pruebas: `node:test`.
 - 🏗️ APK: Gradle. El archivo sale en `dist/MaxController-debug.apk`.

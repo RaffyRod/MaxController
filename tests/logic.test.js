@@ -22,6 +22,8 @@ import {
   updateCatalog,
   patternFor,
   wifiLinked,
+  pinHint,
+  pinReady,
 } from "../src/logic/index.js";
 
 test("saved devices survive a reload and become the active remote", () => {
@@ -34,6 +36,16 @@ test("saved devices survive a reload and become the active remote", () => {
   assert.equal(restored.devices.length, 1);
   assert.equal(activeDevice(restored).name, "Roku");
   assert.equal(activeDevice(restored).token, "roku-found-roku");
+});
+
+test("pairing the same Wi-Fi TV again replaces the saved device", () => {
+  const found = scanNetwork().find((item) => item.platform === "roku");
+  const first = deviceFromWifi(confirmWifiPair(beginWifiPair(found)));
+  const second = { ...deviceFromWifi(confirmWifiPair(beginWifiPair(found))), token: "roku-nuevo" };
+  const state = upsertDevice(upsertDevice(emptyState(), first), second);
+  assert.equal(state.devices.length, 1);
+  assert.equal(state.devices[0].id, first.id);
+  assert.equal(state.devices[0].token, "roku-nuevo");
 });
 
 test("Samsung Wi-Fi pairing waits for approval on the TV", () => {
@@ -51,6 +63,29 @@ test("Android TV pairing rejects a wrong PIN and accepts the on-screen code", ()
   assert.equal(session.step, "pin");
   assert.equal(confirmWifiPair(session, "000000").error, "PIN incorrecto");
   assert.equal(confirmWifiPair(session, "a1b2c3").step, "ready");
+});
+
+test("Google TV and Vizio PIN screens ask for the code that platform shows", () => {
+  const android = { platform: "androidtv" };
+  const vizio = { platform: "vizio" };
+  assert.equal(pinHint(android), "Mira la TV. Debe salir un código de 6 caracteres.");
+  assert.equal(pinHint(vizio), "Mira la TV. Debe salir un PIN de 4 números.");
+  assert.equal(pinReady(android, "A1B2"), "PIN incorrecto");
+  assert.equal(pinReady(android, "A1B2C3"), "");
+  assert.equal(pinReady(vizio, "739"), "PIN incorrecto");
+  assert.equal(pinReady(vizio, "7390"), "");
+});
+
+test("Vizio pairing rejects a wrong PIN and stays disconnected without a real token", () => {
+  const found = scanNetwork().find((item) => item.platform === "vizio");
+  const session = beginWifiPair(found);
+  assert.equal(session.step, "pin");
+  assert.equal(confirmWifiPair(session, "0000").error, "PIN incorrecto");
+  assert.equal(confirmWifiPair(session, "7390").step, "ready");
+  assert.equal(wifiLinked({ transport: "wifi", platform: "vizio", token: "vizio-token" }), false);
+  assert.equal(wifiLinked({ transport: "wifi", platform: "androidtv", token: "androidtv-token" }), false);
+  assert.equal(wifiLinked({ transport: "wifi", platform: "vizio", token: "AUTH1234" }), true);
+  assert.equal(wifiLinked({ transport: "wifi", platform: "androidtv", token: "androidtv-cert" }), true);
 });
 
 test("PIN pairing stays disconnected when the code is empty or was never checked", () => {
@@ -98,6 +133,12 @@ test("streaming launch works on Wi-Fi TV and is blocked on IR-only TV", () => {
   const launched = launchApp(wifi, BASE_CATALOG, "netflix");
   assert.equal(launched.ok, true);
   assert.equal(launched.payload.target, "11101200001");
+  const vizioFound = scanNetwork().find((item) => item.platform === "vizio");
+  const vizio = deviceFromWifi(confirmWifiPair(beginWifiPair(vizioFound), vizioFound.pin));
+  assert.equal(launchApp(vizio, BASE_CATALOG, "youtube").payload.target, "5:1");
+  const androidFound = scanNetwork().find((item) => item.platform === "androidtv");
+  const android = deviceFromWifi(confirmWifiPair(beginWifiPair(androidFound), androidFound.pin));
+  assert.equal(launchApp(android, BASE_CATALOG, "netflix").payload.target, "com.netflix.ninja");
 
   const ir = deviceFromIr(answerIrProbe(BASE_CATALOG, beginIrProbe(BASE_CATALOG, "tv", "LG"), true), "TV IR");
   const blocked = launchApp(ir, BASE_CATALOG, "netflix");
@@ -139,10 +180,10 @@ test("an IR device whose codeset disappeared keeps working with the same brand",
 
 test("signature update installs the next catalog once", () => {
   const stale = emptyState();
-  stale.catalog = { ...stale.catalog, version: "2026.12.2" };
+  stale.catalog = { ...stale.catalog, version: "2026.12.3" };
   const first = updateCatalog(stale, NEXT_CATALOG);
   assert.equal(first.changed, true);
-  assert.equal(first.state.catalog.version, "2026.12.3");
+  assert.equal(first.state.catalog.version, "2026.12.4");
   const second = updateCatalog(first.state, NEXT_CATALOG);
   assert.equal(second.changed, false);
 });

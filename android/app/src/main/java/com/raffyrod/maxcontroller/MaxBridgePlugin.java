@@ -36,6 +36,14 @@ import javax.net.ssl.X509TrustManager;
 
 @CapacitorPlugin(name = "MaxBridge")
 public class MaxBridgePlugin extends Plugin {
+    private AndroidTvRemote androidTv;
+    private VizioRemote vizio;
+
+    @Override
+    public void load() {
+        androidTv = new AndroidTvRemote();
+        vizio = new VizioRemote(getContext());
+    }
 
     @PluginMethod
     public void capabilities(PluginCall call) {
@@ -74,6 +82,7 @@ public class MaxBridgePlugin extends Plugin {
     @PluginMethod
     public void scan(PluginCall call) {
         getBridge().execute(() -> {
+            ensureRemotes();
             JSObject result = new JSObject();
             JSArray devices = new JSArray();
             WifiManager wifi = (WifiManager) getContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
@@ -85,11 +94,17 @@ public class MaxBridgePlugin extends Plugin {
                     lock.acquire();
                 }
                 Map<String, JSObject> found = new LinkedHashMap<>();
+                JSArray hosts = call.getArray("hosts");
+                if (hosts != null) {
+                    for (int i = 0; i < hosts.length(); i++) probeHost(found, hosts.getString(i));
+                }
                 discover(found, "ssdp:all");
                 discover(found, "roku:ecp");
                 discover(found, "urn:dial-multiscreen-org:service:dial:1");
+                discover(found, "urn:schemas-kinoma-com:device:shell:1");
                 for (JSObject device : found.values()) {
-                    devices.put(refine(device));
+                    JSObject refined = refine(device);
+                    if (refined != null) devices.put(refined);
                 }
                 result.put("devices", devices);
                 call.resolve(result);
@@ -104,8 +119,36 @@ public class MaxBridgePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void checkLink(PluginCall call) {
+        getBridge().execute(() -> {
+            ensureRemotes();
+            JSObject result = new JSObject();
+            String host = call.getString("host", "");
+            String platform = call.getString("platform", "");
+            String token = call.getString("token", "");
+            boolean linked = false;
+            try {
+                if (speaksFire(host) || "firetv".equals(platform)) {
+                    linked = realFireToken(token) && fireTokenWorks(host, token);
+                } else if ("vizio".equals(platform) || vizio.speaks(host, true)) {
+                    linked = vizio.tokenWorks(host, token);
+                } else if ("androidtv".equals(platform) || AndroidTvRemote.speaks(host, true)) {
+                    linked = realPairToken(token) && androidTv.linked(host);
+                } else {
+                    linked = token != null && !token.isEmpty();
+                }
+            } catch (Exception ignored) {
+                linked = false;
+            }
+            result.put("linked", linked);
+            call.resolve(result);
+        });
+    }
+
+    @PluginMethod
     public void pairStart(PluginCall call) {
         getBridge().execute(() -> {
+            ensureRemotes();
             JSObject result = new JSObject();
             String host = call.getString("host", "");
             String platform = call.getString("platform", "");
@@ -116,6 +159,10 @@ public class MaxBridgePlugin extends Plugin {
                     showFirePin(host);
                 } else if ("samsung".equals(platform) || "lg".equals(platform)) {
                     websocket(host, platform, null, null);
+                } else if ("vizio".equals(platform)) {
+                    vizio.startPair(host);
+                } else if ("androidtv".equals(platform)) {
+                    androidTv.startPair(host);
                 } else if (!"roku".equals(platform)) {
                     throw new Exception("Esta TV pide un emparejado que todavía no está listo");
                 }
@@ -133,6 +180,7 @@ public class MaxBridgePlugin extends Plugin {
     @PluginMethod
     public void pairFinish(PluginCall call) {
         getBridge().execute(() -> {
+            ensureRemotes();
             JSObject result = new JSObject();
             String host = call.getString("host", "");
             String platform = call.getString("platform", "");
@@ -175,6 +223,10 @@ public class MaxBridgePlugin extends Plugin {
                         return;
                     }
                     token = parsed;
+                } else if ("vizio".equals(platform)) {
+                    token = vizio.finishPair(host, pin);
+                } else if ("androidtv".equals(platform)) {
+                    token = androidTv.finishPair(host, pin);
                 } else if ("samsung".equals(platform) || "lg".equals(platform)) {
                     String paired = websocket(host, platform, null, null);
                     token = paired != null && !paired.isEmpty() ? paired : platform + "-token";
@@ -201,6 +253,7 @@ public class MaxBridgePlugin extends Plugin {
     @PluginMethod
     public void command(PluginCall call) {
         getBridge().execute(() -> {
+            ensureRemotes();
             JSObject result = new JSObject();
             String host = call.getString("host", "");
             String platform = call.getString("platform", "");
@@ -213,16 +266,30 @@ public class MaxBridgePlugin extends Plugin {
                 if (speaksFire(host)) platform = "firetv";
                 if ("roku".equals(platform)) sendRoku(host, command, target, text);
                 else if ("firetv".equals(platform)) sendFire(host, token, command, target, text);
+                else if ("vizio".equals(platform)) vizio.command(host, token, command, target, text);
+                else if ("androidtv".equals(platform)) androidTv.command(host, command, target, text);
                 else if ("samsung".equals(platform) || "lg".equals(platform)) websocket(host, platform, token, command);
                 else throw new Exception("Esta TV todavía no se puede controlar por Wi-Fi");
                 result.put("ok", true);
                 call.resolve(result);
             } catch (Exception error) {
                 result.put("ok", false);
-                result.put("reason", error.getMessage());
+                result.put("reason", commandReason(error.getMessage()));
                 call.resolve(result);
             }
         });
+    }
+
+    private String commandReason(String reason) {
+        String text = reason == null ? "" : reason.toLowerCase(Locale.US);
+        if (text.contains("unauthorized") || text.contains("invalid client token") || text.contains("missing client token")) {
+            return "La Fire TV ya no reconoce este control";
+        }
+        if (text.contains("requires_pairing")) return "Falta emparejar la Vizio";
+        if (text.contains("failed to connect") || text.contains("econnrefused") || text.contains("timed out")) {
+            return "La TV no respondió en la red";
+        }
+        return reason;
     }
 
     private void sendRoku(String host, String command, String target, String text) throws Exception {
@@ -299,9 +366,9 @@ public class MaxBridgePlugin extends Plugin {
             "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: " + target + "\r\n\r\n"
         ).getBytes(StandardCharsets.UTF_8);
         try (DatagramSocket socket = new DatagramSocket()) {
-            socket.setSoTimeout(2200);
+            socket.setSoTimeout(1400);
             socket.send(new DatagramPacket(query, query.length, InetAddress.getByName("239.255.255.250"), 1900));
-            long end = System.currentTimeMillis() + 2200;
+            long end = System.currentTimeMillis() + 1400;
             byte[] buffer = new byte[2048];
             while (System.currentTimeMillis() < end) {
                 DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
@@ -324,7 +391,7 @@ public class MaxBridgePlugin extends Plugin {
         String details = body;
         if (location != null && !location.isEmpty()) {
             try {
-                details = body + "\n" + http("GET", location, null, null);
+                details = body + "\n" + http("GET", location, null, null, 700, 700);
             } catch (Exception ignored) {
                 details = body;
             }
@@ -367,13 +434,17 @@ public class MaxBridgePlugin extends Plugin {
             platform = "lg";
             brand = "LG";
             pair = "approve";
-        } else if (haystack.contains("vizio")) {
+        } else if (haystack.contains("vizio") || haystack.contains("kinoma")) {
             platform = "vizio";
             brand = "Vizio";
             pair = "pin";
-        } else if (haystack.contains("android") || haystack.contains("google") || haystack.contains("chromecast") || haystack.contains("dial")) {
+        } else if (haystack.contains("android") || haystack.contains("google") || haystack.contains("chromecast")) {
             platform = "androidtv";
             brand = haystack.contains("sony") ? "Sony" : haystack.contains("tcl") ? "TCL" : haystack.contains("hisense") ? "Hisense" : "Google TV";
+            pair = "pin";
+        } else if (haystack.contains("dial")) {
+            platform = "dial";
+            brand = "TV";
             pair = "pin";
         } else {
             return null;
@@ -400,10 +471,14 @@ public class MaxBridgePlugin extends Plugin {
     }
 
     private String http(String method, String url, String body, Map<String, String> headers) throws Exception {
+        return http(method, url, body, headers, 4000, 5000);
+    }
+
+    private String http(String method, String url, String body, Map<String, String> headers, int connectMs, int readMs) throws Exception {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         if (conn instanceof HttpsURLConnection) trustLocal((HttpsURLConnection) conn);
-        conn.setConnectTimeout(4000);
-        conn.setReadTimeout(5000);
+        conn.setConnectTimeout(connectMs);
+        conn.setReadTimeout(readMs);
         conn.setRequestMethod(method);
         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         conn.setRequestProperty("User-Agent", "okhttp/4.10.0");
@@ -442,7 +517,7 @@ public class MaxBridgePlugin extends Plugin {
 
     private int score(JSObject device) {
         String platform = device.getString("platform");
-        if ("firetv".equals(platform) || "roku".equals(platform) || "samsung".equals(platform) || "lg".equals(platform) || "vizio".equals(platform)) {
+        if ("firetv".equals(platform) || "roku".equals(platform) || "samsung".equals(platform) || "lg".equals(platform) || "vizio".equals(platform) || "androidtv".equals(platform)) {
             return "Toshiba".equals(device.getString("brand")) ? 4 : 3;
         }
         return 1;
@@ -455,23 +530,62 @@ public class MaxBridgePlugin extends Plugin {
         return previous;
     }
 
+    private void probeHost(Map<String, JSObject> found, String host) {
+        if (host == null || host.isEmpty()) return;
+        JSObject device = new JSObject();
+        device.put("id", "wifi-" + host);
+        device.put("kind", "tv");
+        device.put("transport", "wifi");
+        device.put("host", host);
+        device.put("pair", "pin");
+        if (speaksFire(host, true)) {
+            device.put("name", "Fire TV " + host);
+            device.put("brand", "Fire TV");
+            device.put("platform", "firetv");
+        } else if (vizio.speaks(host, true)) {
+            device.put("name", "Vizio " + host);
+            device.put("brand", "Vizio");
+            device.put("platform", "vizio");
+        } else if (AndroidTvRemote.speaks(host, true)) {
+            device.put("name", "Google TV " + host);
+            device.put("brand", "Google TV");
+            device.put("platform", "androidtv");
+        } else {
+            return;
+        }
+        found.put(device.getString("id"), device);
+    }
+
     private JSObject refine(JSObject device) {
         String host = device.getString("host");
-        String platform = resolvePlatform(host, device.getString("platform"));
-        if (speaksFire(host)) platform = "firetv";
+        String platform = device.getString("platform");
+        if (!"roku".equals(platform) && !"samsung".equals(platform) && !"lg".equals(platform) && speaksFire(host, true)) {
+            platform = "firetv";
+        } else if (!"roku".equals(platform) && !"samsung".equals(platform) && !"lg".equals(platform) && !"firetv".equals(platform) && vizio.speaks(host, true)) {
+            platform = "vizio";
+            device.put("brand", "Vizio");
+        } else if (!"roku".equals(platform) && !"samsung".equals(platform) && !"lg".equals(platform) && !"firetv".equals(platform) && AndroidTvRemote.speaks(host, true)) {
+            platform = "androidtv";
+            if ("TV".equals(device.getString("brand")) || device.getString("brand") == null) device.put("brand", "Google TV");
+        } else if ("dial".equals(platform) || "androidtv".equals(platform)) {
+            return null;
+        }
         device.put("platform", platform);
-        if ("firetv".equals(platform)) {
+        if ("firetv".equals(platform) || "vizio".equals(platform) || "androidtv".equals(platform)) {
             device.put("pair", "pin");
-            if ("Google TV".equals(device.getString("brand"))) device.put("brand", "Fire TV");
+            if ("firetv".equals(platform) && "Google TV".equals(device.getString("brand"))) device.put("brand", "Fire TV");
+            if ("androidtv".equals(platform) && ("TV".equals(device.getString("name")) || device.getString("name") == null || device.getString("name").isEmpty())) {
+                device.put("name", "Google TV " + host);
+            }
         }
         return device;
     }
 
     private String resolvePlatform(String host, String platform) {
         if ("firetv".equals(platform) || speaksFire(host)) return "firetv";
-        if ("roku".equals(platform) || "samsung".equals(platform) || "lg".equals(platform) || "vizio".equals(platform)) {
-            return platform;
-        }
+        if ("roku".equals(platform) || "samsung".equals(platform) || "lg".equals(platform)) return platform;
+        if ("vizio".equals(platform) || vizio.speaks(host, true)) return "vizio";
+        if ("androidtv".equals(platform) || AndroidTvRemote.speaks(host, true)) return "androidtv";
         try {
             http("POST", "http://" + host + ":8009/apps/FireTVRemote", null, null);
             if (speaksFire(host)) return "firetv";
@@ -481,9 +595,26 @@ public class MaxBridgePlugin extends Plugin {
         return platform;
     }
 
+    private void ensureRemotes() {
+        if (androidTv == null) androidTv = new AndroidTvRemote();
+        if (vizio == null) vizio = new VizioRemote(getContext());
+    }
+
+    private boolean realPairToken(String token) {
+        if (token == null) return false;
+        String value = token.trim();
+        return !value.isEmpty() && !value.endsWith("-token");
+    }
+
     private boolean speaksFire(String host) {
+        return speaksFire(host, false);
+    }
+
+    private boolean speaksFire(String host, boolean quick) {
         try {
-            String xml = http("GET", "http://" + host + ":8009/apps/FireTVRemote", null, null);
+            String xml = quick
+                ? http("GET", "http://" + host + ":8009/apps/FireTVRemote", null, null, 700, 700)
+                : http("GET", "http://" + host + ":8009/apps/FireTVRemote", null, null);
             return xml != null && xml.toLowerCase(Locale.US).contains("firetvremote");
         } catch (Exception ignored) {
             return false;

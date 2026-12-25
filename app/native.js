@@ -15,12 +15,24 @@ export async function nativeCapabilities() {
   );
 }
 
-export async function nativeScan() {
+export async function nativeScan(hosts = []) {
   const bridge = plugin();
   if (!bridge) return [];
-  return bridge.scan().then(
+  const scan = bridge.scan({ hosts }).then(
     (result) => (Array.isArray(result.devices) ? result.devices : []),
     () => [],
+  );
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 12000));
+  const result = await Promise.race([scan, timeout]);
+  return Array.isArray(result) ? result : [];
+}
+
+export async function nativeCheckLink(device) {
+  const bridge = plugin();
+  if (!bridge || !device?.host) return false;
+  return bridge.checkLink({ host: device.host, platform: device.platform, token: device.token || "" }).then(
+    (result) => Boolean(result.linked),
+    () => false,
   );
 }
 

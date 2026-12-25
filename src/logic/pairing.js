@@ -7,6 +7,20 @@ export function usesPinPair(found) {
   return found?.pair === "pin" || PIN_PLATFORMS.has(found?.platform);
 }
 
+export function pinHint(found) {
+  if (found?.pin) return `La TV muestra ${found.pin}.`;
+  if (found?.platform === "androidtv") return "Mira la TV. Debe salir un código de 6 caracteres.";
+  return "Mira la TV. Debe salir un PIN de 4 números.";
+}
+
+export function pinReady(found, input = "") {
+  const entered = String(input).trim();
+  if (!entered) return "Escribe el PIN de la TV";
+  if (found?.platform === "androidtv" && !/^[0-9a-fA-F]{6}$/.test(entered)) return "PIN incorrecto";
+  if ((found?.platform === "firetv" || found?.platform === "vizio") && !/^\d{4}$/.test(entered)) return "PIN incorrecto";
+  return "";
+}
+
 export function wifiLinked(device) {
   if (!device || device.transport !== "wifi") return true;
   if (device.demo) return Boolean(device.token);
@@ -38,7 +52,8 @@ export function confirmWifiPair(session, input = "") {
   }
   if (session.step === "pin") {
     const entered = String(input).trim();
-    if (!entered) return { ...session, error: "Escribe el PIN de la TV" };
+    const formatError = pinReady(session.found, entered);
+    if (formatError) return { ...session, error: formatError };
     if (!session.pin) return { ...session, error: "Falta verificar el PIN con la TV" };
     if (entered.toUpperCase() !== String(session.pin).toUpperCase()) {
       return { ...session, error: "PIN incorrecto" };
