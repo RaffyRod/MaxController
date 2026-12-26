@@ -4,7 +4,7 @@ MaxController es un control remoto en el teléfono. Sirve para la TV, el aire ac
 
 No hace falta desinstalar la versión anterior. Si ya tienes MaxController, instala el APK nuevo encima: la app se actualiza y conserva tus dispositivos.
 
-Versión actual: **1.19**.
+Versión actual: **1.20**.
 
 ## ✨ Qué puedes hacer
 
@@ -13,6 +13,7 @@ Versión actual: **1.19**.
 - ❄️ Subir o bajar la temperatura del aire acondicionado.
 - 🏠 Guardar varios equipos por habitación: sala, cuarto o patio.
 - 🌙 Usar modo claro u oscuro.
+- 🌐 Usar la app en español o en inglés.
 
 ## 📡 Antes de empezar
 
@@ -49,8 +50,9 @@ Al abrirla después de actualizar, MaxController carga las firmas nuevas solo. E
 ## 🚀 Primer uso
 
 1. Abre MaxController.
-2. Toca **Agregar**.
-3. Elige **Escanear Wi-Fi** si la TV es Smart TV, o **Por marca · IR** para TV antigua, aire o radio.
+2. Si quieres inglés, toca **EN** arriba. **ES** vuelve a español. La app recuerda el idioma.
+3. Toca **Agregar**.
+4. Elige **Escanear Wi-Fi** si la TV es Smart TV, o **Por marca · IR** para TV antigua, aire o radio.
 
 ### 📺 TV por Wi-Fi
 
@@ -93,6 +95,7 @@ Marcas incluidas, entre otras:
 ## 🎮 Uso diario
 
 - **Casa:** la lista **Dispositivos vinculados** muestra los equipos guardados. Desde ahí los abres o los emparejas, y tienes un acceso rápido a las apps.
+- **Idioma:** el botón de arriba muestra **EN** cuando la app está en español, y **ES** cuando está en inglés. El cambio aplica a las pantallas, los avisos y el mando.
 - **Control:** el mando de la TV o del aire.
 - **Apps:** un toque abre la plataforma en la TV Wi-Fi. Una TV que solo recibe infrarrojo no puede abrir Netflix desde la app.
 - **Firmas:** versión de los códigos. Si instalaste un APK nuevo, se actualizan al abrir. El botón **Actualizar** sirve si el catálogo quedó atrasado.

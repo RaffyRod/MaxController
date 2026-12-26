@@ -23,6 +23,7 @@ import {
   wifiLinked,
 } from "../src/logic/index.js";
 import { isNativeApp, nativeCapabilities, nativeCheckLink, nativeCommand, nativePairFinish, nativePairStart, nativeScan, nativeTransmit } from "./native.js";
+import { detectLang, localizeMessage, t } from "./i18n.js";
 
 const storage = window.localStorage;
 const app = document.querySelector(".app");
@@ -38,6 +39,21 @@ let foundDevices = [];
 let caps = { native: false, ir: false };
 let scanSeq = 0;
 let pairWaiting = false;
+let lang = detectLang(localStorage.getItem("pulso-lang"), navigator.language);
+let irNote = "";
+
+function tx(key, vars) {
+  return t(lang, key, vars);
+}
+
+function say(message) {
+  return localizeMessage(lang, message);
+}
+
+function displayRoom(room) {
+  const key = { Sala: "living", Cuarto: "bedroom", Patio: "patio", Living: "living", Bedroom: "bedroom" }[room];
+  return key ? tx(key) : room || tx("living");
+}
 
 const COMMANDS = {
   "Vol +": "vol-up",
@@ -82,7 +98,7 @@ function persist() {
 
 function toast(msg) {
   if (!toastEl) return;
-  toastEl.textContent = msg;
+  toastEl.textContent = say(msg);
   toastEl.classList.add("on");
   clearTimeout(toastEl._t);
   toastEl._t = setTimeout(() => toastEl.classList.remove("on"), 1400);
@@ -124,21 +140,21 @@ function renderHome() {
   const tv = state.devices.find((item) => item.kind === "tv") || current();
   if (session) {
     if (!tv) {
-      session.innerHTML = `<div><b>Sin TV</b><div class="meta">Agrega un dispositivo</div></div><span class="btn">Agregar</span>`;
+      session.innerHTML = `<div><b>${tx("noTv")}</b><div class="meta">${tx("addDevice")}</div></div><span class="btn">${tx("add")}</span>`;
       session.dataset.go = "add";
     } else if (!wifiLinked(tv)) {
-      session.innerHTML = `<div><b>${tv.name}</b><div class="meta">${linkMeta(tv)}</div></div><span class="btn">Emparejar</span>`;
+      session.innerHTML = `<div><b>${tv.name}</b><div class="meta">${linkMeta(tv)}</div></div><span class="btn">${tx("pair")}</span>`;
       session.dataset.go = "scan";
       delete session.dataset.device;
     } else {
-      session.innerHTML = `<div><b>${tv.name}</b><div class="meta">${linkMeta(tv)}</div></div><span class="btn">Controlar</span>`;
+      session.innerHTML = `<div><b>${tv.name}</b><div class="meta">${linkMeta(tv)}</div></div><span class="btn">${tx("control")}</span>`;
       session.dataset.device = tv.id;
       delete session.dataset.go;
     }
   }
   if (!list) return;
   if (!state.devices.length) {
-    list.innerHTML = `<p class="muted">Todavía no hay dispositivos guardados.</p>`;
+    list.innerHTML = `<p class="muted">${tx("noSaved")}</p>`;
     return;
   }
   list.innerHTML = state.devices
@@ -148,8 +164,9 @@ function renderHome() {
           ? `<span class="dot"></span> IR · ${device.acState?.temp ?? 24}°`
           : linkMeta(device, false);
       const icon = device.kind === "ac" ? "ico-ac" : device.kind === "audio" ? "ico-audio" : "ico-tv";
-      const action = device.transport === "wifi" && !wifiLinked(device) ? "Emparejar" : "Abrir";
-      const target = action === "Emparejar" ? `data-go="scan"` : `data-device="${device.id}"`;
+      const needsPair = device.transport === "wifi" && !wifiLinked(device);
+      const action = needsPair ? tx("pair") : tx("open");
+      const target = needsPair ? `data-go="scan"` : `data-device="${device.id}"`;
       return `<button class="device" ${target}><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg></div><div><b>${device.name}</b><div class="meta">${detail}</div></div><span class="go-ctl">${action}</span></button>`;
     })
     .join("");
@@ -157,7 +174,7 @@ function renderHome() {
 
 function linkMeta(device, withBrand = true) {
   const linked = wifiLinked(device);
-  const transport = device.transport === "wifi" ? (linked ? "Wi-Fi" : "sin emparejar") : "IR";
+  const transport = device.transport === "wifi" ? (linked ? "Wi-Fi" : tx("unpaired")) : "IR";
   const brand = withBrand && device.brand ? `${device.brand} · ` : "";
   return `<span class="dot${linked ? "" : " off"}"></span> ${brand}${transport}`;
 }
@@ -166,10 +183,15 @@ function renderControl() {
   const device = current();
   const title = document.querySelector('[data-screen="tv"] .tv-head b');
   const meta = document.querySelector('[data-screen="tv"] .tv-head .meta');
-  if (title) title.textContent = device?.name || "Sin TV";
+  if (title) title.textContent = device?.name || tx("noTv");
   if (meta) {
-    meta.innerHTML = device ? linkMeta(device) : "Agrega una TV";
+    meta.innerHTML = device ? linkMeta(device) : tx("addTv");
   }
+  const homeRoom = document.querySelector("#home-room");
+  const appsRoom = document.querySelector("#apps-room");
+  const room = displayRoom(device?.room || state.devices.find((item) => item.kind === "tv")?.room || "Sala");
+  if (homeRoom) homeRoom.textContent = room.toUpperCase();
+  if (appsRoom) appsRoom.textContent = `TV ${room.toUpperCase()}`;
   const rescan = document.querySelector("#tv-rescan");
   if (rescan) rescan.hidden = device?.transport !== "wifi";
   const acTitle = document.querySelector('[data-screen="ac"] .h1');
@@ -183,7 +205,7 @@ function renderControl() {
 function scanButtons(items) {
   return items
     .map((item) => {
-      const hint = item.pair === "pin" ? "Pide PIN" : item.pair === "none" ? "Sin PIN" : "Aceptar en TV";
+      const hint = item.pair === "pin" ? tx("needsPin") : item.pair === "none" ? tx("noPin") : tx("acceptOnTv");
       const platform = item.platform === "firetv" ? "Fire TV" : item.platform === "roku" ? "Roku" : item.platform === "androidtv" ? "Google TV" : item.platform === "vizio" ? "Vizio" : item.brand;
       return `<button class="found" data-found="${item.id}"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-tv"/></svg></div><div><b>${item.name}</b><div class="meta">${platform} · ${hint} · ${item.host || ""}</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>`;
     })
@@ -194,7 +216,7 @@ async function renderScan(useDemo = false) {
   const list = document.querySelector("#scan-list");
   if (!list) return;
   const seq = ++scanSeq;
-  list.innerHTML = `<p class="muted">Buscando TV en la red…</p>`;
+  list.innerHTML = `<p class="muted">${tx("scanning")}</p>`;
   if (!isNativeApp() || useDemo) {
     foundDevices = scanNetwork();
   } else {
@@ -206,12 +228,26 @@ async function renderScan(useDemo = false) {
     });
   }
   if (seq !== scanSeq) return;
-  const demo = `<button class="btn ghost block" id="scan-demo">Usar red de prueba</button>`;
+  const demo = `<button class="btn ghost block" id="scan-demo">${tx("demoNetwork")}</button>`;
   if (!foundDevices.length) {
-    list.innerHTML = `<p class="muted">No encontré TV en esta red.</p>${demo}`;
+    list.innerHTML = `<p class="muted">${tx("noneFound")}</p>${demo}`;
     return;
   }
   list.innerHTML = `${scanButtons(foundDevices)}${isNativeApp() ? demo : ""}`;
+}
+
+function refreshScanCopy() {
+  if (!document.querySelector('[data-screen="scan"].on')) return;
+  const list = document.querySelector("#scan-list");
+  if (!list) return;
+  const demo = `<button class="btn ghost block" id="scan-demo">${tx("demoNetwork")}</button>`;
+  if (!foundDevices.length) {
+    list.innerHTML = list.querySelector(".muted") && !list.querySelector("#scan-demo")
+      ? `<p class="muted">${tx("scanning")}</p>`
+      : `<p class="muted">${tx("noneFound")}</p>${demo}`;
+    return;
+  }
+  list.innerHTML = `${scanButtons(foundDevices)}${isNativeApp() || list.querySelector("#scan-demo") ? demo : ""}`;
 }
 
 async function refreshLinks() {
@@ -253,22 +289,20 @@ function renderPair() {
   const retry = document.querySelector("#pair-retry");
   if (!wifiSession) return;
   const pin = wifiSession.step === "pin";
-  if (title) title.textContent = pin ? "Escribe el PIN" : "Confirma en la TV";
+  if (title) title.textContent = pin ? tx("enterPin") : tx("confirmTv");
   if (copy) {
     copy.textContent = pairWaiting
-      ? "Pidiendo el PIN a la TV…"
+      ? tx("askingPin")
       : pin
-        ? wifiSession.pin
-          ? `La TV muestra ${wifiSession.pin}.`
-          : pinHint(wifiSession.found)
+        ? say(pinHint(wifiSession.found))
         : wifiSession.step === "ready"
-          ? "Listo para guardar."
-          : "Acepta el aviso en la pantalla.";
+          ? tx("readyToSave")
+          : tx("acceptPrompt");
   }
   if (field) field.hidden = !pin;
   if (confirm) {
     confirm.disabled = pairWaiting;
-    confirm.textContent = pairWaiting ? "Pidiendo el PIN…" : pin ? "Confirmar PIN" : "Ya acepté";
+    confirm.textContent = pairWaiting ? tx("askingPinShort") : pin ? tx("confirmPin") : tx("accepted");
   }
   if (retry) retry.hidden = pairWaiting || !pin || Boolean(wifiSession.pin);
   const input = document.querySelector("#pin-input");
@@ -277,7 +311,7 @@ function renderPair() {
     input.maxLength = android ? 6 : 4;
     input.inputMode = android ? "text" : "numeric";
     input.autocapitalize = android ? "characters" : "off";
-    input.placeholder = android ? "Código de 6" : "PIN de 4 números";
+    input.placeholder = android ? tx("pin6") : tx("pin4");
   }
 }
 
@@ -285,10 +319,10 @@ function renderProbe() {
   const copy = document.querySelector("#probe-copy");
   if (!copy || !irSession) return;
   if (irSession.step === "exhausted") {
-    copy.textContent = "Ningún juego de códigos respondió.";
+    copy.textContent = tx("noCodeset");
     return;
   }
-  copy.textContent = `Probando ${irSession.codeset.label} (${irSession.index + 1}/${irSession.total}).`;
+  copy.textContent = tx("probing", { label: irSession.codeset.label, index: irSession.index + 1, total: irSession.total });
 }
 
 function renderSave() {
@@ -296,7 +330,7 @@ function renderSave() {
   const room = document.querySelector("#save-room");
   if (!pendingDevice || !name) return;
   name.value = pendingDevice.name;
-  if (room) room.value = pendingDevice.room || "Sala";
+  if (room) room.value = pendingDevice.room || tx("living");
 }
 
 function renderCatalog() {
@@ -304,7 +338,7 @@ function renderCatalog() {
   const version = document.querySelector("#catalog-version");
   const notes = document.querySelector("#catalog-notes");
   if (version) version.textContent = status.version;
-  if (notes) notes.textContent = `${status.notes} ${status.brands} juegos de códigos.`;
+  if (notes) notes.textContent = tx("codesets", { notes: say(status.notes), count: status.brands });
 }
 
 function render() {
@@ -326,7 +360,54 @@ function applyTheme(theme) {
   btn.innerHTML = dark
     ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></g></svg>'
     : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14.5 3.1A8.5 8.5 0 1 0 20.9 14 7 7 0 0 1 14.5 3.1z"/></svg>';
-  btn.setAttribute("aria-label", dark ? "Modo claro" : "Modo oscuro");
+  btn.setAttribute("aria-label", dark ? tx("lightMode") : tx("darkMode"));
+}
+
+function greetingKey() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "goodMorning";
+  if (hour < 19) return "goodAfternoon";
+  return "goodEvening";
+}
+
+function applyLanguage(next = lang) {
+  lang = next === "en" ? "en" : "es";
+  localStorage.setItem("pulso-lang", lang);
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = tx(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    el.innerHTML = tx(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", tx(el.dataset.i18nAria));
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.setAttribute("placeholder", tx(el.dataset.i18nPlaceholder));
+  });
+  const langBtn = document.querySelector("[data-lang]");
+  if (langBtn) {
+    langBtn.textContent = tx("langCode");
+    langBtn.setAttribute("aria-label", tx("switchToEnglish"));
+  }
+  const greeting = document.querySelector("#greeting");
+  if (greeting) greeting.textContent = tx(greetingKey());
+  const themeBtn = document.querySelector("[data-theme]");
+  if (themeBtn) {
+    const dark = document.documentElement.classList.contains("dark");
+    themeBtn.setAttribute("aria-label", dark ? tx("lightMode") : tx("darkMode"));
+  }
+  irNote = caps.native ? (caps.ir ? tx("irReady") : tx("noIr")) : tx("brandMeta");
+  const irMeta = document.querySelector('[data-go="marca"] .meta');
+  if (irMeta) irMeta.textContent = irNote;
+  const roomField = document.querySelector("#save-room");
+  if (roomField && ["Sala", "Living"].includes(roomField.value)) roomField.value = tx("living");
+  document.querySelectorAll("[data-form]").forEach((btn) => {
+    btn.textContent = btn.dataset.form === "tablet" ? tx("tablet") : tx("phone");
+  });
+  const proposals = document.querySelector(".studio-bar a");
+  if (proposals) proposals.textContent = tx("proposals");
 }
 
 function fitPreview() {
@@ -362,9 +443,9 @@ function mountPreview() {
   studio.className = "studio";
   studio.innerHTML = `
     <div class="studio-bar">
-      <a href="../design/mocks/index.html">← Propuestas</a>
-      <button type="button" data-form="phone" class="on">Teléfono</button>
-      <button type="button" data-form="tablet">Tablet</button>
+      <a href="../design/mocks/index.html">${tx("proposals")}</a>
+      <button type="button" data-form="phone" class="on">${tx("phone")}</button>
+      <button type="button" data-form="tablet">${tx("tablet")}</button>
     </div>
     <div class="handset-slot"><div class="handset"></div></div>
   `;
@@ -472,6 +553,12 @@ document.addEventListener("click", async (e) => {
   const formBtn = e.target.closest("[data-form]");
   if (formBtn) {
     setForm(formBtn.dataset.form);
+    return;
+  }
+  if (e.target.closest("[data-lang]")) {
+    applyLanguage(lang === "es" ? "en" : "es");
+    render();
+    refreshScanCopy();
     return;
   }
   if (e.target.closest("[data-theme]")) {
@@ -620,7 +707,7 @@ document.addEventListener("click", async (e) => {
   }
   if (e.target.closest("#save-device")) {
     const name = document.querySelector("#save-name").value.trim() || pendingDevice.name;
-    const room = document.querySelector("#save-room").value.trim() || "Sala";
+    const room = document.querySelector("#save-room").value.trim() || tx("living");
     pendingDevice = { ...pendingDevice, name, room };
     state = upsertDevice(state, pendingDevice);
     persist();
@@ -733,7 +820,7 @@ document.addEventListener("click", (e) => {
   if (!keyBtn) return;
   const device = current();
   const result = sendText(device, keyBtn.dataset.key);
-  toast(result.ok ? keyBtn.dataset.key.trim() || "espacio" : result.message);
+  toast(result.ok ? keyBtn.dataset.key.trim() || tx("spaceToast") : result.message);
   if (result.ok) dispatch(device, { ...result.payload, command: "text" });
 });
 
@@ -750,10 +837,12 @@ if (isNativeApp()) document.body.classList.add("native");
 ensureChrome();
 mountPreview();
 applyTheme(localStorage.getItem("pulso-theme") || "light");
+applyLanguage(lang);
 nativeCapabilities().then(async (result) => {
   caps = result;
+  irNote = caps.native ? (caps.ir ? tx("irReady") : tx("noIr")) : tx("brandMeta");
   const irMeta = document.querySelector('[data-go="marca"] .meta');
-  if (irMeta) irMeta.textContent = caps.native ? (caps.ir ? "IR disponible" : "Sin emisor IR") : "TV, AC, audio";
+  if (irMeta) irMeta.textContent = irNote;
   await refreshLinks();
 });
 show("home");

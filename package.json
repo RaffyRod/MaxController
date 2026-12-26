@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/logic.test.js",
+    "test": "node --test tests/logic.test.js tests/i18n.test.js",
     "build:www": "node scripts/build-www.js",
     "apk": "npm run build:www && npx cap sync android && cd android && gradlew.bat assembleRelease && cd .. && node scripts/copy-apk.js",
     "app": "python -m http.server 8765"
