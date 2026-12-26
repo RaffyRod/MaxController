@@ -21,6 +21,7 @@ function copyApp(fromDir, toDir, depth) {
       copyApp(from, to, depth + 1);
       continue;
     }
+    if (entry.name === "index.html") continue;
     if (entry.name.endsWith(".js")) {
       const source = fs.readFileSync(from, "utf8")
         .replaceAll("../../src/logic/", `${logicPrefix}logic/`)

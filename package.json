@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/logic.test.js tests/i18n.test.js tests/ui.test.js",
+    "test": "node --test tests/logic.test.js tests/i18n.test.js tests/ui.test.js tests/www.test.js",
     "prepare": "node scripts/install-hooks.js",
     "build:www": "node scripts/build-www.js",
     "apk": "npm run build:www && npx cap sync android && cd android && gradlew.bat assembleRelease && cd .. && node scripts/copy-apk.js",

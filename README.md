@@ -125,8 +125,8 @@ Una Fire TV emparejada se ve con el punto verde y **Wi-Fi**. Si falta el PIN, o 
 - ☕ Nativo: Java, JDK 21, Android SDK, `minSdk` 24 y `compileSdk` 36.
 - 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Google TV y Android TV usan el mando remoto en los puertos 6467 y 6466. Vizio usa SmartCast en 7345 o 9000. Roku usa ECP. Samsung y LG usan WebSocket.
 - 📡 Infrarrojo: `ConsumerIrManager` cuando el teléfono tiene emisor.
-- 🧪 Pruebas: `node:test`.
-- 🏗️ APK: Gradle. El archivo sale en `dist/MaxController-debug.apk`.
+- 🧪 Pruebas: `node:test` para la interfaz y la lógica, y pruebas unitarias de Android.
+- 🏗️ APK: Gradle. El archivo sale en `dist/MaxController-debug.apk`. El paquete usa `proto.css` y muestra una pantalla a la vez.
 
 ## 🧰 Para quien genera el APK
 
@@ -137,6 +137,8 @@ npm install
 npm test
 npm run apk
 ```
+
+`npm install` deja un control en cada commit: corre las pruebas de JavaScript y las unitarias de Android. Si alguna falla, el commit no se crea.
 
 El APK queda en `dist/MaxController-debug.apk`.
 
