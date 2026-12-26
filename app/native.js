@@ -22,9 +22,10 @@ export async function nativeScan(hosts = []) {
     (result) => (Array.isArray(result.devices) ? result.devices : []),
     () => [],
   );
-  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 12000));
-  const result = await Promise.race([scan, timeout]);
-  return Array.isArray(result) ? result : [];
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 16000));
+  const raced = await Promise.race([scan, timeout]);
+  if (Array.isArray(raced)) return raced;
+  return scan;
 }
 
 export async function nativeCheckLink(device) {

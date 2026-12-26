@@ -20,6 +20,9 @@
         --seg: #ece7e1;
         --tap: 40px;
       }
+      .btn:disabled {
+        opacity: 0.55;
+      }
       html.dark {
         --bg: #10141c;
         --surface: #1b2230;
@@ -45,6 +48,44 @@
         height: 100%;
         overflow: hidden;
       }
+      .screen[data-screen="teclado"].on {
+        overflow: hidden;
+        gap: 6px;
+      }
+      .keys-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .keys-head .h1 { margin: 0; font-size: 18px; }
+      .keys-head .btn { min-height: 32px; padding: 0 10px; }
+      .screen[data-screen="teclado"] .keys {
+        margin-top: 0;
+        gap: 4px;
+        min-height: 0;
+      }
+      .screen[data-screen="teclado"] .keys.nums {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .screen[data-screen="teclado"] .keys.letters,
+      .screen[data-screen="teclado"] .keys.symbols {
+        flex: 1;
+        align-content: stretch;
+      }
+      .screen[data-screen="teclado"] .keys[hidden] { display: none; }
+      .screen[data-screen="teclado"] .keys .key,
+      .screen[data-screen="teclado"] .sources .key {
+        min-height: 32px;
+        height: 100%;
+      }
+      .keys-send {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+        align-items: end;
+      }
+      .keys-send .field { margin: 0; }
+      .keys-send .btn { min-width: 88px; }
       .top { padding: 4px 14px 2px; }
       .hero { padding: 0 0 6px; }
       .hero .h1 { font-size: 20px; margin: 0; }
@@ -143,14 +184,17 @@
       }
       .chips { overflow: visible; padding-bottom: 0; }
       .device { padding: 7px 8px; border-radius: 12px; grid-template-columns: 34px 1fr auto; gap: 8px; }
+      .devices-h { margin-top: 8px; }
       .device-grid {
-        flex: 1;
+        flex: 1 1 auto;
         gap: 8px;
-        margin-top: 8px;
-        grid-auto-rows: 1fr;
-        align-content: stretch;
+        margin-top: 0;
+        align-content: start;
+        grid-auto-rows: auto;
+        min-height: 52px;
+        overflow: auto;
       }
-      .device { min-height: 56px; }
+      .device { min-height: 52px; }
       .top-actions { display: flex; gap: 8px; }
       .avatar { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
       .go-ctl { font-size: 12px; font-weight: 800; color: var(--accent); }
@@ -174,7 +218,12 @@
       .app .key,
       .app .icon-btn,
       .app .chip:not(.on) { color: var(--text); }
-      .power { width: 40px; height: 40px; min-width: 40px; min-height: 40px; font-size: 16px; }
+      .power { width: 40px; height: 40px; min-width: 40px; min-height: 40px; display: grid; place-items: center; }
+      .icon-btn svg, .key svg, .btn svg, .dpad button svg { width: 18px; height: 18px; display: block; }
+      .power svg { width: 20px; height: 20px; display: block; }
+      .dpad button { display: grid; place-items: center; }
+      .avatar svg { width: 18px; height: 18px; display: block; color: var(--accent); }
+      .found span svg, .device span svg { width: 16px; height: 16px; display: block; color: var(--muted); }
       .seg {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -242,7 +291,12 @@
       }
       .dock-keys { grid-template-columns: repeat(4, 1fr); }
       .media { grid-template-columns: repeat(3, 1fr); }
-      .sources { grid-template-columns: repeat(4, 1fr); }
+      .sources { grid-template-columns: 1fr 1fr; }
+      .keys { display: grid; gap: 6px; margin-top: 10px; }
+      .keys.nums { grid-template-columns: repeat(3, 1fr); }
+      .keys.letters, .keys.symbols { grid-template-columns: repeat(7, 1fr); }
+      .keys .key.on { background: var(--accent); color: #fff; }
+      .keys .key { min-height: 36px; padding: 0; font-size: 14px; }
       .key { min-height: 40px; }
       .note-ir { font-size: 10px; color: var(--muted); margin: 0; text-align: center; }
       .remote {
@@ -290,7 +344,7 @@
     </style>
   </head>
   <body data-start="home">
-    <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
       <symbol id="ico-netflix" viewBox="0 0 48 48">
         <rect width="48" height="48" rx="12" fill="#000"/>
         <path fill="#E50914" d="M16 8h6.2l5.1 20.4V8H32v32h-6.1L20.7 19.2V40H16z"/>
@@ -306,13 +360,14 @@
         <path fill="#fff" d="M33.8 27.2c-.4-.5-2.6-.2-3.6 0-.3 0-.3-.2-.1-.4 1.8-1.3 4.7-.9 5-.5.4.5-.1 3.4-1.7 4.8-.3.2-.5 0-.4-.3.4-1.1 1.2-3.1.8-3.6z"/>
       </symbol>
       <symbol id="ico-disney" viewBox="0 0 48 48">
-        <rect width="48" height="48" rx="12" fill="#0B1535"/>
-        <path fill="none" stroke="#7DD3FC" stroke-width="1.6" stroke-linecap="round" d="M11 17c7-6 19-6 26 0"/>
-        <text x="24" y="30" text-anchor="middle" fill="#fff" font-size="8.2" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700">Disney+</text>
+        <rect width="48" height="48" rx="12" fill="#113CCF"/>
+        <path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M10 17c8-7 20-7 28 0"/>
+        <text x="24" y="33" text-anchor="middle" fill="#fff" font-size="9" font-family="Arial, sans-serif" font-weight="800">Disney+</text>
       </symbol>
       <symbol id="ico-max" viewBox="0 0 48 48">
-        <rect width="48" height="48" rx="12" fill="#002BE7"/>
-        <text x="24" y="30" text-anchor="middle" fill="#fff" font-size="15" font-family="Arial,sans-serif" font-weight="800">max</text>
+        <rect width="48" height="48" rx="12" fill="#0B0D12"/>
+        <text x="24" y="22" text-anchor="middle" fill="#F4F1FF" font-size="11" font-family="Arial Black, Arial, sans-serif" font-weight="800" letter-spacing="-0.6">HBO</text>
+        <text x="24" y="35" text-anchor="middle" fill="#F4F1FF" font-size="11" font-family="Arial, sans-serif" font-weight="700" letter-spacing="-0.4">max</text>
       </symbol>
       <symbol id="ico-spotify" viewBox="0 0 48 48">
         <rect width="48" height="48" rx="12" fill="#1ED760"/>
@@ -332,6 +387,70 @@
         <ellipse cx="24" cy="20" rx="13" ry="4" fill="none" stroke="#FFF200" stroke-width="1.6"/>
         <text x="24" y="39.5" text-anchor="middle" fill="#fff" font-size="6.4" font-family="Arial,sans-serif" font-weight="800" letter-spacing="0.4">PLUTO TV</text>
       </symbol>
+      <symbol id="ico-power" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2.8v9"/>
+        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M7.2 6.4a7.6 7.6 0 1 0 9.6 0"/>
+      </symbol>
+      <symbol id="ico-plus" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+      </symbol>
+      <symbol id="ico-back" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/>
+      </symbol>
+      <symbol id="ico-pause" viewBox="0 0 24 24">
+        <rect x="6.5" y="5" width="3.4" height="14" rx="1" fill="currentColor"/>
+        <rect x="14.1" y="5" width="3.4" height="14" rx="1" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-play-pause" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M4.4 5.4v13.2L14 12z"/>
+        <rect x="16.2" y="5.4" width="2.4" height="13.2" rx="0.8" fill="currentColor"/>
+        <rect x="19.4" y="5.4" width="2.4" height="13.2" rx="0.8" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-rew" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M11.2 6.2v11.6L3.4 12zm9.4 0v11.6L12.8 12z"/>
+      </symbol>
+      <symbol id="ico-ff" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12.8 6.2v11.6L20.6 12zm-9.4 0v11.6L11.2 12z"/>
+      </symbol>
+      <symbol id="ico-up" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 6.2 19.4 17H4.6z"/>
+      </symbol>
+      <symbol id="ico-down" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 17.8 4.6 7h14.8z"/>
+      </symbol>
+      <symbol id="ico-left" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M6.2 12 17 4.6v14.8z"/>
+      </symbol>
+      <symbol id="ico-right" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M17.8 12 7 19.4V4.6z"/>
+      </symbol>
+      <symbol id="ico-tv" viewBox="0 0 24 24">
+        <rect x="3.2" y="5.2" width="17.6" height="12.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 19.4h6"/>
+      </symbol>
+      <symbol id="ico-ac" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3.4v17.2M5.2 7.2 18.8 16.8M18.8 7.2 5.2 16.8"/>
+      </symbol>
+      <symbol id="ico-audio" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M4.2 9.2h3.4L12 5.6v12.8L7.6 14.8H4.2z"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.2 9.2a3.4 3.4 0 0 1 0 5.6M17.6 7a6.2 6.2 0 0 1 0 10"/>
+      </symbol>
+      <symbol id="ico-wifi" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4.2 9.4a11 11 0 0 1 15.6 0M7 12.4a7 7 0 0 1 10 0"/>
+        <circle cx="12" cy="16.6" r="1.3" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-refresh" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 4.8v4.4h-4.4"/>
+      </symbol>
+      <symbol id="ico-ir" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 18.6V11"/>
+        <circle cx="12" cy="8.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7.2 6.2a6.4 6.4 0 0 0 0 8.4M16.8 6.2a6.4 6.4 0 0 1 0 8.4"/>
+      </symbol>
+      <symbol id="ico-next" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/>
+      </symbol>
     </svg>
 
     <div class="app">
@@ -339,7 +458,7 @@
         <div class="brand">Pulso</div>
         <div class="top-actions">
           <button class="icon-btn" data-theme aria-label="Modo oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14.5 3.1A8.5 8.5 0 1 0 20.9 14 7 7 0 0 1 14.5 3.1z"/></svg></button>
-          <button class="icon-btn" data-go="add" aria-label="Agregar">＋</button>
+          <button class="icon-btn" data-go="add" aria-label="Agregar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-plus"/></svg></button>
         </div>
       </header>
 
@@ -368,7 +487,7 @@
             <button class="app-ico" data-app="youtube"><svg><use href="#ico-youtube"/></svg><span>YouTube</span></button>
             <button class="app-ico" data-app="prime"><svg><use href="#ico-prime"/></svg><span>Prime</span></button>
             <button class="app-ico" data-app="disney"><svg><use href="#ico-disney"/></svg><span>Disney+</span></button>
-            <button class="app-ico" data-app="max"><svg><use href="#ico-max"/></svg><span>Max</span></button>
+            <button class="app-ico" data-app="max"><svg><use href="#ico-max"/></svg><span>HBO Max</span></button>
             <button class="app-ico" data-app="spotify"><svg><use href="#ico-spotify"/></svg><span>Spotify</span></button>
           </div>
 
@@ -379,7 +498,7 @@
               <b>Seguir viendo</b>
               <div class="meta">Netflix · toca para controlar</div>
             </div>
-            <button class="icon-btn" data-go="tv" data-press="Play/Pause">❚❚</button>
+            <button class="icon-btn" data-go="tv" data-press="Play/Pause" aria-label="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-pause"/></svg></button>
           </div>
 
           <div class="chips">
@@ -388,18 +507,21 @@
             <button class="chip">Cuarto</button>
             <button class="chip">Patio</button>
           </div>
+          <div class="section-h devices-h">
+            <b>Dispositivos vinculados</b>
+          </div>
           <div class="stack device-grid" id="device-list"></div>
         </section>
 
         <section class="screen" data-screen="tv">
           <div class="remote">
             <div class="tv-head">
-              <button class="icon-btn" data-go="home">←</button>
+              <button class="icon-btn" data-go="home" aria-label="Casa"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-back"/></svg></button>
               <div style="text-align:center">
                 <b>TV sala</b>
                 <div class="meta"><span class="dot"></span> Samsung</div>
               </div>
-              <button class="power" data-press="Power">⏻</button>
+              <button class="power" data-press="Power" aria-label="Apagar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-power"/></svg></button>
             </div>
 
             <div class="streams fit-5">
@@ -423,13 +545,13 @@
               </div>
               <div class="pad-center">
                 <div class="dpad" data-pad="dpad">
-                  <span></span><button data-press="Arriba">▲</button><span></span>
-                  <button data-press="Izquierda">◀</button>
+                  <span></span><button data-press="Arriba" aria-label="Arriba"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-up"/></svg></button><span></span>
+                  <button data-press="Izquierda" aria-label="Izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-left"/></svg></button>
                   <button class="ok" data-press="OK">OK</button>
-                  <button data-press="Derecha">▶</button>
-                  <span></span><button data-press="Abajo">▼</button><span></span>
+                  <button data-press="Derecha" aria-label="Derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-right"/></svg></button>
+                  <span></span><button data-press="Abajo" aria-label="Abajo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-down"/></svg></button><span></span>
                 </div>
-                <button class="touch" data-pad="touch" hidden data-press="Toque en touchpad">
+                <button class="touch" data-pad="touch" hidden>
                   Desliza para moverte<br />Toca para OK
                 </button>
               </div>
@@ -441,21 +563,23 @@
             </div>
 
             <div class="dock-keys">
-              <button class="key" data-press="Home">Home</button>
+              <button class="key" data-press="Home">Inicio TV</button>
               <button class="key" data-press="Guía">Guía</button>
-              <button class="key" data-press="Menú">Menú</button>
+              <button class="key" data-press="Menú">Menú TV</button>
               <button class="key" data-go="teclado">ABC</button>
             </div>
             <div class="sources">
-              <button class="key" data-press="Entrada HDMI 1">HDMI 1</button>
-              <button class="key" data-press="Entrada HDMI 2">HDMI 2</button>
-              <button class="key" data-press="Entrada TV">TV</button>
-              <button class="key" data-sheet="input">Otras</button>
+              <button class="key" data-press="Entradas">Entradas</button>
+              <button class="key" data-press="Configuración">Configuración</button>
+            </div>
+            <div class="sources">
+              <button class="key" data-go="teclado">ABC</button>
+              <button class="key" data-go="teclado">123</button>
             </div>
             <div class="media">
-              <button class="key" data-press="Retroceder">◀◀</button>
-              <button class="key" data-press="Play/Pause">▶❚❚</button>
-              <button class="key" data-press="Adelantar">▶▶</button>
+              <button class="key" data-press="Retroceder" aria-label="Retroceder"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-rew"/></svg></button>
+              <button class="key" data-press="Play/Pause" aria-label="Play o pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-play-pause"/></svg></button>
+              <button class="key" data-press="Adelantar" aria-label="Adelantar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-ff"/></svg></button>
             </div>
             <button class="btn ghost block" id="tv-rescan" hidden>Escanear de nuevo</button>
             <p class="note-ir">Las apps se abren en Smart TV por Wi-Fi.</p>
@@ -476,7 +600,7 @@
             <button class="app-ico" data-app="youtube"><svg><use href="#ico-youtube"/></svg><span>YouTube</span></button>
             <button class="app-ico" data-app="prime"><svg><use href="#ico-prime"/></svg><span>Prime</span></button>
             <button class="app-ico" data-app="disney"><svg><use href="#ico-disney"/></svg><span>Disney+</span></button>
-            <button class="app-ico" data-app="max"><svg><use href="#ico-max"/></svg><span>Max</span></button>
+            <button class="app-ico" data-app="max"><svg><use href="#ico-max"/></svg><span>HBO Max</span></button>
             <button class="app-ico" data-app="spotify"><svg><use href="#ico-spotify"/></svg><span>Spotify</span></button>
             <button class="app-ico" data-app="appletv"><svg><use href="#ico-apple"/></svg><span>Apple TV</span></button>
             <button class="app-ico" data-app="vix"><svg><use href="#ico-vix"/></svg><span>ViX</span></button>
@@ -486,16 +610,30 @@
         </section>
 
         <section class="screen" data-screen="teclado">
-          <button class="btn ghost" data-go="tv">← Control</button>
-          <h1 class="h1">Teclado</h1>
-          <p class="muted">El texto llega al buscador de la TV.</p>
-          <label class="field" style="margin-top:12px">Buscar<input placeholder="Película, serie o clave" /></label>
-          <button class="btn block" style="margin-top:12px" data-press="Texto enviado a la TV">Enviar</button>
+          <div class="keys-head">
+            <button class="btn ghost" data-go="tv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-back"/></svg> Control</button>
+            <h1 class="h1">Teclado</h1>
+          </div>
+          <div class="keys nums" id="key-nums"></div>
+          <div class="sources">
+            <button class="key" id="key-shift" type="button">Mayús</button>
+            <button class="key" id="key-symbols" type="button">Símbolos</button>
+          </div>
+          <div class="keys letters" id="key-letters"></div>
+          <div class="keys symbols" id="key-symbols-pad" hidden></div>
+          <div class="sources">
+            <button class="key" data-key=" ">Espacio</button>
+            <button class="key" data-press="Atrás">Atrás</button>
+          </div>
+          <div class="keys-send">
+            <label class="field">Buscar<input placeholder="Película, serie o clave" /></label>
+            <button class="btn" id="key-send" data-press="Texto enviado a la TV">Enviar</button>
+          </div>
         </section>
 
         <section class="screen" data-screen="ac">
           <div class="remote">
-            <button class="btn ghost" data-go="home">← Casa</button>
+            <button class="btn ghost" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-back"/></svg> Casa</button>
             <h1 class="h1">AC cuarto</h1>
             <div class="ac-dial">
               <div>
@@ -521,9 +659,9 @@
         <section class="screen" data-screen="add">
           <h1 class="h1">Agregar</h1>
           <div class="stack">
-            <button class="device" data-go="scan"><div class="avatar">📶</div><div><b>Escanear Wi-Fi</b><div class="meta">Smart TV</div></div><span>›</span></button>
-            <button class="device" id="add-rescan" data-go="scan"><div class="avatar">↻</div><div><b>Escanear de nuevo</b><div class="meta">Volver a buscar la TV</div></div><span>›</span></button>
-            <button class="device" data-go="marca"><div class="avatar">📡</div><div><b>Por marca · IR</b><div class="meta">TV, AC, audio</div></div><span>›</span></button>
+            <button class="device" data-go="scan"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-wifi"/></svg></div><div><b>Escanear Wi-Fi</b><div class="meta">Smart TV</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
+            <button class="device" id="add-rescan" data-go="scan"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-refresh"/></svg></div><div><b>Escanear de nuevo</b><div class="meta">Volver a buscar la TV</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
+            <button class="device" data-go="marca"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-ir"/></svg></div><div><b>Por marca · IR</b><div class="meta">TV, AC, audio</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
           </div>
         </section>
 

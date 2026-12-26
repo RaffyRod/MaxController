@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const source = path.join(root, "android", "app", "build", "outputs", "apk", "debug", "app-debug.apk");
+const source = path.join(root, "android", "app", "build", "outputs", "apk", "release", "app-release.apk");
 const destDir = path.join(root, "dist");
 const dest = path.join(destDir, "MaxController-debug.apk");
 

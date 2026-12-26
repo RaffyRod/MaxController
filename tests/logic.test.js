@@ -139,6 +139,10 @@ test("streaming launch works on Wi-Fi TV and is blocked on IR-only TV", () => {
   const androidFound = scanNetwork().find((item) => item.platform === "androidtv");
   const android = deviceFromWifi(confirmWifiPair(beginWifiPair(androidFound), androidFound.pin));
   assert.equal(launchApp(android, BASE_CATALOG, "netflix").payload.target, "com.netflix.ninja");
+  const fireFound = scanNetwork().find((item) => item.platform === "firetv");
+  const fire = deviceFromWifi(confirmWifiPair(beginWifiPair(fireFound), fireFound.pin));
+  assert.equal(launchApp(fire, BASE_CATALOG, "max").payload.target, "com.hbo.hbonow");
+  assert.equal(launchApp(fire, BASE_CATALOG, "prime").payload.target, "com.amazon.firebat");
 
   const ir = deviceFromIr(answerIrProbe(BASE_CATALOG, beginIrProbe(BASE_CATALOG, "tv", "LG"), true), "TV IR");
   const blocked = launchApp(ir, BASE_CATALOG, "netflix");
@@ -183,7 +187,7 @@ test("signature update installs the next catalog once", () => {
   stale.catalog = { ...stale.catalog, version: "2026.12.3" };
   const first = updateCatalog(stale, NEXT_CATALOG);
   assert.equal(first.changed, true);
-  assert.equal(first.state.catalog.version, "2026.12.4");
+  assert.equal(first.state.catalog.version, "2026.12.6");
   const second = updateCatalog(first.state, NEXT_CATALOG);
   assert.equal(second.changed, false);
 });

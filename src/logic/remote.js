@@ -56,12 +56,12 @@ export function launchApp(device, catalog, appId) {
 export function sendText(device, text) {
   if (!device || device.kind !== "tv") return { ok: false, message: "No hay TV activa" };
   if (device.transport !== "wifi") return { ok: false, message: "El teclado necesita Wi-Fi" };
-  const value = String(text || "").trim();
-  if (!value) return { ok: false, message: "Escribe algo para buscar" };
+  const value = String(text || "");
+  if (!value.trim() && value !== " ") return { ok: false, message: "Escribe algo para buscar" };
   return {
     ok: true,
     device,
-    payload: { host: device.host, platform: device.platform, token: device.token, text: value },
+    payload: { host: device.host, platform: device.platform, token: device.token, text: value.trim() ? value.trim() : value },
     message: "Texto enviado a la TV",
   };
 }

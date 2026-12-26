@@ -45,7 +45,7 @@ function setsFor(kind, brands) {
 }
 
 export const BASE_CATALOG = {
-  version: "2026.12.4",
+  version: "2026.12.6",
   updatedAt: "2026-12-25",
   notes: "Marcas actuales de TV, AC y radio, con Fire TV, Roku, Google TV, Vizio y control por plataforma.",
   brands: {
@@ -57,9 +57,9 @@ export const BASE_CATALOG = {
   apps: {
     netflix: { label: "Netflix", samsung: "11101200001", lg: "netflix", roku: "12", androidtv: "com.netflix.ninja", firetv: "com.netflix.ninja", vizio: "3:1" },
     youtube: { label: "YouTube", samsung: "111299001912", lg: "youtube.leanback.v4", roku: "837", androidtv: "com.google.android.youtube.tv", firetv: "com.amazon.firetv.youtube", vizio: "5:1" },
-    prime: { label: "Prime Video", samsung: "3201512006785", lg: "amazon", roku: "13", androidtv: "com.amazon.amazonvideo.livingroom", firetv: "com.amazon.avod", vizio: "2:4" },
+    prime: { label: "Prime Video", samsung: "3201512006785", lg: "amazon", roku: "13", androidtv: "com.amazon.amazonvideo.livingroom", firetv: "com.amazon.firebat", vizio: "2:4" },
     disney: { label: "Disney+", samsung: "3201901017640", lg: "disney", roku: "291097", androidtv: "com.disney.disneyplus", firetv: "com.disney.disneyplus", vizio: "2:75" },
-    max: { label: "Max", samsung: "3201601007230", lg: "hbo", roku: "61322", androidtv: "com.wbd.stream", firetv: "com.wbd.stream", vizio: "2:128" },
+    max: { label: "HBO Max", samsung: "3201601007230", lg: "hbo", roku: "61322", androidtv: "com.wbd.stream", firetv: "com.hbo.hbonow", vizio: "2:128" },
     spotify: { label: "Spotify", samsung: "3201606009684", lg: "spotify", roku: "22297", androidtv: "com.spotify.tv.android", firetv: "com.spotify.tv.android" },
     appletv: { label: "Apple TV", samsung: "3201807016597", lg: "appletv", roku: "551012", androidtv: "com.apple.atve.androidtv.appletv", firetv: "com.apple.atve.amazon.appletv", vizio: "3:4" },
     vix: { label: "ViX", samsung: "3202009021877", lg: "vix", roku: "552828", androidtv: "com.vix.tv", firetv: "com.vix.tv" },

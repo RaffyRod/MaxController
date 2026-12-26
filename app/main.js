@@ -37,6 +37,7 @@ let irKind = "tv";
 let foundDevices = [];
 let caps = { native: false, ir: false };
 let scanSeq = 0;
+let pairWaiting = false;
 
 const COMMANDS = {
   "Vol +": "vol-up",
@@ -57,6 +58,8 @@ const COMMANDS = {
   "Play/Pause": "play",
   Retroceder: "rewind",
   Adelantar: "forward",
+  Entradas: "input",
+  Configuración: "settings",
   "Entrada HDMI 1": "hdmi1",
   "Entrada HDMI 2": "hdmi2",
   "Entrada HDMI 3": "hdmi3",
@@ -144,10 +147,10 @@ function renderHome() {
         device.kind === "ac"
           ? `<span class="dot"></span> IR · ${device.acState?.temp ?? 24}°`
           : linkMeta(device, false);
-      const icon = device.kind === "ac" ? "❄️" : device.kind === "audio" ? "🔊" : "📺";
+      const icon = device.kind === "ac" ? "ico-ac" : device.kind === "audio" ? "ico-audio" : "ico-tv";
       const action = device.transport === "wifi" && !wifiLinked(device) ? "Emparejar" : "Abrir";
       const target = action === "Emparejar" ? `data-go="scan"` : `data-device="${device.id}"`;
-      return `<button class="device" ${target}><div class="avatar">${icon}</div><div><b>${device.name}</b><div class="meta">${detail}</div></div><span class="go-ctl">${action}</span></button>`;
+      return `<button class="device" ${target}><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg></div><div><b>${device.name}</b><div class="meta">${detail}</div></div><span class="go-ctl">${action}</span></button>`;
     })
     .join("");
 }
@@ -182,7 +185,7 @@ function scanButtons(items) {
     .map((item) => {
       const hint = item.pair === "pin" ? "Pide PIN" : item.pair === "none" ? "Sin PIN" : "Aceptar en TV";
       const platform = item.platform === "firetv" ? "Fire TV" : item.platform === "roku" ? "Roku" : item.platform === "androidtv" ? "Google TV" : item.platform === "vizio" ? "Vizio" : item.brand;
-      return `<button class="found" data-found="${item.id}"><div class="avatar">📺</div><div><b>${item.name}</b><div class="meta">${platform} · ${hint} · ${item.host || ""}</div></div><span>›</span></button>`;
+      return `<button class="found" data-found="${item.id}"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-tv"/></svg></div><div><b>${item.name}</b><div class="meta">${platform} · ${hint} · ${item.host || ""}</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>`;
     })
     .join("");
 }
@@ -252,17 +255,22 @@ function renderPair() {
   const pin = wifiSession.step === "pin";
   if (title) title.textContent = pin ? "Escribe el PIN" : "Confirma en la TV";
   if (copy) {
-    copy.textContent = pin
-      ? wifiSession.pin
-        ? `La TV muestra ${wifiSession.pin}.`
-        : pinHint(wifiSession.found)
-      : wifiSession.step === "ready"
-        ? "Listo para guardar."
-        : "Acepta el aviso en la pantalla.";
+    copy.textContent = pairWaiting
+      ? "Pidiendo el PIN a la TV…"
+      : pin
+        ? wifiSession.pin
+          ? `La TV muestra ${wifiSession.pin}.`
+          : pinHint(wifiSession.found)
+        : wifiSession.step === "ready"
+          ? "Listo para guardar."
+          : "Acepta el aviso en la pantalla.";
   }
   if (field) field.hidden = !pin;
-  if (confirm) confirm.textContent = pin ? "Confirmar PIN" : "Ya acepté";
-  if (retry) retry.hidden = !pin || Boolean(wifiSession.pin);
+  if (confirm) {
+    confirm.disabled = pairWaiting;
+    confirm.textContent = pairWaiting ? "Pidiendo el PIN…" : pin ? "Confirmar PIN" : "Ya acepté";
+  }
+  if (retry) retry.hidden = pairWaiting || !pin || Boolean(wifiSession.pin);
   const input = document.querySelector("#pin-input");
   if (input && pin) {
     const android = wifiSession.found?.platform === "androidtv";
@@ -422,17 +430,25 @@ async function dispatch(device, payload) {
   }
 }
 
+let remoteBusy = false;
+
 async function runCommand(label) {
-  const device = current();
-  const command = COMMANDS[label] || label;
-  const result = sendCommand(device, command, state.catalog);
-  if (result.device) {
-    state = upsertDevice(state, result.device);
-    persist();
+  if (remoteBusy) return;
+  remoteBusy = true;
+  try {
+    const device = current();
+    const command = COMMANDS[label] || label;
+    const result = sendCommand(device, command, state.catalog);
+    if (result.device) {
+      state = upsertDevice(state, result.device);
+      persist();
+    }
+    toast(result.message);
+    render();
+    await dispatch(device, result.payload);
+  } finally {
+    remoteBusy = false;
   }
-  toast(result.message);
-  render();
-  await dispatch(device, result.payload);
 }
 
 function tvDevice() {
@@ -486,14 +502,22 @@ document.addEventListener("click", async (e) => {
       show("guardar");
     } else {
       if (isNativeApp() && !found.demo && !found.pin) {
+        wifiSession = beginWifiPair(found);
+        pairWaiting = true;
+        show("pair");
+        renderPair();
         const started = await nativePairStart(found);
+        pairWaiting = false;
         if (!started.ok) {
+          renderPair();
           toast(started.reason || "La TV no mostró el PIN");
           return;
         }
         if (started.platform) found.platform = started.platform;
         if (started.platform === "firetv" || started.platform === "androidtv" || started.platform === "vizio") found.pair = "pin";
         wifiSession = beginWifiPair(found);
+        renderPair();
+        return;
       }
       show("pair");
       renderPair();
@@ -534,12 +558,17 @@ document.addEventListener("click", async (e) => {
     return;
   }
   if (e.target.closest("#pair-retry")) {
-    if (!wifiSession?.found) return;
+    if (!wifiSession?.found || pairWaiting) return;
+    pairWaiting = true;
+    renderPair();
     const started = await nativePairStart(wifiSession.found);
+    pairWaiting = false;
+    renderPair();
     toast(started.ok ? "Mira el PIN en la TV" : started.reason || "La TV no mostró el PIN");
     return;
   }
   if (e.target.closest("#pair-confirm")) {
+    if (pairWaiting) return;
     const pin = document.querySelector("#pin-input")?.value || "";
     if (usesPinPair(wifiSession.found) && !String(pin).trim()) {
       toast("Escribe el PIN de la TV");
@@ -637,7 +666,78 @@ document.addEventListener("click", async (e) => {
   }
 });
 
-document.querySelector('[data-screen="teclado"] .btn.block')?.addEventListener("click", (e) => {
+const touchPad = document.querySelector(".touch");
+let touchStart = null;
+touchPad?.addEventListener("pointerdown", (event) => {
+  touchStart = { x: event.clientX, y: event.clientY };
+  touchPad.setPointerCapture?.(event.pointerId);
+});
+touchPad?.addEventListener("pointerup", (event) => {
+  if (!touchStart) return;
+  const dx = event.clientX - touchStart.x;
+  const dy = event.clientY - touchStart.y;
+  touchStart = null;
+  if (Math.hypot(dx, dy) < 24) runCommand("OK");
+  else if (Math.abs(dx) > Math.abs(dy)) runCommand(dx > 0 ? "Derecha" : "Izquierda");
+  else runCommand(dy > 0 ? "Abajo" : "Arriba");
+});
+touchPad?.addEventListener("pointercancel", () => {
+  touchStart = null;
+});
+
+let shiftOn = false;
+let symbolsOn = false;
+
+function fillKeys(id, keys) {
+  const root = document.querySelector(id);
+  if (!root) return;
+  root.replaceChildren(...keys.map((key) => {
+    const button = document.createElement("button");
+    button.className = "key";
+    button.dataset.key = key;
+    button.textContent = key;
+    return button;
+  }));
+}
+
+function renderLetters() {
+  const letters = "qwertyuiopasdfghjklñzxcvbnm".split("");
+  fillKeys("#key-letters", shiftOn ? letters.map((key) => key.toUpperCase()) : letters);
+  document.querySelector("#key-shift")?.classList.toggle("on", shiftOn);
+}
+
+function renderSymbols() {
+  const pad = document.querySelector("#key-symbols-pad");
+  const letters = document.querySelector("#key-letters");
+  if (pad) pad.hidden = !symbolsOn;
+  if (letters) letters.hidden = symbolsOn;
+  document.querySelector("#key-symbols")?.classList.toggle("on", symbolsOn);
+  if (symbolsOn) fillKeys("#key-symbols-pad", ["@", "#", "$", "%", "&", "*", "-", "_", ".", ",", "?", "!", "/", ":", ";", "(", ")", "+", "=", "'", "\"", "¿", "¡"]);
+}
+
+fillKeys("#key-nums", ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
+renderLetters();
+renderSymbols();
+
+document.querySelector("#key-shift")?.addEventListener("click", () => {
+  shiftOn = !shiftOn;
+  renderLetters();
+});
+document.querySelector("#key-symbols")?.addEventListener("click", () => {
+  symbolsOn = !symbolsOn;
+  renderSymbols();
+});
+
+document.addEventListener("click", (e) => {
+  const keyBtn = e.target.closest("[data-key]");
+  if (!keyBtn) return;
+  const device = current();
+  const result = sendText(device, keyBtn.dataset.key);
+  toast(result.ok ? keyBtn.dataset.key.trim() || "espacio" : result.message);
+  if (result.ok) dispatch(device, { ...result.payload, command: "text" });
+});
+
+document.querySelector("#key-send")?.addEventListener("click", (e) => {
   e.stopPropagation();
   const input = document.querySelector('[data-screen="teclado"] input');
   const device = current();
