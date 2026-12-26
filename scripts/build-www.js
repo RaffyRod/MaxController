@@ -11,14 +11,29 @@ let html = fs.readFileSync(path.join(root, "app", "index.html"), "utf8");
 html = html.replace("../design/mocks/_proto.css", "./proto.css");
 fs.writeFileSync(path.join(www, "index.html"), html);
 
-let main = fs.readFileSync(path.join(root, "app", "main.js"), "utf8");
-main = main.replace("../src/logic/index.js", "./logic/index.js");
-fs.writeFileSync(path.join(www, "main.js"), main);
+function copyApp(fromDir, toDir, depth) {
+  fs.mkdirSync(toDir, { recursive: true });
+  const logicPrefix = depth === 0 ? "./" : "../".repeat(depth);
+  for (const entry of fs.readdirSync(fromDir, { withFileTypes: true })) {
+    const from = path.join(fromDir, entry.name);
+    const to = path.join(toDir, entry.name);
+    if (entry.isDirectory()) {
+      copyApp(from, to, depth + 1);
+      continue;
+    }
+    if (entry.name.endsWith(".js")) {
+      const source = fs.readFileSync(from, "utf8")
+        .replaceAll("../../src/logic/", `${logicPrefix}logic/`)
+        .replaceAll("../src/logic/", `${logicPrefix}logic/`);
+      fs.writeFileSync(to, source);
+      continue;
+    }
+    fs.copyFileSync(from, to);
+  }
+}
 
+copyApp(path.join(root, "app"), www, 0);
 fs.copyFileSync(path.join(root, "design", "mocks", "_proto.css"), path.join(www, "proto.css"));
-fs.copyFileSync(path.join(root, "app", "native.js"), path.join(www, "native.js"));
-fs.copyFileSync(path.join(root, "app", "i18n.js"), path.join(www, "i18n.js"));
-fs.copyFileSync(path.join(root, "app", "favicon.png"), path.join(www, "favicon.png"));
 
 for (const file of fs.readdirSync(path.join(root, "src", "logic"))) {
   fs.copyFileSync(path.join(root, "src", "logic", file), path.join(www, "logic", file));
