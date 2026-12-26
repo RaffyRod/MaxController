@@ -22,11 +22,29 @@ export function pinReady(found, input = "") {
 }
 
 export function wifiLinked(device) {
+  if (device?.transport === "bluetooth") return Boolean(device.token);
   if (!device || device.transport !== "wifi") return true;
   if (device.demo) return Boolean(device.token);
   if (!PIN_PLATFORMS.has(device.platform)) return true;
   const token = String(device.token || "").trim();
   return token.length > 0 && token !== `${device.platform}-token` && !token.endsWith("-token");
+}
+
+export function foundFromSaved(device) {
+  if (!device?.host) throw new Error("Falta la TV guardada");
+  const pin = usesPinPair(device);
+  const approve = device.platform === "samsung" || device.platform === "lg" || device.transport === "bluetooth";
+  return {
+    id: device.id,
+    name: device.name,
+    brand: device.brand,
+    kind: device.kind || "tv",
+    platform: device.platform,
+    transport: device.transport,
+    host: device.host,
+    pair: pin ? "pin" : approve ? "approve" : "none",
+    demo: Boolean(device.demo),
+  };
 }
 
 export function beginWifiPair(found) {
@@ -83,6 +101,21 @@ export function deviceFromWifi(session, room = "Sala") {
   });
   if (!wifiLinked(device)) throw new Error("La TV no quedó emparejada");
   return device;
+}
+
+export function deviceFromBluetooth(found, room = "Sala") {
+  if (!found?.host) throw new Error("Falta el dispositivo Bluetooth");
+  return createDevice({
+    name: found.name,
+    room,
+    kind: found.kind || "tv",
+    brand: found.brand || "Bluetooth",
+    transport: "bluetooth",
+    platform: "bluetooth",
+    host: found.host,
+    token: `bt-${found.host}`,
+    demo: Boolean(found.demo),
+  });
 }
 
 export function beginIrProbe(catalog, kind, brand) {

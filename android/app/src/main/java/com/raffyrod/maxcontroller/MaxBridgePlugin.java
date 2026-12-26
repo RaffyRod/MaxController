@@ -20,6 +20,7 @@ public class MaxBridgePlugin extends Plugin {
     private RokuRemote roku;
     private WebRemote webRemote;
     private LanScanner scanner;
+    private BluetoothHidRemote bluetooth;
 
     @Override
     public void load() {
@@ -30,6 +31,7 @@ public class MaxBridgePlugin extends Plugin {
     public void capabilities(PluginCall call) {
         JSObject result = new JSObject();
         result.put("ir", hasIr());
+        result.put("bluetooth", bluetoothReady());
         call.resolve(result);
     }
 
@@ -58,6 +60,27 @@ public class MaxBridgePlugin extends Plugin {
         } catch (Exception error) {
             call.reject("No se pudo emitir IR", error);
         }
+    }
+
+    @PluginMethod
+    public void bluetoothScan(PluginCall call) {
+        getBridge().execute(() -> {
+            ensureRemotes();
+            JSObject result = new JSObject();
+            JSArray devices = new JSArray();
+            try {
+                bluetooth.ensureReady(getActivity());
+                for (JSObject device : bluetooth.scan()) devices.put(device);
+                result.put("devices", devices);
+                result.put("ok", true);
+                call.resolve(result);
+            } catch (Exception error) {
+                result.put("ok", false);
+                result.put("devices", devices);
+                result.put("reason", error.getMessage());
+                call.resolve(result);
+            }
+        });
     }
 
     @PluginMethod
@@ -93,17 +116,19 @@ public class MaxBridgePlugin extends Plugin {
             String token = call.getString("token", "");
             boolean linked = false;
             try {
-                if (fireTv.speaks(host) || "firetv".equals(platform)) {
-                    linked = RemoteKeys.realFireToken(token) && fireTv.tokenWorks(host, token);
+                if (RokuRemote.speaks(host) || "roku".equals(platform)) {
+                    linked = RokuRemote.speaks(host) || "roku".equals(platform);
+                } else if (fireTv.speaks(host) || "firetv".equals(platform)) {
+                    linked = keepOrRefresh(RemoteKeys.realFireToken(token), fireTv.tokenWorks(host, token), fireTv.speaks(host, true) || LanHttp.portOpen(host, 8080, 350));
                 } else if ("vizio".equals(platform) || vizio.speaks(host, true)) {
-                    linked = vizio.tokenWorks(host, token);
+                    linked = keepOrRefresh(token != null && !token.isEmpty(), vizio.tokenWorks(host, token), vizio.speaks(host, true));
                 } else if ("androidtv".equals(platform) || AndroidTvRemote.speaks(host, true)) {
-                    linked = RemoteKeys.realPairToken(token) && androidTv.linked(host);
+                    linked = keepOrRefresh(RemoteKeys.realPairToken(token), androidTv.linked(host), AndroidTvRemote.speaks(host, true));
                 } else {
                     linked = token != null && !token.isEmpty();
                 }
             } catch (Exception ignored) {
-                linked = false;
+                linked = token != null && !token.isEmpty();
             }
             result.put("linked", linked);
             call.resolve(result);
@@ -118,8 +143,18 @@ public class MaxBridgePlugin extends Plugin {
             String host = call.getString("host", "");
             String platform = call.getString("platform", "");
             try {
+                if ("bluetooth".equals(platform)) {
+                    bluetooth.ensureReady(getActivity());
+                    bluetooth.connect(host);
+                    result.put("ok", true);
+                    result.put("platform", "bluetooth");
+                    call.resolve(result);
+                    return;
+                }
                 platform = scanner.resolvePlatform(host, platform);
-                if ("firetv".equals(platform) || fireTv.speaks(host)) {
+                if ("roku".equals(platform) || RokuRemote.speaks(host)) {
+                    platform = "roku";
+                } else if ("firetv".equals(platform) || fireTv.speaks(host)) {
                     platform = "firetv";
                     fireTv.showPin(host);
                 } else if ("samsung".equals(platform) || "lg".equals(platform)) {
@@ -151,8 +186,18 @@ public class MaxBridgePlugin extends Plugin {
             String platform = call.getString("platform", "");
             String pin = call.getString("pin", "");
             try {
+                if ("bluetooth".equals(platform)) {
+                    bluetooth.ensureReady(getActivity());
+                    bluetooth.connect(host);
+                    result.put("ok", true);
+                    result.put("platform", "bluetooth");
+                    result.put("token", "bt-" + host);
+                    call.resolve(result);
+                    return;
+                }
                 platform = scanner.resolvePlatform(host, platform);
-                if (fireTv.speaks(host)) platform = "firetv";
+                if (RokuRemote.speaks(host)) platform = "roku";
+                else if (fireTv.speaks(host)) platform = "firetv";
                 String token = "";
                 if ("firetv".equals(platform)) {
                     String clean = pin == null ? "" : pin.trim();
@@ -232,8 +277,16 @@ public class MaxBridgePlugin extends Plugin {
             String target = call.getString("target", "");
             String text = call.getString("text", "");
             try {
+                if ("bluetooth".equals(platform) || "bluetooth".equals(call.getString("transport", ""))) {
+                    bluetooth.ensureReady(getActivity());
+                    bluetooth.command(host, command, text);
+                    result.put("ok", true);
+                    call.resolve(result);
+                    return;
+                }
                 platform = scanner.resolvePlatform(host, platform);
-                if (fireTv.speaks(host)) platform = "firetv";
+                if (RokuRemote.speaks(host)) platform = "roku";
+                else if (fireTv.speaks(host)) platform = "firetv";
                 if ("roku".equals(platform)) roku.command(host, command, target, text);
                 else if ("firetv".equals(platform)) fireTv.command(host, token, command, target, text);
                 else if ("vizio".equals(platform)) vizio.command(host, token, command, target, text);
@@ -248,6 +301,12 @@ public class MaxBridgePlugin extends Plugin {
                 call.resolve(result);
             }
         });
+    }
+
+    private boolean keepOrRefresh(boolean hasToken, boolean tokenWorks, boolean reachable) {
+        if (!hasToken) return false;
+        if (tokenWorks) return true;
+        return !reachable;
     }
 
     private String commandReason(String reason) {
@@ -272,6 +331,12 @@ public class MaxBridgePlugin extends Plugin {
         if (roku == null) roku = new RokuRemote();
         if (webRemote == null) webRemote = new WebRemote();
         if (scanner == null) scanner = new LanScanner(getContext(), fireTv, vizio);
+        if (bluetooth == null) bluetooth = new BluetoothHidRemote(getContext());
+    }
+
+    private boolean bluetoothReady() {
+        if (bluetooth == null) bluetooth = new BluetoothHidRemote(getContext());
+        return bluetooth.available();
     }
 
     private boolean hasIr() {

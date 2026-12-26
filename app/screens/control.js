@@ -14,7 +14,7 @@ export function renderControl() {
   if (homeRoom) homeRoom.textContent = room.toUpperCase();
   if (appsRoom) appsRoom.textContent = `TV ${room.toUpperCase()}`;
   const rescan = document.querySelector("#tv-rescan");
-  if (rescan) rescan.hidden = device?.transport !== "wifi";
+  if (rescan) rescan.hidden = device?.transport !== "wifi" && device?.transport !== "bluetooth";
   const acTitle = document.querySelector('[data-screen="ac"] .h1');
   const temp = document.querySelector('[data-screen="ac"] .temp');
   if (device?.kind === "ac") {

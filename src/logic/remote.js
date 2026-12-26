@@ -41,7 +41,7 @@ export function launchApp(device, catalog, appId) {
   if (!device) return { ok: false, message: "No hay TV activa" };
   if (device.kind !== "tv") return { ok: false, message: "Solo una TV abre apps" };
   if (device.transport !== "wifi") {
-    return { ok: false, message: "Esta TV solo recibe IR y no abre apps" };
+    return { ok: false, message: device.transport === "bluetooth" ? "Esta TV Bluetooth no abre apps" : "Esta TV solo recibe IR y no abre apps" };
   }
   const target = appTarget(catalog, appId, device.platform);
   if (!target) return { ok: false, message: "Esa app no está en el catálogo" };
@@ -55,13 +55,13 @@ export function launchApp(device, catalog, appId) {
 
 export function sendText(device, text) {
   if (!device || device.kind !== "tv") return { ok: false, message: "No hay TV activa" };
-  if (device.transport !== "wifi") return { ok: false, message: "El teclado necesita Wi-Fi" };
+  if (device.transport !== "wifi" && device.transport !== "bluetooth") return { ok: false, message: "El teclado necesita Wi-Fi" };
   const value = String(text || "");
   if (!value.trim() && value !== " ") return { ok: false, message: "Escribe algo para buscar" };
   return {
     ok: true,
     device,
-    payload: { host: device.host, platform: device.platform, token: device.token, text: value.trim() ? value.trim() : value },
+    payload: { host: device.host, platform: device.platform, token: device.token, transport: device.transport, command: "text", text: value.trim() ? value.trim() : value },
     message: "Texto enviado a la TV",
   };
 }

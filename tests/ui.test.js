@@ -53,10 +53,20 @@ test("keyboard layout keeps numbers, ñ and symbols", () => {
 test("home markup asks to pair an unlinked TV and lists saved devices", () => {
   const tv = { id: "tv-1", name: "Sala", brand: "Toshiba", transport: "wifi", platform: "firetv", token: null };
   const session = homeSessionMarkup(tv, tx);
-  assert.equal(session.go, "scan");
+  assert.equal(session.pairId, "tv-1");
   assert.match(session.html, /Emparejar/);
-  assert.match(deviceListMarkup([tv], tx), /data-go="scan"/);
+  assert.match(deviceListMarkup([tv], tx), /data-pair="tv-1"/);
+  assert.match(deviceListMarkup([tv], tx), /data-delete="tv-1"/);
   assert.match(deviceListMarkup([], tx), /Todavía no hay dispositivos guardados/);
+});
+
+test("Bluetooth devices are labeled and unpaired ones ask to pair over Bluetooth", () => {
+  const tv = { id: "bt-1", name: "TV Bluetooth", brand: "Bluetooth", transport: "bluetooth", platform: "bluetooth", token: null };
+  const session = homeSessionMarkup(tv, tx);
+  assert.equal(session.pairId, "bt-1");
+  assert.match(deviceListMarkup([tv], tx), /Bluetooth/);
+  assert.equal(platformLabel(tv), "Bluetooth");
+  assert.equal(navName("bluetooth"), "home");
 });
 
 test("scan markup labels the platform and PIN requirement", () => {

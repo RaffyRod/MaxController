@@ -19,9 +19,13 @@ import {
   sendCommand,
   launchApp,
   sendText,
+  removeDevice,
+  deviceFromBluetooth,
+  scanBluetooth,
   updateCatalog,
   patternFor,
   wifiLinked,
+  foundFromSaved,
   pinHint,
   pinReady,
 } from "../src/logic/index.js";
@@ -216,4 +220,47 @@ test("demo network includes Toshiba Fire TV and JVC Roku", () => {
   const found = scanNetwork();
   assert.equal(found.some((item) => item.platform === "firetv" && item.brand === "Toshiba"), true);
   assert.equal(found.some((item) => item.brand === "JVC" && item.platform === "roku"), true);
+});
+
+test("a saved Fire TV starts pairing from the stored host and still asks for a PIN", () => {
+  const found = foundFromSaved({
+    id: "tv-fire",
+    name: "Fire TV de Raffy",
+    brand: "Toshiba",
+    kind: "tv",
+    platform: "firetv",
+    transport: "wifi",
+    host: "10.0.0.135",
+  });
+  assert.equal(found.host, "10.0.0.135");
+  assert.equal(found.pair, "pin");
+  assert.equal(beginWifiPair(found).step, "pin");
+});
+
+test("JVC Roku pairing finishes without asking for a PIN", () => {
+  const found = scanNetwork().find((item) => item.brand === "JVC");
+  const session = beginWifiPair(found);
+  assert.equal(session.step, "ready");
+  const device = deviceFromWifi(session);
+  assert.equal(device.platform, "roku");
+  assert.equal(wifiLinked(device), true);
+});
+
+test("deleting a linked device removes it and keeps another remote active", () => {
+  const roku = deviceFromWifi(confirmWifiPair(beginWifiPair(scanNetwork().find((item) => item.platform === "roku"))));
+  const fire = deviceFromWifi(confirmWifiPair(beginWifiPair(scanNetwork().find((item) => item.platform === "firetv")), "4821"));
+  const saved = upsertDevice(upsertDevice(emptyState(), roku), fire);
+  const next = removeDevice(saved, fire.id);
+  assert.equal(next.devices.length, 1);
+  assert.equal(next.devices[0].id, roku.id);
+  assert.equal(activeDevice(next).id, roku.id);
+});
+
+test("Bluetooth pairing saves a linked remote that can type but cannot open apps", () => {
+  const found = scanBluetooth()[0];
+  const device = deviceFromBluetooth(found);
+  assert.equal(device.transport, "bluetooth");
+  assert.equal(wifiLinked(device), true);
+  assert.equal(sendText(device, "Duna").ok, true);
+  assert.equal(launchApp(device, BASE_CATALOG, "netflix").ok, false);
 });

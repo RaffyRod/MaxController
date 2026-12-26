@@ -74,6 +74,23 @@ export const DEMO_NETWORK = [
   },
 ];
 
+export const DEMO_BLUETOOTH = [
+  {
+    id: "bt-demo-tv",
+    name: "TV Bluetooth",
+    brand: "Bluetooth",
+    kind: "tv",
+    platform: "bluetooth",
+    transport: "bluetooth",
+    host: "00:11:22:33:44:55",
+    pair: "approve",
+  },
+];
+
 export function scanNetwork(network = DEMO_NETWORK) {
+  return network.map((item) => ({ ...item, demo: true }));
+}
+
+export function scanBluetooth(network = DEMO_BLUETOOTH) {
   return network.map((item) => ({ ...item, demo: true }));
 }

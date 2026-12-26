@@ -8,10 +8,19 @@ function plugin() {
 
 export async function nativeCapabilities() {
   const bridge = plugin();
-  if (!bridge) return { native: false, ir: false };
+  if (!bridge) return { native: false, ir: false, bluetooth: false };
   return bridge.capabilities().then(
-    (result) => ({ native: true, ir: Boolean(result.ir) }),
-    () => ({ native: true, ir: false }),
+    (result) => ({ native: true, ir: Boolean(result.ir), bluetooth: Boolean(result.bluetooth) }),
+    () => ({ native: true, ir: false, bluetooth: false }),
+  );
+}
+
+export async function nativeBluetoothScan() {
+  const bridge = plugin();
+  if (!bridge?.bluetoothScan) return { ok: false, devices: [], reason: "web" };
+  return bridge.bluetoothScan().then(
+    (result) => ({ ok: result.ok !== false, devices: Array.isArray(result.devices) ? result.devices : [], reason: result.reason || "" }),
+    (error) => ({ ok: false, devices: [], reason: String(error?.message || error || "error") }),
   );
 }
 

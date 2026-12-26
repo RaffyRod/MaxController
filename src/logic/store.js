@@ -75,7 +75,7 @@ export function createDevice(input) {
 export function upsertDevice(state, device) {
   const index = state.devices.findIndex((item) => {
     if (item.id === device.id) return true;
-    return Boolean(device.host) && item.transport === "wifi" && device.transport === "wifi" && item.host === device.host;
+    return Boolean(device.host) && item.transport === device.transport && item.host === device.host && (item.transport === "wifi" || item.transport === "bluetooth");
   });
   const devices = state.devices.slice();
   if (index >= 0) {
@@ -89,6 +89,12 @@ export function upsertDevice(state, device) {
 
 export function setActiveDevice(state, id) {
   return { ...state, activeDeviceId: id };
+}
+
+export function removeDevice(state, id) {
+  const devices = state.devices.filter((item) => item.id !== id);
+  const activeDeviceId = state.activeDeviceId === id ? devices[0]?.id || null : state.activeDeviceId;
+  return { ...state, devices, activeDeviceId };
 }
 
 export function activeDevice(state) {

@@ -8,18 +8,21 @@ export {
   saveState,
   createDevice,
   upsertDevice,
+  removeDevice,
   setActiveDevice,
   activeDevice,
 } from "./store.js";
-export { DEMO_NETWORK, scanNetwork } from "./discovery.js";
+export { DEMO_NETWORK, DEMO_BLUETOOTH, scanNetwork, scanBluetooth } from "./discovery.js";
 export {
   beginWifiPair,
   confirmWifiPair,
   deviceFromWifi,
+  deviceFromBluetooth,
   usesPinPair,
   pinHint,
   pinReady,
   wifiLinked,
+  foundFromSaved,
   beginIrProbe,
   answerIrProbe,
   deviceFromIr,

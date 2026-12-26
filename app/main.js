@@ -3,8 +3,11 @@ import {
   beginIrProbe,
   beginWifiPair,
   confirmWifiPair,
+  deviceFromBluetooth,
   deviceFromIr,
   deviceFromWifi,
+  foundFromSaved,
+  removeDevice,
   launchApp,
   pinReady,
   powerProbe,
@@ -57,6 +60,13 @@ runtime.render = render;
 runtime.show = show;
 
 async function startRescan() {
+  runtime.scanTransport = "wifi";
+  show("scan");
+  await renderScan();
+}
+
+async function startBluetoothScan() {
+  runtime.scanTransport = "bluetooth";
   show("scan");
   await renderScan();
 }
@@ -64,11 +74,90 @@ async function startRescan() {
 function openDevice(device) {
   setState(setActiveDevice(runtime.state, device.id));
   persist();
-  if (device.transport === "wifi" && !wifiLinked(device)) {
-    startRescan();
+  if ((device.transport === "wifi" || device.transport === "bluetooth") && !wifiLinked(device)) {
+    pairSavedDevice(device);
     return;
   }
   show(device.kind === "ac" ? "ac" : "tv");
+}
+
+function finishWifiPair() {
+  const pending = deviceFromWifi(runtime.wifiSession);
+  const existing = runtime.state.devices.find((item) => item.transport === "wifi" && item.host === pending.host);
+  runtime.pendingDevice = existing
+    ? { ...pending, id: existing.id, name: existing.name, room: existing.room }
+    : pending;
+  if (existing) {
+    saveDevice(runtime.pendingDevice);
+    openDevice(current());
+    return;
+  }
+  show("guardar");
+}
+
+async function startWifiPair(found) {
+  runtime.wifiSession = beginWifiPair(found);
+  if (runtime.wifiSession.step === "ready" && !usesPinPair(found)) {
+    finishWifiPair();
+    return;
+  }
+  if (isNativeApp() && !found.demo && !found.pin) {
+    runtime.wifiSession = beginWifiPair(found);
+    runtime.pairWaiting = true;
+    show("pair");
+    renderPair();
+    const started = await nativePairStart(found);
+    runtime.pairWaiting = false;
+    if (!started.ok) {
+      renderPair();
+      toast(started.reason || "La TV no mostró el PIN");
+      return;
+    }
+    if (started.platform) found.platform = started.platform;
+    if (started.platform === "roku") {
+      found.pair = "none";
+      const paired = await nativePairFinish(found);
+      if (!paired.ok || !paired.token) {
+        renderPair();
+        toast(paired.reason || "No pude emparejar esta TV");
+        return;
+      }
+      runtime.wifiSession = { step: "ready", found, token: paired.token };
+      finishWifiPair();
+      return;
+    }
+    if (started.platform === "firetv" || started.platform === "androidtv" || started.platform === "vizio") found.pair = "pin";
+    runtime.wifiSession = beginWifiPair(found);
+    renderPair();
+    return;
+  }
+  show("pair");
+  renderPair();
+}
+
+async function pairSavedDevice(device) {
+  if (!device) return;
+  setState(setActiveDevice(runtime.state, device.id));
+  persist();
+  if (!device.host) {
+    if (device.transport === "bluetooth") await startBluetoothScan();
+    else await startRescan();
+    return;
+  }
+  if (device.transport === "bluetooth") {
+    const found = foundFromSaved(device);
+    if (isNativeApp() && !found.demo) {
+      const started = await nativePairStart(found);
+      if (!started.ok) {
+        toast(started.reason || "La TV no aceptó el control Bluetooth");
+        return;
+      }
+    }
+    saveDevice({ ...deviceFromBluetooth(found), id: device.id, name: device.name, room: device.room });
+    openDevice(current());
+    return;
+  }
+  await startWifiPair(foundFromSaved(device));
 }
 
 function forgetPair(device) {
@@ -85,16 +174,17 @@ async function dispatch(device, payload) {
     if (!sent.ok) toast(runtime.caps.ir ? "No pude emitir IR" : "Este teléfono no tiene IR");
     return;
   }
-  if (device.transport === "wifi") {
-    const sent = await nativeCommand(payload);
+  if (device.transport === "wifi" || device.transport === "bluetooth") {
+    const sent = await nativeCommand({ ...payload, transport: device.transport });
     if (!sent.ok) {
       if (pairLost(sent.reason)) {
         forgetPair(device);
         toast("Hay que emparejar la TV otra vez");
-        await startRescan();
+        const saved = runtime.state.devices.find((item) => item.id === device.id);
+        await pairSavedDevice(saved || device);
         return;
       }
-      toast(sent.reason || "La TV no respondió por Wi-Fi");
+      toast(sent.reason || (device.transport === "bluetooth" ? "La TV no aceptó el control Bluetooth" : "La TV no respondió por Wi-Fi"));
     }
   }
 }
@@ -186,30 +276,25 @@ document.addEventListener("click", async (event) => {
   if (foundBtn) {
     const found = runtime.foundDevices.find((item) => item.id === foundBtn.dataset.found);
     if (!found) return;
-    runtime.wifiSession = beginWifiPair(found);
-    if (runtime.wifiSession.step === "ready" && !usesPinPair(found)) {
-      runtime.pendingDevice = deviceFromWifi(runtime.wifiSession);
-      show("guardar");
-    } else if (isNativeApp() && !found.demo && !found.pin) {
-      runtime.wifiSession = beginWifiPair(found);
-      runtime.pairWaiting = true;
-      show("pair");
-      renderPair();
-      const started = await nativePairStart(found);
-      runtime.pairWaiting = false;
-      if (!started.ok) {
-        renderPair();
-        toast(started.reason || "La TV no mostró el PIN");
-        return;
+    if (found.transport === "bluetooth") {
+      if (isNativeApp() && !found.demo) {
+        const started = await nativePairStart(found);
+        if (!started.ok) {
+          toast(started.reason || "La TV no aceptó el control Bluetooth");
+          return;
+        }
       }
-      if (started.platform) found.platform = started.platform;
-      if (started.platform === "firetv" || started.platform === "androidtv" || started.platform === "vizio") found.pair = "pin";
-      runtime.wifiSession = beginWifiPair(found);
-      renderPair();
-    } else {
-      show("pair");
-      renderPair();
+      runtime.pendingDevice = deviceFromBluetooth(found);
+      show("guardar");
+      return;
     }
+    await startWifiPair(found);
+    return;
+  }
+  const pairBtn = event.target.closest("[data-pair]");
+  if (pairBtn) {
+    const device = runtime.state.devices.find((item) => item.id === pairBtn.dataset.pair);
+    await pairSavedDevice(device);
     return;
   }
   const brandBtn = event.target.closest("[data-brand]");
@@ -230,7 +315,37 @@ document.addEventListener("click", async (event) => {
     renderScan(true);
     return;
   }
-  if (event.target.closest("#scan-again") || event.target.closest("#tv-rescan") || event.target.closest("#add-rescan")) {
+  const deleteBtn = event.target.closest("[data-delete]");
+  if (deleteBtn) {
+    runtime.confirmDelete = deleteBtn.dataset.delete;
+    render();
+    return;
+  }
+  if (event.target.closest("[data-delete-no]")) {
+    runtime.confirmDelete = "";
+    render();
+    return;
+  }
+  const deleteYes = event.target.closest("[data-delete-yes]");
+  if (deleteYes) {
+    setState(removeDevice(runtime.state, deleteYes.dataset.deleteYes));
+    runtime.confirmDelete = "";
+    persist();
+    render();
+    toast("Dispositivo eliminado");
+    return;
+  }
+  if (event.target.closest("#scan-again")) {
+    if (runtime.scanTransport === "bluetooth") await startBluetoothScan();
+    else await startRescan();
+    return;
+  }
+  if (event.target.closest("#tv-rescan")) {
+    if (current()?.transport === "bluetooth") await startBluetoothScan();
+    else await startRescan();
+    return;
+  }
+  if (event.target.closest("#add-rescan")) {
     await startRescan();
     return;
   }
@@ -277,8 +392,7 @@ document.addEventListener("click", async (event) => {
       }
       if (paired.platform) runtime.wifiSession.found.platform = paired.platform;
       runtime.wifiSession = { step: "ready", found: runtime.wifiSession.found, token: paired.token };
-      runtime.pendingDevice = deviceFromWifi(runtime.wifiSession);
-      show("guardar");
+      finishWifiPair();
       return;
     }
     runtime.wifiSession = confirmWifiPair(runtime.wifiSession, pin);
@@ -286,8 +400,7 @@ document.addEventListener("click", async (event) => {
       toast(runtime.wifiSession.error);
       return;
     }
-    runtime.pendingDevice = deviceFromWifi(runtime.wifiSession);
-    show("guardar");
+    finishWifiPair();
     return;
   }
   if (event.target.closest("#probe-yes") || event.target.closest("#probe-no")) {
@@ -326,12 +439,19 @@ document.addEventListener("click", async (event) => {
   if (press) runCommand(press.dataset.press);
   const go = event.target.closest("[data-go]");
   if (go) {
-    if (go.dataset.go === "scan") renderScan();
+    if (go.dataset.go === "scan") {
+      runtime.scanTransport = "wifi";
+      renderScan();
+    }
+    if (go.dataset.go === "bluetooth") {
+      startBluetoothScan();
+      return;
+    }
     if (go.dataset.go === "marca") renderBrands();
     if (go.dataset.go === "tv" || go.dataset.go === "control") {
       const tv = runtime.state.devices.find((item) => item.kind === "tv") || current();
-      if (tv && tv.transport === "wifi" && !wifiLinked(tv)) {
-        startRescan();
+      if (tv && (tv.transport === "wifi" || tv.transport === "bluetooth") && !wifiLinked(tv)) {
+        pairSavedDevice(tv);
         return;
       }
       if (tv) setState(setActiveDevice(runtime.state, tv.id));

@@ -1,6 +1,6 @@
 export function navName(name) {
   if (["tv", "ac", "teclado"].includes(name)) return "control";
-  if (["scan", "add", "marca", "pair", "probar", "guardar"].includes(name)) return "home";
+  if (["scan", "add", "marca", "pair", "probar", "guardar", "bluetooth"].includes(name)) return "home";
   return name;
 }
 
@@ -24,5 +24,6 @@ export function platformLabel(item) {
   if (item.platform === "roku") return "Roku";
   if (item.platform === "androidtv") return "Google TV";
   if (item.platform === "vizio") return "Vizio";
+  if (item.platform === "bluetooth" || item.transport === "bluetooth") return "Bluetooth";
   return item.brand;
 }

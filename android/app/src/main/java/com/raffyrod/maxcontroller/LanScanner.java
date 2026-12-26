@@ -63,10 +63,12 @@ final class LanScanner {
     }
 
     String resolvePlatform(String host, String platform) {
+        if (RokuRemote.speaks(host)) return "roku";
+        if ("samsung".equals(platform) || "lg".equals(platform)) return platform;
         if ("firetv".equals(platform) || fireTv.speaks(host)) return "firetv";
-        if ("roku".equals(platform) || "samsung".equals(platform) || "lg".equals(platform)) return platform;
         if ("vizio".equals(platform) || vizio.speaks(host, true)) return "vizio";
-        if ("androidtv".equals(platform) || AndroidTvRemote.speaks(host, true)) return "androidtv";
+        if (AndroidTvRemote.speaks(host, true)) return "androidtv";
+        if ("roku".equals(platform)) return "roku";
         try {
             LanHttp.request("POST", "http://" + host + ":8009/apps/FireTVRemote", null, null);
             if (fireTv.speaks(host)) return "firetv";
@@ -310,7 +312,14 @@ final class LanScanner {
         device.put("transport", "wifi");
         device.put("host", host);
         device.put("pair", "pin");
-        if (fireTv.speaks(host, true)) {
+        if (RokuRemote.speaks(host)) {
+            String name = RokuRemote.describe(host, "friendly-device-name");
+            String vendor = RokuRemote.describe(host, "vendor-name");
+            device.put("name", name.isEmpty() ? "Roku " + host : name);
+            device.put("brand", vendor.isEmpty() ? "Roku" : vendor);
+            device.put("platform", "roku");
+            device.put("pair", "none");
+        } else if (fireTv.speaks(host, true)) {
             device.put("name", "Fire TV " + host);
             device.put("brand", "Fire TV");
             device.put("platform", "firetv");
@@ -331,7 +340,14 @@ final class LanScanner {
     private JSObject refine(JSObject device) {
         String host = device.getString("host");
         String platform = device.getString("platform");
-        if (!"roku".equals(platform) && !"samsung".equals(platform) && !"lg".equals(platform) && fireTv.speaks(host, true)) {
+        if (RokuRemote.speaks(host)) {
+            platform = "roku";
+            device.put("pair", "none");
+            String vendor = RokuRemote.describe(host, "vendor-name");
+            if (!vendor.isEmpty()) device.put("brand", vendor);
+            String name = RokuRemote.describe(host, "friendly-device-name");
+            if (!name.isEmpty()) device.put("name", name);
+        } else if (!"roku".equals(platform) && !"samsung".equals(platform) && !"lg".equals(platform) && fireTv.speaks(host, true)) {
             platform = "firetv";
         } else if (!"roku".equals(platform) && !"samsung".equals(platform) && !"lg".equals(platform) && !"firetv".equals(platform) && vizio.speaks(host, true)) {
             platform = "vizio";

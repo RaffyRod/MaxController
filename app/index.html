@@ -184,6 +184,8 @@
       }
       .chips { overflow: visible; padding-bottom: 0; }
       .device { padding: 7px 8px; border-radius: 12px; grid-template-columns: 34px 1fr auto; gap: 8px; }
+      .device-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+      .device-del { min-height: 52px; padding: 0 12px; white-space: nowrap; }
       .devices-h { margin-top: 8px; }
       .device-grid {
         flex: 1 1 auto;
@@ -449,6 +451,9 @@
         <circle cx="12" cy="8.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
         <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7.2 6.2a6.4 6.4 0 0 0 0 8.4M16.8 6.2a6.4 6.4 0 0 1 0 8.4"/>
       </symbol>
+      <symbol id="ico-bt" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m7 7 10 10-5 4V3l5 4L7 17"/>
+      </symbol>
       <symbol id="ico-next" viewBox="0 0 24 24">
         <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/>
       </symbol>
@@ -663,6 +668,7 @@
           <div class="stack">
             <button class="device" data-go="scan"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-wifi"/></svg></div><div><b data-i18n="scanWifi">Escanear Wi-Fi</b><div class="meta" data-i18n="smartTv">Smart TV</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
             <button class="device" id="add-rescan" data-go="scan"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-refresh"/></svg></div><div><b data-i18n="scanAgain">Escanear de nuevo</b><div class="meta" data-i18n="scanAgainHint">Volver a buscar la TV</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
+            <button class="device" data-go="bluetooth"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-bt"/></svg></div><div><b data-i18n="scanBluetooth">Bluetooth</b><div class="meta" data-i18n="bluetoothHint">TV y equipos cercanos</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
             <button class="device" data-go="marca"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-ir"/></svg></div><div><b data-i18n="byBrand">Por marca · IR</b><div class="meta" data-i18n="brandMeta">TV, AC, audio</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
           </div>
         </section>
