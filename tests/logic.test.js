@@ -28,6 +28,8 @@ import {
   foundFromSaved,
   pinHint,
   pinReady,
+  matchSavedTv,
+  sameLan,
 } from "../src/logic/index.js";
 
 test("saved devices survive a reload and become the active remote", () => {
@@ -235,6 +237,29 @@ test("a saved Fire TV starts pairing from the stored host and still asks for a P
   assert.equal(found.host, "10.0.0.135");
   assert.equal(found.pair, "pin");
   assert.equal(beginWifiPair(found).step, "pin");
+});
+
+test("a saved TV on another subnet is not treated as the current Wi-Fi", () => {
+  assert.equal(sameLan(["192.168.100.164"], "10.0.0.135"), false);
+  assert.equal(sameLan(["10.0.0.4"], "10.0.0.135"), true);
+});
+
+test("pairing a saved JVC uses the Roku found on the current scan", () => {
+  const saved = { name: "JVC", brand: "JVC", platform: "firetv", host: "10.0.0.135" };
+  const found = [
+    { name: "Fire TV 10.0.0.20", brand: "Fire TV", platform: "firetv", host: "10.0.0.20" },
+    { name: "JVC Roku", brand: "JVC", platform: "roku", host: "192.168.100.20" },
+  ];
+  const match = matchSavedTv(saved, found);
+  assert.equal(match.host, "192.168.100.20");
+  assert.equal(match.platform, "roku");
+  assert.equal(beginWifiPair(match).step, "ready");
+});
+
+test("a saved Toshiba from another house does not become the JVC on this network", () => {
+  const saved = { name: "Fire TV de Raffy", brand: "Toshiba", platform: "firetv", host: "10.0.0.135" };
+  const found = [{ name: "JVC Roku", brand: "JVC", platform: "roku", host: "192.168.100.20" }];
+  assert.equal(matchSavedTv(saved, found), null);
 });
 
 test("JVC Roku pairing finishes without asking for a PIN", () => {

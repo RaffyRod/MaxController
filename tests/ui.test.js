@@ -14,6 +14,9 @@ test("remote labels keep the stable command ids", () => {
   assert.equal(commandId("Canal +"), "ch-up");
   assert.equal(commandId("Menú"), "menu");
   assert.equal(commandId("vol-up"), "vol-up");
+  assert.equal(commandId("Mute"), "mute");
+  assert.equal(commandId("Vol +"), "vol-up");
+  assert.equal(commandId("Vol −"), "vol-down");
 });
 
 test("touch pad maps a tap to OK and a swipe to one direction", () => {

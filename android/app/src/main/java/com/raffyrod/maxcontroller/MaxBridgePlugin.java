@@ -29,9 +29,11 @@ public class MaxBridgePlugin extends Plugin {
 
     @PluginMethod
     public void capabilities(PluginCall call) {
+        ensureRemotes();
         JSObject result = new JSObject();
         result.put("ir", hasIr());
         result.put("bluetooth", bluetoothReady());
+        result.put("localIp", scanner.localAddress());
         call.resolve(result);
     }
 
@@ -97,6 +99,7 @@ public class MaxBridgePlugin extends Plugin {
                 }
                 for (JSObject device : scanner.scan(hosts)) devices.put(device);
                 result.put("devices", devices);
+                result.put("localIp", scanner.localAddress());
                 call.resolve(result);
             } catch (Exception error) {
                 result.put("devices", devices);
@@ -151,6 +154,9 @@ public class MaxBridgePlugin extends Plugin {
                     call.resolve(result);
                     return;
                 }
+                if (!scanner.onLocalLan(host)) {
+                    throw new Exception("Esa TV está en otra red");
+                }
                 platform = scanner.resolvePlatform(host, platform);
                 if ("roku".equals(platform) || RokuRemote.speaks(host)) {
                     platform = "roku";
@@ -171,7 +177,7 @@ public class MaxBridgePlugin extends Plugin {
                 call.resolve(result);
             } catch (Exception error) {
                 result.put("ok", false);
-                result.put("reason", error.getMessage());
+                result.put("reason", pairReason(error.getMessage()));
                 call.resolve(result);
             }
         });
@@ -309,13 +315,19 @@ public class MaxBridgePlugin extends Plugin {
         return !reachable;
     }
 
+    private String pairReason(String reason) {
+        String mapped = commandReason(reason);
+        if (mapped == null || mapped.isEmpty()) return "La TV no respondió en la red";
+        return mapped;
+    }
+
     private String commandReason(String reason) {
         String text = reason == null ? "" : reason.toLowerCase(Locale.US);
         if (text.contains("unauthorized") || text.contains("invalid client token") || text.contains("missing client token")) {
             return "La Fire TV ya no reconoce este control";
         }
         if (text.contains("requires_pairing")) return "Falta emparejar la Vizio";
-        if (text.contains("failed to connect") || text.contains("econnrefused") || text.contains("timed out")) {
+        if (text.contains("failed to connect") || text.contains("econnrefused") || text.contains("timed out") || text.contains("ehostunreach") || text.contains("enetunreach")) {
             return "La TV no respondió en la red";
         }
         if (text.contains("bad arguments") || text.contains("\"description\"")) {

@@ -20,7 +20,7 @@ export const runtime = {
   pendingDevice: null,
   irKind: "tv",
   foundDevices: [],
-  caps: { native: false, ir: false, bluetooth: false },
+  caps: { native: false, ir: false, bluetooth: false, localIp: "" },
   scanTransport: "wifi",
   confirmDelete: "",
   scanSeq: 0,
@@ -53,7 +53,7 @@ export function toast(msg) {
   runtime.toastEl.textContent = say(msg);
   runtime.toastEl.classList.add("on");
   clearTimeout(runtime.toastEl._t);
-  runtime.toastEl._t = setTimeout(() => runtime.toastEl.classList.remove("on"), 1400);
+  runtime.toastEl._t = setTimeout(() => runtime.toastEl.classList.remove("on"), String(msg || "").length > 42 ? 4200 : 1800);
 }
 
 export function current() {

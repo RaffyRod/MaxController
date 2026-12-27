@@ -48,13 +48,13 @@ export function foundFromSaved(device) {
 }
 
 export function beginWifiPair(found) {
-  if (found.pair === "none" && !usesPinPair(found)) {
-    return { step: "ready", found, token: `roku-${found.id}` };
-  }
   if (usesPinPair(found)) {
     return { step: "pin", found, pin: found.pin || "" };
   }
-  return { step: "approve", found };
+  if (found?.platform === "samsung" || found?.platform === "lg" || found?.pair === "approve") {
+    return { step: "approve", found };
+  }
+  return { step: "ready", found, token: `${found?.platform || "wifi"}-${found?.id || "tv"}` };
 }
 
 export function confirmWifiPair(session, input = "") {

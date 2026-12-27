@@ -10,8 +10,8 @@ export async function nativeCapabilities() {
   const bridge = plugin();
   if (!bridge) return { native: false, ir: false, bluetooth: false };
   return bridge.capabilities().then(
-    (result) => ({ native: true, ir: Boolean(result.ir), bluetooth: Boolean(result.bluetooth) }),
-    () => ({ native: true, ir: false, bluetooth: false }),
+    (result) => ({ native: true, ir: Boolean(result.ir), bluetooth: Boolean(result.bluetooth), localIp: result.localIp || "" }),
+    () => ({ native: true, ir: false, bluetooth: false, localIp: "" }),
   );
 }
 
@@ -31,7 +31,7 @@ export async function nativeScan(hosts = []) {
     (result) => (Array.isArray(result.devices) ? result.devices : []),
     () => [],
   );
-  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 16000));
+  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 20000));
   const raced = await Promise.race([scan, timeout]);
   if (Array.isArray(raced)) return raced;
   return scan;

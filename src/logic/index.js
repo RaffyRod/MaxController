@@ -13,6 +13,7 @@ export {
   activeDevice,
 } from "./store.js";
 export { DEMO_NETWORK, DEMO_BLUETOOTH, scanNetwork, scanBluetooth } from "./discovery.js";
+export { subnetOf, sameLan, matchSavedTv } from "./network.js";
 export {
   beginWifiPair,
   confirmWifiPair,

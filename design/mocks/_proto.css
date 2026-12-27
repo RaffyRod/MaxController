@@ -260,7 +260,10 @@ img { max-width: 100%; }
   display: none;
   z-index: 30;
   font-size: 13px;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: min(86vw, 320px);
+  text-align: center;
+  line-height: 1.35;
 }
 .toast.on { display: block; }
 

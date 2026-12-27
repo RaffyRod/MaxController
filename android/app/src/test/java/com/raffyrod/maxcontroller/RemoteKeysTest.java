@@ -14,6 +14,11 @@ public class RemoteKeysTest {
         assertEquals("KEY_ENTER", RemoteKeys.samsung("ok"));
         assertEquals("ENTER", RemoteKeys.lg("ok"));
         assertEquals("InputTuner", RemoteKeys.roku("hdmi1"));
+        assertEquals("mute", RemoteKeys.fire("mute"));
+        assertEquals("VolumeMute", RemoteKeys.roku("mute"));
+        assertEquals("KEY_MUTE", RemoteKeys.samsung("mute"));
+        assertEquals("volume_up", RemoteKeys.fire("vol-up"));
+        assertEquals("volume_down", RemoteKeys.fire("vol-down"));
     }
 
     @Test

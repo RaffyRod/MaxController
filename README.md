@@ -2,9 +2,9 @@
 
 MaxController es un control remoto en el teléfono. Sirve para la TV, el aire acondicionado y la radio o barra de sonido.
 
-No hace falta desinstalar la versión anterior. Si ya tienes MaxController, instala el APK nuevo encima: la app se actualiza y conserva tus dispositivos.
+La versión 1.24 cambia la firma. Desinstala la versión anterior y luego instala este APK. Después de esta instalación, las siguientes actualizaciones se pueden poner encima.
 
-Versión actual: **1.21**.
+Versión actual: **1.24**.
 
 ## ✨ Qué puedes hacer
 
@@ -35,19 +35,20 @@ El archivo es `dist/MaxController-debug.apk`.
 1. Copia el APK al teléfono.
 2. Ábrelo.
 3. Si Android pregunta, permite instalar apps de ese origen.
-4. Toca **Actualizar** o **Instalar**.
+4. Toca **Instalar**.
 
-Si ya había una versión, Android la reemplaza. No borres los datos: ahí quedan tus TV, aires y radios guardados. El APK ya no es de depuración. Play Protect igual puede revisarlo al instalarlo, porque llega fuera de Play Store.
+La versión 1.24 usa una firma nueva. Desinstala MaxController una vez y luego instala este APK. Al desinstalar se borran las TV guardadas: hay que emparejarlas otra vez. Si la TV guardada está en otra red, MaxController la busca en la red actual. Google TV ya puede emparejarse. Play Protect igual puede revisar el APK al instalarlo, porque llega fuera de Play Store.
 
 **Con cable, desde la computadora**
 
 ```bash
-adb install -r dist/MaxController-debug.apk
+adb uninstall com.raffyrod.maxcontroller
+adb install dist/MaxController-debug.apk
 ```
 
-`-r` actualiza la app instalada y mantiene tus dispositivos.
+Después de instalar 1.24, las siguientes versiones se pueden actualizar con `adb install -r`.
 
-Al abrirla después de actualizar, MaxController carga las firmas nuevas solo. En **Firmas** verás la versión del catálogo.
+Al abrirla, MaxController carga las firmas nuevas solo. En **Firmas** verás la versión del catálogo.
 
 ## 🚀 Primer uso
 
@@ -76,7 +77,7 @@ El PIN se pide la primera vez, si eliminas el dispositivo, o si la TV ya no acep
 
 Si no escribes el PIN, o el PIN no es válido, MaxController no guarda la TV y no la muestra como conectada.
 
-Si no aparece tu TV, confirma que el teléfono y la TV están en la misma red. MaxController también revisa los equipos de esa red cuando el aviso automático no llega. En Fire TV, el nombre a veces sale genérico: fíjate en la IP y en el sistema, no solo en la palabra Google TV.
+Si no aparece tu TV, confirma que el teléfono está en la Wi-Fi de esa casa. La Toshiba y la JVC pueden estar en redes distintas. MaxController busca en la red actual del teléfono, no en la IP guardada de otra casa. En Fire TV, el nombre a veces sale genérico: fíjate en la IP y en el sistema, no solo en la palabra Google TV.
 
 Si el escaneo se queda buscando o no ves tu TV, toca **Escanear de nuevo**. Ese botón está en Agregar, en la lista de la red y en el mando.
 
@@ -128,7 +129,8 @@ Una Fire TV emparejada se ve con el punto verde y **Wi-Fi**. Si falta el PIN, o 
 
 | Qué ves | Qué hacer |
 | --- | --- |
-| No aparece ninguna TV | Misma Wi-Fi, TV encendida, y vuelve a escanear. |
+| No aparece ninguna TV | Conecta el teléfono a la Wi-Fi de esa casa, deja la TV encendida y vuelve a escanear. La Toshiba y la JVC pueden estar en redes distintas. |
+| La app busca una TV de otra casa | Esa IP quedó guardada en otra red. Abre la TV o escanea de nuevo en la Wi-Fi actual. |
 | Sale una Google TV y la tuya es Fire TV | Entra igual si la IP es la de tu tele. En Fire TV escribe el PIN de la pantalla. |
 | Pide PIN y no lo ves | Deja la TV encendida. Toca **Pedir PIN otra vez** y mira la pantalla: Fire TV y Vizio muestran 4 números; Google TV muestra 6 caracteres. |
 | El PIN está vacío o es incorrecto | La app se queda en esa pantalla. La TV no se guarda ni queda conectada. Si la red falló, vuelve a escribir el mismo PIN. |
@@ -164,7 +166,7 @@ npm run apk
 
 `npm install` deja un control en cada commit: corre las pruebas de JavaScript y las unitarias de Android. Si alguna falla, el commit no se crea.
 
-El APK queda en `dist/MaxController-debug.apk`.
+El APK queda en `dist/MaxController-debug.apk`. La firma de publicación está en la carpeta `.android` del usuario, fuera del repositorio.
 
 Para ver la app en el navegador:
 

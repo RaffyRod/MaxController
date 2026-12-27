@@ -28,7 +28,7 @@ export async function renderScan(useDemo = false) {
     const hosts = runtime.state.devices.map((device) => device.host).filter(Boolean);
     runtime.foundDevices = await nativeScan(hosts);
     runtime.foundDevices = runtime.foundDevices.map((item) => {
-      const saved = runtime.state.devices.find((device) => device.host && device.host === item.host);
+      const saved = runtime.state.devices.find((device) => device.host && device.host === item.host && (!device.platform || !item.platform || device.platform === item.platform));
       return saved ? { ...item, name: saved.name, brand: saved.brand || item.brand } : item;
     });
   }

@@ -26,7 +26,7 @@ import javax.net.ssl.X509TrustManager;
 import javax.security.auth.x500.X500Principal;
 
 final class AndroidTvRemote {
-    private static final String ALIAS = "maxcontroller-atv";
+    private static final String ALIAS = "maxcontroller-atv3";
     private static final int FEATURES = 1 | 2 | 32 | 64 | 512;
     private final Map<String, SSLSocket> pairing = new LinkedHashMap<>();
 
@@ -221,10 +221,15 @@ final class AndroidTvRemote {
         end.add(Calendar.YEAR, 10);
         KeyPairGenerator generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA, "AndroidKeyStore");
         generator.initialize(
-            new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
+            new KeyGenParameterSpec.Builder(
+                ALIAS,
+                KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY | KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT
+            )
                 .setKeySize(2048)
-                .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA512)
-                .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1)
+                .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA512)
+                .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1, KeyProperties.SIGNATURE_PADDING_RSA_PSS)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE, KeyProperties.ENCRYPTION_PADDING_RSA_PKCS1)
+                .setRandomizedEncryptionRequired(false)
                 .setCertificateSubject(new X500Principal("CN=MaxController"))
                 .setCertificateSerialNumber(BigInteger.ONE)
                 .setCertificateNotBefore(start.getTime())

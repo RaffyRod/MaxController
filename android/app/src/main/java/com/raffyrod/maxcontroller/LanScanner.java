@@ -47,10 +47,12 @@ final class LanScanner {
                 lock.acquire();
             }
             if (hosts != null) {
-                for (String host : hosts) probeHost(found, host);
+                for (String host : hosts) {
+                    if (onLocalLan(host)) probeHost(found, host);
+                }
             }
             discoverAll(found);
-            if (!hasKnownTv(found)) probeLan(found);
+            probeLan(found);
             List<JSObject> devices = new ArrayList<>();
             for (JSObject device : new ArrayList<>(found.values())) {
                 JSObject refined = refine(device);
@@ -95,7 +97,7 @@ final class LanScanner {
                 ).getBytes(StandardCharsets.UTF_8);
                 socket.send(new DatagramPacket(query, query.length, group, 1900));
             }
-            long end = System.currentTimeMillis() + 1600;
+            long end = System.currentTimeMillis() + 2400;
             byte[] buffer = new byte[2048];
             while (System.currentTimeMillis() < end) {
                 DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
@@ -119,16 +121,6 @@ final class LanScanner {
         }
     }
 
-    private boolean hasKnownTv(Map<String, JSObject> found) {
-        for (JSObject device : found.values()) {
-            String platform = device.getString("platform");
-            if ("firetv".equals(platform) || "roku".equals(platform) || "samsung".equals(platform) || "lg".equals(platform) || "vizio".equals(platform) || "androidtv".equals(platform)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void probeLan(Map<String, JSObject> found) {
         ExecutorService pool = Executors.newFixedThreadPool(40);
         Set<String> seen = Collections.synchronizedSet(new HashSet<>());
@@ -143,7 +135,7 @@ final class LanScanner {
                 }
             }
             pool.shutdown();
-            pool.awaitTermination(5, TimeUnit.SECONDS);
+            pool.awaitTermination(10, TimeUnit.SECONDS);
         } catch (Exception ignored) {
             pool.shutdownNow();
         }
@@ -177,6 +169,24 @@ final class LanScanner {
             return new ArrayList<>(ips);
         }
         return new ArrayList<>(ips);
+    }
+
+    boolean onLocalLan(String host) {
+        if (host == null || host.isEmpty()) return false;
+        boolean sawPrivate = false;
+        for (String local : localIpv4()) {
+            if (!privateLan(local)) continue;
+            sawPrivate = true;
+            if (LanNet.sameSubnet(local, host)) return true;
+        }
+        return !sawPrivate;
+    }
+
+    String localAddress() {
+        for (String local : localIpv4()) {
+            if (privateLan(local)) return local;
+        }
+        return "";
     }
 
     private boolean privateLan(String ip) {
@@ -303,7 +313,8 @@ final class LanScanner {
 
     private void probeHost(Map<String, JSObject> found, String host) {
         if (host == null || host.isEmpty()) return;
-        if (!LanHttp.portOpen(host, 8009, 350) && !LanHttp.portOpen(host, 8060, 250) && !LanHttp.portOpen(host, 7345, 250) && !LanHttp.portOpen(host, 9000, 250) && !LanHttp.portOpen(host, 6466, 250) && !LanHttp.portOpen(host, 6467, 250)) {
+        boolean rokuPort = LanHttp.portOpen(host, 8060, 220);
+        if (!rokuPort && !LanHttp.portOpen(host, 8009, 280) && !LanHttp.portOpen(host, 7345, 220) && !LanHttp.portOpen(host, 9000, 220) && !LanHttp.portOpen(host, 6466, 220) && !LanHttp.portOpen(host, 6467, 220)) {
             return;
         }
         JSObject device = new JSObject();
@@ -312,7 +323,7 @@ final class LanScanner {
         device.put("transport", "wifi");
         device.put("host", host);
         device.put("pair", "pin");
-        if (RokuRemote.speaks(host)) {
+        if (rokuPort && RokuRemote.speaks(host)) {
             String name = RokuRemote.describe(host, "friendly-device-name");
             String vendor = RokuRemote.describe(host, "vendor-name");
             device.put("name", name.isEmpty() ? "Roku " + host : name);
