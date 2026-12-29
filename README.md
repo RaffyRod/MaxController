@@ -4,7 +4,7 @@ MaxController es un control remoto en el teléfono. Sirve para la TV, el aire ac
 
 Versión actual: **2.0.1**.
 
-La 2.0.1 avisa cuando un Roku bloquea el control desde el móvil y evita abrir apps de Fire TV que figuran como no instaladas. También suma pruebas E2E con simuladores de TV.
+La 2.0.1 avisa cuando un Roku bloquea el control desde el móvil y evita abrir apps de Fire TV que figuran como no instaladas. También suma los temas oscuros Dark Fire, Fuego Azul e Infierno, y pruebas E2E con simuladores de TV.
 
 ## 🆕 Novedades de la 2.0.0
 
@@ -24,7 +24,7 @@ La 2.0.1 avisa cuando un Roku bloquea el control desde el móvil y evita abrir a
 - 📶 Vincular una TV por Wi-Fi o por Bluetooth.
 - ❄️ Controlar temperatura, modo y ventilador del aire acondicionado.
 - 🏠 Guardar varios equipos por habitación: sala, cuarto o patio.
-- 🎨 Elegir entre 10 temas de color.
+- 🎨 Elegir entre 13 temas de color.
 - 🌐 Usar la app en español o en inglés.
 
 ## 📡 Antes de empezar
@@ -140,7 +140,7 @@ Ajusta la temperatura deseada y elige **Frío**, **Calor**, **Ventilador**, **Se
 - **Navegar deslizando:** abre el mando en modo Deslizar.
 - **Escribir en vivo:** envía cada carácter al momento.
 - **Botón Silencio:** oculta o muestra ese botón en cada equipo. Útil si tu TV responde mal a esa tecla.
-- **Tema:** Brisa Caribe, Hogar, Hogar noche, Sakura, Medianoche Neón, Synthwave, AMOLED Puro, Océano Profundo, Café Tostado o Índigo Lunar.
+- **Tema:** Brisa Caribe, Hogar, Hogar noche, Sakura, Medianoche Neón, Synthwave, AMOLED Puro, Océano Profundo, Café Tostado, Índigo Lunar, Dark Fire, Fuego Azul o Infierno. Dark Fire, Fuego Azul e Infierno son oscuros y tienen un resplandor de fuego.
 - **Idioma:** **EN** cambia a inglés y **ES** vuelve a español.
 - **Firmas:** versión del catálogo de códigos. Se ponen al día al abrir un APK nuevo, y **Actualizar** las revisa a mano.
 
@@ -210,6 +210,6 @@ python -m http.server 8777
 
 Abre `http://127.0.0.1:8777/app/`.
 
-Los bocetos de diseño están en `design/mocks/index.html` y `design/mocks/v2/index.html`, y la galería de temas en `design/mocks/temas.html`. La investigación técnica está en `docs/INVESTIGACION.md`.
+Los bocetos de diseño están en `design/mocks/index.html` y `design/mocks/v2/index.html`, y las galerías de temas en `design/mocks/temas.html` y `design/mocks/dark-fire.html`. La investigación técnica está en `docs/INVESTIGACION.md`.
 
 Repositorio: https://github.com/RaffyRod/MaxController.git

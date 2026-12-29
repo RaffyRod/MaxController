@@ -119,7 +119,7 @@ test("colour themes are readable, translated and fall back to the default", asyn
   const { THEMES, THEME_STORAGE_KEY, contrast, savedThemeId, themeById, themeKey } = await import("../app/themes.js");
   const { themePickerMarkup } = await import("../app/views.js");
   const store = (values) => ({ getItem: (key) => values[key] ?? null });
-  assert.equal(THEMES.length, 10);
+  assert.equal(THEMES.length, 13);
   assert.equal(themeById("missing").id, "caribe");
   assert.equal(savedThemeId(store({})), "caribe");
   assert.equal(savedThemeId(store({ "pulso-theme": "light" })), "caribe");

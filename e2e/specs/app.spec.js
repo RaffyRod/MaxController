@@ -170,6 +170,22 @@ test.describe("Settings", () => {
     await expect.poll(() => lab.calls.filter((call) => call.method === "theme").at(-1)?.args).toEqual({ dark: true, color: "#000000" });
   });
 
+  test("applies each fire theme with its glowing background", async ({ lab, page }) => {
+    await lab.open();
+    await lab.nav("Ajustes").click();
+    const picker = lab.button(/^Tema/);
+    await picker.click();
+    for (const [name, color] of [["Dark Fire", "#0a0605"], ["Fuego Azul", "#04060c"], ["Infierno", "#0c0306"]]) {
+      const swatch = lab.remote(name);
+      await swatch.click();
+      await expect(swatch).toHaveAttribute("aria-pressed", "true");
+      await expect(picker).toContainText(name);
+      const background = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bg-image"));
+      expect(background).toContain("radial-gradient");
+      await expect.poll(() => lab.calls.filter((call) => call.method === "theme").at(-1)?.args).toEqual({ dark: true, color });
+    }
+  });
+
   test("switches to English and remembers it", async ({ lab, page }) => {
     await lab.open();
     await lab.nav("Ajustes").click();
