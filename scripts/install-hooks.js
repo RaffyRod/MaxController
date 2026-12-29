@@ -1,18 +1,23 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
-const root = process.cwd();
-const gitDir = path.join(root, ".git");
-if (!fs.existsSync(gitDir)) process.exit(0);
+const root = path.resolve(import.meta.dirname, "..");
 
-const hook = `#!/bin/sh
-node scripts/pre-commit.js
-`;
-const hookPath = path.join(gitDir, "hooks", "pre-commit");
-fs.mkdirSync(path.dirname(hookPath), { recursive: true });
-fs.writeFileSync(hookPath, hook);
-try {
-  fs.chmodSync(hookPath, 0o755);
-} catch {
-  // Windows does not need the executable bit for Git hooks.
+/** Copies the versioned commit hooks into the repository's hooks folder. */
+export function installHooks() {
+  const target = spawnSync("git", ["rev-parse", "--git-path", "hooks"], { cwd: root, encoding: "utf8" });
+  if (target.status !== 0) return;
+  const hooks = path.resolve(root, target.stdout.trim());
+  const source = path.join(root, ".githooks");
+  fs.mkdirSync(hooks, { recursive: true });
+  for (const name of fs.readdirSync(source)) {
+    const content = fs.readFileSync(path.join(source, name), "utf8").replace(/\r\n/g, "\n");
+    const hookPath = path.join(hooks, name);
+    if (!fs.existsSync(hookPath) || fs.readFileSync(hookPath, "utf8") !== content) fs.writeFileSync(hookPath, content);
+    if (process.platform !== "win32") fs.chmodSync(hookPath, 0o755);
+  }
 }
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) installHooks();

@@ -1,0 +1,5 @@
+#!/bin/sh
+case "$1" in prepared|committed) ;; *) exit 0 ;; esac
+updates=$(cat)
+case "$updates" in *refs/heads/*|*" HEAD") ;; *) exit 0 ;; esac
+printf '%s\n' "$updates" | node scripts/pre-commit.js reference-transaction "$1"

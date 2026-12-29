@@ -5,7 +5,10 @@
   "scripts": {
     "test": "node --test tests/logic.test.js tests/i18n.test.js tests/ui.test.js tests/www.test.js",
     "test:e2e": "playwright test",
+    "precheck": "node scripts/install-hooks.js",
     "check": "node scripts/check.js",
+    "pretest": "node scripts/install-hooks.js",
+    "pretest:e2e": "node scripts/install-hooks.js",
     "report": "node scripts/open-report.js",
     "simulate": "node scripts/simulate.js",
     "prepare": "node scripts/install-hooks.js",

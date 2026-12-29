@@ -191,7 +191,7 @@ npm run check
 npm run report
 ```
 
-`npm install` deja un control en cada commit que ejecuta `npm run check`: pruebas unitarias de JavaScript y Android y las E2E con simuladores de Fire Stick, Fire TV, Roku, Google TV y Vizio. Las E2E usan el mismo código nativo del APK. Si alguna falla, el commit no se crea. El resultado queda en `reports/index.html`, y el detalle de cada E2E en `reports/e2e/index.html`.
+Los controles de `.githooks/` se instalan con `npm install`, `npm test` o `npm run check` y ejecutan `npm run check` antes de cada commit: pruebas unitarias de JavaScript y Android y las E2E con simuladores de Fire Stick, Fire TV, Roku, Google TV y Vizio. Esa validación también se aplica cuando un commit intenta saltarse el pre-commit. Además, se quita cualquier línea `Co-authored-by` del mensaje. Las E2E usan el mismo código nativo del APK. Si alguna falla, el commit no se crea. El resultado queda en `reports/index.html`, y el detalle de cada E2E en `reports/e2e/index.html`.
 
 Para levantar un simulador suelto:
 
