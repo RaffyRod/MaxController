@@ -292,8 +292,9 @@ final class FireTvRemote {
         } catch (Exception ignored) {
             return target;
         }
+        JSONArray list;
         try {
-            return resolveAppFromList(apps, target);
+            list = new JSONArray(apps);
         } catch (Exception ignored) {
             if (target != null && apps.contains("\"appId\":\"" + target + "\"")) return target;
             if (isMaxApp(target)) throw new Exception("HBO Max no está instalada en esta TV");
@@ -302,15 +303,16 @@ final class FireTvRemote {
             }
             return target;
         }
+        return resolveAppFromList(list, target);
     }
 
-    private String resolveAppFromList(String body, String target) throws Exception {
-        JSONArray apps = new JSONArray(body);
+    private String resolveAppFromList(JSONArray apps, String target) throws Exception {
         String namedMax = "";
         String packagedMax = "";
         boolean targetInstalled = false;
         for (int index = 0; index < apps.length(); index++) {
-            JSONObject app = apps.getJSONObject(index);
+            JSONObject app = apps.optJSONObject(index);
+            if (app == null) continue;
             if (!app.optBoolean("isInstalled", true)) continue;
             String appId = app.optString("appId", "");
             String name = app.optString("name", "");
@@ -324,7 +326,8 @@ final class FireTvRemote {
         if (isPrimeApp(target)) {
             String namedPrime = "";
             for (int index = 0; index < apps.length(); index++) {
-                JSONObject app = apps.getJSONObject(index);
+                JSONObject app = apps.optJSONObject(index);
+                if (app == null) continue;
                 String appId = app.optString("appId", "");
                 String name = app.optString("name", "").toLowerCase(Locale.US);
                 if (appId.equals("com.amazon.firebat") || name.contains("prime video")) namedPrime = appId;

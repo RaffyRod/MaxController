@@ -4,6 +4,10 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/logic.test.js tests/i18n.test.js tests/ui.test.js tests/www.test.js",
+    "test:e2e": "playwright test",
+    "check": "node scripts/check.js",
+    "report": "node scripts/open-report.js",
+    "simulate": "node scripts/simulate.js",
     "prepare": "node scripts/install-hooks.js",
     "build:www": "node scripts/build-www.js",
     "apk": "npm run build:www && npx cap sync android && cd android && gradlew.bat assembleRelease && cd .. && node scripts/copy-apk.js",
@@ -13,5 +17,8 @@
     "@capacitor/android": "^9.2.1",
     "@capacitor/cli": "^8.7.2",
     "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }

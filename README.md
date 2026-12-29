@@ -2,7 +2,9 @@
 
 MaxController es un control remoto en el teléfono. Sirve para la TV, el aire acondicionado y la radio o barra de sonido.
 
-Versión actual: **2.0.0**.
+Versión actual: **2.0.1**.
+
+La 2.0.1 avisa cuando un Roku bloquea el control desde el móvil y evita abrir apps de Fire TV que figuran como no instaladas. También suma pruebas E2E con simuladores de TV.
 
 ## 🆕 Novedades de la 2.0.0
 
@@ -36,7 +38,7 @@ La marca por sí sola no define el control. Una Toshiba, una JVC o una Hisense s
 
 ## 📦 Instalar o actualizar
 
-Descarga `MaxController-2.0.0.apk` desde [Releases](https://github.com/RaffyRod/MaxController/releases/latest). Si generas el APK tú mismo, queda en `dist/MaxController-debug.apk`.
+Descarga `MaxController-2.0.1.apk` desde [Releases](https://github.com/RaffyRod/MaxController/releases/latest). Si generas el APK tú mismo, queda en `dist/MaxController-debug.apk`.
 
 **En el teléfono**
 
@@ -45,7 +47,7 @@ Descarga `MaxController-2.0.0.apk` desde [Releases](https://github.com/RaffyRod/
 3. Si Android pregunta, permite instalar apps de ese origen.
 4. Toca **Instalar** o **Actualizar**.
 
-Si tienes la 1.24, instala la 2.0.0 encima y conserva tus equipos. Si tienes la 1.21 o una anterior, desinstálala primero y vuelve a emparejar las TV. Play Protect puede revisar el APK porque llega fuera de Play Store.
+Si tienes la 1.24 o una posterior, instala la 2.0.1 encima y conserva tus equipos. Si tienes la 1.21 o una anterior, desinstálala primero y vuelve a emparejar las TV. Play Protect puede revisar el APK porque llega fuera de Play Store.
 
 **Con cable, desde la computadora**
 
@@ -168,7 +170,7 @@ Ajusta la temperatura deseada y elige **Frío**, **Calor**, **Ventilador**, **Se
 - 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Google TV y Android TV usan los puertos 6467 para emparejar y 6466 para controlar. Vizio usa SmartCast en 7345 o 9000. Roku usa ECP. Samsung y LG usan WebSocket.
 - 📶 Bluetooth: `BluetoothHidDevice` cuando el teléfono puede anunciarse como mando.
 - 📡 Infrarrojo: `ConsumerIrManager` cuando el teléfono tiene emisor.
-- 🧪 Pruebas: `node:test` para la interfaz y la lógica, y pruebas unitarias de Android.
+- 🧪 Pruebas: `node:test` para la interfaz y la lógica, pruebas unitarias de Android y pruebas E2E con Playwright en `e2e/`.
 - 🏗️ APK: Gradle. El archivo sale en `dist/MaxController-debug.apk`.
 
 ## 🧰 Para quien genera el APK
@@ -181,7 +183,22 @@ npm test
 npm run apk
 ```
 
-`npm install` deja un control en cada commit: corre las pruebas de JavaScript y las unitarias de Android. Si alguna falla, el commit no se crea.
+### Pruebas y simuladores
+
+```bash
+npx playwright install chromium
+npm run check
+npm run report
+```
+
+`npm install` deja un control en cada commit que ejecuta `npm run check`: pruebas unitarias de JavaScript y Android y las E2E con simuladores de Fire Stick, Fire TV, Roku, Google TV y Vizio. Las E2E usan el mismo código nativo del APK. Si alguna falla, el commit no se crea. El resultado queda en `reports/index.html`, y el detalle de cada E2E en `reports/e2e/index.html`.
+
+Para levantar un simulador suelto:
+
+```bash
+npm run simulate firestick
+npm run simulate roku
+```
 
 La firma de publicación está en la carpeta `.android` del usuario, fuera del repositorio.
 

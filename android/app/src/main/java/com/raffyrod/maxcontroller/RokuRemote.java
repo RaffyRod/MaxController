@@ -24,21 +24,19 @@ final class RokuRemote {
     }
 
     void command(String host, String command, String target, String text) throws Exception {
-        if ("launch".equals(command)) {
-            LanHttp.request("POST", "http://" + host + ":8060/launch/" + target, null, null);
-            return;
-        }
-        if ("text".equals(command)) {
-            for (char letter : text.toCharArray()) {
-                LanHttp.request("POST", "http://" + host + ":8060/keypress/Lit_" + literal(letter), null, null);
-            }
-            return;
-        }
         try {
-            LanHttp.request("POST", "http://" + host + ":8060/keypress/" + RemoteKeys.roku(command), null, null);
+            if ("launch".equals(command)) {
+                LanHttp.request("POST", "http://" + host + ":8060/launch/" + target, null, null);
+            } else if ("text".equals(command)) {
+                for (char letter : text.toCharArray()) {
+                    LanHttp.request("POST", "http://" + host + ":8060/keypress/Lit_" + literal(letter), null, null);
+                }
+            } else {
+                LanHttp.request("POST", "http://" + host + ":8060/keypress/" + RemoteKeys.roku(command), null, null);
+            }
         } catch (Exception error) {
             String reason = error.getMessage() == null ? "" : error.getMessage().toLowerCase(java.util.Locale.US);
-            if (reason.contains("403") || reason.contains("forbidden")) {
+            if (reason.contains("403") || reason.contains("forbidden") || reason.contains("limited mode")) {
                 throw new Exception("En la Roku activa Control por apps móviles");
             }
             throw error;
