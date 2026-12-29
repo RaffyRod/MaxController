@@ -19,6 +19,10 @@ final class RokuRemote {
         }
     }
 
+    static String literal(char letter) throws Exception {
+        return java.net.URLEncoder.encode(String.valueOf(letter), "UTF-8").replace("+", "%20");
+    }
+
     void command(String host, String command, String target, String text) throws Exception {
         if ("launch".equals(command)) {
             LanHttp.request("POST", "http://" + host + ":8060/launch/" + target, null, null);
@@ -26,7 +30,7 @@ final class RokuRemote {
         }
         if ("text".equals(command)) {
             for (char letter : text.toCharArray()) {
-                LanHttp.request("POST", "http://" + host + ":8060/keypress/Lit_" + letter, null, null);
+                LanHttp.request("POST", "http://" + host + ":8060/keypress/Lit_" + literal(letter), null, null);
             }
             return;
         }

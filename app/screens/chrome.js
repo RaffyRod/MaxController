@@ -1,16 +1,24 @@
-import { isNativeApp } from "../native.js";
-import { greetingText, runtime, tx } from "../runtime.js";
+import { isNativeApp, nativeTheme } from "../native.js";
+import { runtime, tx } from "../runtime.js";
+import { THEME_STORAGE_KEY, THEME_TOKENS, themeById, themeKey } from "../themes.js";
+import { themePickerMarkup } from "../views.js";
 
-export function applyTheme(theme) {
-  const dark = theme === "dark";
-  document.documentElement.classList.toggle("dark", dark);
-  localStorage.setItem("pulso-theme", dark ? "dark" : "light");
-  const btn = document.querySelector("[data-theme]");
-  if (!btn) return;
-  btn.innerHTML = dark
-    ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></g></svg>'
-    : '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14.5 3.1A8.5 8.5 0 1 0 20.9 14 7 7 0 0 1 14.5 3.1z"/></svg>';
-  btn.setAttribute("aria-label", dark ? tx("lightMode") : tx("darkMode"));
+export function applyTheme(id) {
+  const theme = themeById(id);
+  const root = document.documentElement;
+  runtime.theme = theme.id;
+  root.classList.toggle("dark", theme.dark);
+  THEME_TOKENS.forEach((name) => (theme.tokens ? root.style.setProperty(name, theme.tokens[name]) : root.style.removeProperty(name)));
+  localStorage.setItem(THEME_STORAGE_KEY, theme.id);
+  renderThemes();
+  if (isNativeApp()) nativeTheme(theme.dark, theme.bg);
+}
+
+export function renderThemes() {
+  const picker = document.querySelector("#theme-grid");
+  if (!picker || !runtime.theme) return;
+  picker.innerHTML = themePickerMarkup(runtime.theme, tx);
+  document.querySelector("#theme-name").textContent = tx(themeKey(runtime.theme));
 }
 
 export function applyLanguage(next = runtime.lang) {
@@ -33,13 +41,6 @@ export function applyLanguage(next = runtime.lang) {
   if (langBtn) {
     langBtn.textContent = tx("langCode");
     langBtn.setAttribute("aria-label", tx("switchToEnglish"));
-  }
-  const greeting = document.querySelector("#greeting");
-  if (greeting) greeting.textContent = greetingText();
-  const themeBtn = document.querySelector("[data-theme]");
-  if (themeBtn) {
-    const dark = document.documentElement.classList.contains("dark");
-    themeBtn.setAttribute("aria-label", dark ? tx("lightMode") : tx("darkMode"));
   }
   runtime.irNote = runtime.caps.native ? (runtime.caps.ir ? tx("irReady") : tx("noIr")) : tx("brandMeta");
   const irMeta = document.querySelector('[data-go="marca"] .meta');

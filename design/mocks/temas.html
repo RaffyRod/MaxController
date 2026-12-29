@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pulso · 20 temas de color</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #121215; color: #f1f1f3; font-family: "Segoe UI", Roboto, system-ui, sans-serif; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+h1, h2, h3, p { margin: 0; }
+.i { width: 24px; height: 24px; flex: none; display: block; }
+:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+
+.bar { position: sticky; top: 0; z-index: 10; background: rgba(18,18,21,.94); backdrop-filter: blur(12px); border-bottom: 1px solid #26262c; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.bar h1 { font-size: 20px; }
+.bar p { color: #a4a4ad; font-size: 13px; margin-top: 2px; }
+.groups { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.segbar { display: flex; background: #202026; border-radius: 12px; padding: 3px; }
+.segbar button { padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #a4a4ad; }
+.segbar button.on { background: #f1f1f3; color: #121215; }
+
+.grid { --z: .56; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(210px, calc(360px * var(--z) + 16px)), 1fr)); gap: 28px 18px; padding: 26px 24px 140px; max-width: 1700px; margin: 0 auto; }
+.card { display: grid; gap: 12px; justify-items: center; align-content: start; }
+.card[hidden] { display: none; }
+.card { grid-template-rows: 1fr auto; }
+.info { width: 100%; max-width: calc(360px * var(--z) + 16px); min-width: 210px; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; align-items: start; justify-items: start; }
+.info .txt { grid-column: 1 / -1; }
+.info h2 { font-size: 16px; }
+.info h2 span { color: #86868f; font-weight: 500; margin-right: 4px; }
+.info p { color: #a4a4ad; font-size: 12.5px; margin-top: 3px; line-height: 1.35; }
+.sw { display: flex; gap: 4px; margin-top: 10px; align-self: center; }
+.sw i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); }
+.pick { margin-top: 10px; flex: none; height: 34px; padding: 0 13px; border-radius: 99px; background: #24242b; font-size: 13px; font-weight: 700; }
+.card.sel .pick { background: #4f8cff; color: #fff; }
+.frame { width: calc(360px * var(--z)); height: calc(760px * var(--z)); border-radius: calc(34px * var(--z)); overflow: hidden; cursor: zoom-in; box-shadow: 0 0 0 2px #2c2c33; transition: transform .15s, box-shadow .15s; }
+.frame:hover { transform: translateY(-3px); }
+.card.sel .frame { box-shadow: 0 0 0 4px #4f8cff; }
+.frame .ph { transform: scale(var(--z)); transform-origin: 0 0; pointer-events: none; }
+
+.tray { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20; width: min(1000px, calc(100% - 24px)); background: #22222a; border: 1px solid #34343e; border-radius: 20px; padding: 12px 14px 12px 18px; display: flex; gap: 12px; align-items: center; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.tray b { white-space: nowrap; }
+.tray b.ok { color: #6ee7a8; }
+.tray .list { flex: 1; color: #c4c4cc; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray button { height: 38px; padding: 0 14px; border-radius: 12px; background: #33333d; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.tray .main { background: #4f8cff; color: #fff; }
+
+dialog { background: #18181d; color: #f1f1f3; border: 1px solid #2c2c33; border-radius: 24px; padding: 18px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; }
+dialog::backdrop { background: rgba(0,0,0,.75); }
+.dlg-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.dlg-head h2 { flex: 1; font-size: 18px; }
+.dlg-head button { height: 38px; padding: 0 14px; border-radius: 12px; background: #2c2c35; font-weight: 700; font-size: 13px; }
+.dlg-head .pick { margin: 0; }
+.dlg-head .pick.on { background: #4f8cff; color: #fff; }
+.dlg-body { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.dlg-body .ph { border-radius: 30px; }
+
+/* Phone */
+.ph { width: 360px; height: 760px; background: var(--bgimg, var(--bg)); color: var(--text); display: flex; flex-direction: column; overflow: hidden; font-size: 14px; position: relative; }
+.status { height: 30px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; font-size: 12px; font-weight: 600; }
+.scr { flex: 1; min-height: 0; padding: 8px 16px 12px; display: flex; flex-direction: column; overflow: hidden; }
+.head { display: flex; align-items: center; gap: 12px; flex: none; }
+.grow { flex: 1; min-width: 0; }
+.t1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.t2 { font-size: 19px; font-weight: 700; }
+.meta { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #2fa865; flex: none; }
+.ib { width: 46px; height: 46px; border-radius: 15px; background: var(--surface); display: grid; place-items: center; flex: none; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.ib.pw { background: var(--power); color: #fff; border-radius: 50%; }
+.ib.ac { background: var(--accent); color: var(--ink); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--track); border-radius: 16px; padding: 4px; margin-top: 14px; flex: none; }
+.seg div { height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; font-size: 13px; color: var(--muted); }
+.seg .i { width: 17px; height: 17px; }
+.seg .on { background: var(--segon); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.pw-wrap { flex: 1; display: grid; place-items: center; }
+.pad { width: 254px; height: 254px; padding: 10px; border-radius: 46px; background: var(--surface); display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; box-shadow: 0 10px 28px var(--glow); }
+.k { background: var(--sunk); border-radius: 22px; display: grid; place-items: center; }
+.k .i { width: 27px; height: 27px; }
+.k.ok { border-radius: 50%; background: var(--accentimg, var(--accent)); color: var(--ink); font-weight: 800; font-size: 18px; }
+.steps { display: flex; gap: 10px; flex: none; }
+.step { flex: 1; height: 56px; border-radius: 20px; background: var(--surface); display: flex; align-items: center; justify-content: space-around; }
+.step span { font-size: 11px; font-weight: 700; color: var(--muted); }
+.navs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; flex: none; }
+.navs div { height: 60px; border-radius: 17px; background: var(--surface); display: grid; place-items: center; align-content: center; gap: 4px; font-size: 11.5px; font-weight: 600; }
+.tr { display: flex; align-items: center; background: var(--cardimg, var(--card)); color: var(--cardink); border-radius: 21px; height: 58px; padding: 4px; flex: none; }
+.tr div { flex: 1; display: flex; justify-content: center; align-items: center; gap: 6px; font-weight: 600; font-size: 13px; }
+.tr .w { flex: 1.4; }
+.tab { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--nav); padding: 8px 6px 14px; }
+.tab div { display: grid; justify-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); box-sizing: border-box; }
+.tab .i { width: 54px; height: 30px; padding: 4px 16px; border-radius: 99px; }
+.tab .on { color: var(--text); }
+.tab .on .i { background: var(--soft); color: var(--atext); }
+
+.chips { display: flex; gap: 8px; margin: 14px 0; flex: none; }
+.chip { padding: 11px 16px; border-radius: 99px; background: var(--surface); font-weight: 600; font-size: 13px; }
+.chip.on { background: var(--text); color: var(--bg); }
+.rt { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); margin: 2px 0 9px; }
+.dev { background: var(--surface); border-radius: 23px; padding: 13px; display: grid; gap: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.dev.on { background: var(--cardimg, var(--card)); color: var(--cardink); }
+.dev.on .meta { color: var(--cardmuted); }
+.di { width: 42px; height: 42px; border-radius: 13px; background: var(--sunk); color: var(--muted); display: grid; place-items: center; flex: none; }
+.dev.on .di { background: var(--accentimg, var(--accent)); color: var(--ink); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.qa { display: flex; gap: 8px; }
+.qa span { flex: 1; aspect-ratio: 1; border-radius: 11px; display: grid; place-items: center; font: 800 11px Arial, sans-serif; color: #fff; }
+.q { display: flex; gap: 8px; }
+.q div { flex: 1; height: 42px; border-radius: 13px; background: var(--sunk); display: grid; place-items: center; }
+.q .i { width: 19px; height: 19px; }
+.dev.on .q div { background: rgba(255,255,255,.12); }
+.add { margin-top: 12px; height: 58px; border: 2px dashed var(--line); border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); font-weight: 600; }
+
+.acc { background: var(--cardimg, var(--card)); color: var(--cardink); border-radius: 26px; padding: 16px; text-align: center; margin: 12px 0; }
+.acc small { color: var(--cardmuted); }
+.temp { font-size: 56px; font-weight: 700; margin: 0 0 8px; }
+.ctl { display: flex; justify-content: center; gap: 20px; }
+.ctl div { width: 52px; height: 52px; border-radius: 17px; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+.ctl div:last-child { background: var(--accentimg, var(--accent)); color: var(--ink); }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.modes div { height: 74px; border-radius: 19px; background: var(--surface); display: grid; place-items: center; align-content: center; gap: 8px; font-weight: 600; font-size: 13px; }
+.modes .on { background: var(--soft); color: var(--atext); }
+.grp { margin-top: 12px; background: var(--surface); border-radius: 20px; padding: 4px 14px; }
+.row { display: flex; align-items: center; gap: 12px; height: 58px; font-weight: 500; }
+.row + .row { border-top: 1px solid var(--line); }
+.swi { width: 48px; height: 30px; border-radius: 99px; background: var(--line); position: relative; }
+.swi::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; }
+.swi.on { background: var(--accent); }
+.swi.on::after { left: 22px; }
+.lk { color: var(--atext); font-weight: 700; }
+@media (max-height: 900px) { .dlg-body .ph { zoom: .82; } }
+@media (max-height: 760px) { .dlg-body .ph { zoom: .68; } }
+@media (max-width: 600px) { .tray .list { display: none; } .tray { justify-content: space-between; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div><h1>20 temas para Pulso</h1><p>Toca un teléfono para ampliarlo y elige los que quieras para la app.</p></div>
+  <div class="groups">
+    <div class="segbar" id="screen"><button data-v="remote" class="on">Mando</button><button data-v="home">Casa</button><button data-v="ac">Aire y ajustes</button></div>
+    <div class="segbar" id="filter"><button data-v="all" class="on">Todos</button><button data-v="light">Claros</button><button data-v="dark">Oscuros</button><button data-v="sel">Elegidos</button></div>
+    <div class="segbar" id="size"><button data-v=".42">S</button><button data-v=".56" class="on">M</button><button data-v=".78">L</button></div>
+  </div>
+</header>
+<main class="grid" id="grid"></main>
+<div class="tray">
+  <b id="count">0 elegidos</b>
+  <span class="list" id="list"></span>
+  <button id="clear">Limpiar</button>
+  <button class="main" id="copy">Copiar selección</button>
+</div>
+<dialog id="dlg">
+  <div class="dlg-head"><button id="prev" aria-label="Anterior">‹</button><h2 id="dtitle"></h2><button class="pick" id="dpick"></button><button id="next" aria-label="Siguiente">›</button><button id="close">Cerrar</button></div>
+  <div class="dlg-body" id="dbody"></div>
+</dialog>
+<script>
+const P = {
+  power: '<path d="M12 3v8"/><path d="M7 6.3a7.5 7.5 0 1 0 10 0"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  back: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
+  up: '<path d="m5 15 7-7 7 7"/>', down: '<path d="m5 9 7 7 7-7"/>',
+  home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
+  play: '<path d="M5 5.5v13l9-6.5z" fill="currentColor"/><path d="M17.5 6v12"/>',
+  rew: '<path d="M11 7l-6 5 6 5zM19 7l-6 5 6 5z" fill="currentColor"/>',
+  ff: '<path d="M13 7l6 5-6 5zM5 7l6 5-6 5z" fill="currentColor"/>',
+  mute: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="m16 10 5 5M21 10l-5 5"/>',
+  kb: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M10.5 10h.01M14 10h.01M17 10h.01M8 14h8"/>',
+  more: '<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>',
+  tv: '<rect x="3" y="5" width="18" height="12.5" rx="2.5"/><path d="M9 21h6"/>',
+  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>',
+  drop: '<path d="M12 3.5s6 6.5 6 10.5a6 6 0 0 1-12 0c0-4 6-10.5 6-10.5z"/>',
+  swing: '<path d="M4 9c3-3 5-3 8 0s5 3 8 0M4 15c3-3 5-3 8 0s5 3 8 0"/>',
+  wind: '<path d="M4 8h11a3 3 0 1 0-3-3M3 12h16M5 16h9a3 3 0 1 1-3 3"/>',
+  remote: '<rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="8" r="1.8"/><path d="M10.5 14h3M10.5 17.5h3"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>',
+  dpad: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',
+  swipe: '<path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11l5.5 1.2a2 2 0 0 1 1.5 2.3L18 19.5H10L6.5 14a1.5 1.5 0 0 1 2.5-1.6"/>',
+  haptic: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4.5 9v6M19.5 9v6"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+};
+const ic = (n) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+
+const THEMES = [
+  // Light
+  { name: "Brisa Caribe", note: "Turquesa costero sobre arena clara.", bg: "#edf6f5", accent: "#0b7f81", card: "#12404a", ink: "#ffffff" },
+  { name: "Bosque Nórdico", note: "Verde musgo tranquilo y madera clara.", bg: "#f0f2ea", accent: "#3f7a4f", card: "#24352a", ink: "#ffffff" },
+  { name: "Lavanda Suave", note: "Lila pastel con violeta profundo.", bg: "#f3f0fa", accent: "#7353d6", card: "#2c2450", ink: "#ffffff" },
+  { name: "Cobalto", note: "Azul eléctrico y gris frío, limpio y técnico.", bg: "#eef2f8", accent: "#2356e8", card: "#14213d", ink: "#ffffff" },
+  { name: "Coral", note: "Rosa coral alegre con fondo crema.", bg: "#fbf1ee", accent: "#d4453b", card: "#3a1f2b", ink: "#ffffff" },
+  { name: "Cítrico", note: "Amarillo limón vibrante con grafito.", bg: "#f6f5ec", accent: "#f4c81d", card: "#22231d", ink: "#1d1a08", atext: "#7d6200" },
+  { name: "Retro 70s", note: "Mostaza, óxido y papel envejecido.", bg: "#f3e6cc", surface: "#fbf3e2", accent: "#b8531f", card: "#4a3022", ink: "#ffffff" },
+  { name: "Sakura", note: "Rosa suave de cerezo con ciruela.", bg: "#fbf0f4", accent: "#c73d77", card: "#46203a", ink: "#ffffff" },
+  { name: "Papel y Tinta", note: "Monocromo minimalista, casi blanco y negro.", bg: "#f4f4f2", accent: "#151515", card: "#151515", ink: "#ffffff" },
+  { name: "Atardecer", note: "Naranja a magenta con un fondo cálido degradado.", bg: "#fff3ea", accent: "#e2443a", card: "#4b1f45", ink: "#ffffff", bgimg: "linear-gradient(170deg,#fff1e0 0%,#ffe4e6 100%)", accentimg: "linear-gradient(135deg,#f0642a,#d8246c)", cardimg: "linear-gradient(135deg,#5a2346,#2d1840)" },
+  // Dark
+  { name: "Medianoche Neón", note: "Negro azulado con cian luminoso.", dark: 1, bg: "#070b14", accent: "#22d3ee", card: "#0e2a3a", ink: "#04141a", glow: "rgba(34,211,238,.18)" },
+  { name: "Synthwave", note: "Púrpura nocturno con rosa y naranja retro.", dark: 1, bg: "#140b24", accent: "#e0338a", card: "#3a1456", ink: "#ffffff", bgimg: "linear-gradient(180deg,#120a22 0%,#26103a 100%)", accentimg: "linear-gradient(135deg,#d92b8a,#e8603a)", cardimg: "linear-gradient(135deg,#4a1666,#2a1248)", glow: "rgba(255,79,163,.2)" },
+  { name: "AMOLED Puro", note: "Negro absoluto con verde menta.", dark: 1, bg: "#000000", surface: "#121212", accent: "#3ee8a0", card: "#16251f", ink: "#032015" },
+  { name: "Oro Noir", note: "Carbón elegante con detalles dorados.", dark: 1, bg: "#11100e", accent: "#d8b15a", card: "#2a2419", ink: "#1d1504" },
+  { name: "Cine Rojo", note: "Sala oscura con rojo cinematográfico.", dark: 1, bg: "#0e0b0b", accent: "#d92a36", card: "#33151a", ink: "#ffffff", glow: "rgba(229,50,61,.16)" },
+  { name: "Aurora Boreal", note: "Verde azulado que se funde con violeta.", dark: 1, bg: "#0a1318", accent: "#5eead4", card: "#15293a", ink: "#04201c", bgimg: "linear-gradient(160deg,#0b2226 0%,#0d1220 50%,#1c1433 100%)", accentimg: "linear-gradient(135deg,#5eead4,#a78bfa)", glow: "rgba(94,234,212,.16)" },
+  { name: "Océano Profundo", note: "Azul marino abisal con celeste.", dark: 1, bg: "#0a1626", accent: "#5aa9ff", card: "#12305a", ink: "#04142a" },
+  { name: "Selva Nocturna", note: "Verde bosque oscuro con lima.", dark: 1, bg: "#0c140f", accent: "#b6e35a", card: "#1c2e20", ink: "#152103" },
+  { name: "Café Tostado", note: "Marrón chocolate con caramelo cálido.", dark: 1, bg: "#17100c", accent: "#e0a46a", card: "#34231a", ink: "#241306" },
+  { name: "Índigo Lunar", note: "Gris pizarra azulado con lavanda clara.", dark: 1, bg: "#151826", accent: "#a5b4fc", card: "#272c4a", ink: "#121633" },
+];
+
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const toHex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+const mix = (a, b, t) => { const x = hex(a), y = hex(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+const lum = (h) => { const [r, g, b] = hex(h).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const readable = (c, bg, toward, min = 4.5) => { for (let t = 0; t <= 1; t += .05) { const m = mix(c, toward, t); if (ratio(m, bg) >= min) return m; } return toward; };
+
+function palette(t) {
+  const d = !!t.dark;
+  const text = d ? "#f2f3f5" : mix(t.card, "#000000", .45);
+  const surface = t.surface || (d ? mix(t.bg, "#ffffff", .065) : "#ffffff");
+  const sunk = d ? mix(surface, "#ffffff", .07) : mix(t.bg, t.accent, .05);
+  const track = d ? mix(t.bg, "#ffffff", .09) : mix(t.bg, text, .08);
+  const soft = d ? mix(surface, t.accent, .24) : mix(surface, t.accent, .16);
+  return {
+    bg: t.bg, bgimg: t.bgimg || t.bg, surface, sunk, track, text,
+    nav: d ? mix(t.bg, "#ffffff", .035) : surface,
+    line: d ? mix(surface, "#ffffff", .13) : mix(t.bg, text, .12),
+    muted: readable(mix(text, t.bg, .4), t.bg, text),
+    accent: t.accent, accentimg: t.accentimg || t.accent, ink: t.ink,
+    atext: t.atext || readable(t.accent, soft, text),
+    soft, segon: d ? mix(surface, t.accent, .22) : surface,
+    card: t.card, cardimg: t.cardimg || t.card, cardink: "#f7f7f8", cardmuted: mix(t.card, "#ffffff", .72),
+    power: "#c62828",
+    glow: t.glow || (d ? "rgba(0,0,0,.35)" : "rgba(20,20,30,.08)"),
+  };
+}
+
+const tabbar = (on) => `<div class="tab">${[["home", "Casa"], ["remote", "Mando"], ["grid", "Apps"], ["gear", "Ajustes"]].map(([n, l]) => `<div class="${n === on ? "on" : ""}">${ic(n)}${l}</div>`).join("")}</div>`;
+const meta = `<div class="meta"><span class="dot"></span>Toshiba · Wi-Fi</div>`;
+const SCREENS = {
+  remote: () => `<div class="scr">
+    <div class="head"><div class="ib">${ic("left")}</div><div class="grow"><div class="t2">Toshiba</div>${meta}</div><div class="ib pw">${ic("power")}</div></div>
+    <div class="seg"><div class="on">${ic("dpad")}Flechas</div><div>${ic("swipe")}Deslizar</div></div>
+    <div class="pw-wrap"><div class="pad"><span></span><div class="k">${ic("up")}</div><span></span><div class="k">${ic("left")}</div><div class="k ok">OK</div><div class="k">${ic("right")}</div><span></span><div class="k">${ic("down")}</div><span></span></div></div>
+    <div class="steps"><div class="step">${ic("minus")}<span>VOL</span>${ic("plus")}</div><div class="step">${ic("down")}<span>CH</span>${ic("up")}</div></div>
+    <div class="navs"><div>${ic("back")}Atrás</div><div>${ic("home")}Inicio</div><div>${ic("mute")}Silencio</div><div>${ic("kb")}Teclado</div></div>
+    <div class="tr"><div>${ic("rew")}</div><div>${ic("play")}</div><div>${ic("ff")}</div><div class="w">${ic("more")}Más</div></div>
+  </div>${tabbar("remote")}`,
+  home: () => `<div class="scr">
+    <div class="head"><div class="grow"><div class="t1">Mi casa</div><div class="meta">3 equipos listos</div></div><div class="ib ac">${ic("plus")}</div></div>
+    <div class="chips"><div class="chip on">Todas</div><div class="chip">Sala</div><div class="chip">Cuarto</div></div>
+    <div class="rt">SALA</div>
+    <div class="dev on"><div class="head"><div class="di">${ic("tv")}</div><div class="grow"><b style="font-size:16px">Toshiba</b>${meta}</div></div>
+      <div class="qa">${[["#000", "#e50914", "N"], ["#f00", "#ffffff", "▶"], ["#00a8e1", "#ffffff", "prime"], ["#113ccf", "#ffffff", "D+"], ["#0b0d12", "#ffffff", "max"]].map(([b, c, l]) => `<span style="background:${b};color:${c}">${l}</span>`).join("")}</div>
+      <div class="q"><div>${ic("minus")}</div><div>${ic("play")}</div><div>${ic("plus")}</div><div>${ic("power")}</div></div></div>
+    <div class="two" style="margin-top:11px">
+      <div class="dev"><div class="di">${ic("tv")}</div><div><b>Google TV</b><div class="meta"><span class="dot"></span>Wi-Fi</div></div><div class="q"><div>${ic("power")}</div><div>${ic("mute")}</div></div></div>
+      <div class="dev"><div class="di">${ic("snow")}</div><div><b>Aire Mabe</b><div class="meta"><span class="dot"></span>IR · 24°</div></div><div class="q"><div>${ic("minus")}</div><div>${ic("plus")}</div></div></div>
+    </div>
+    <div class="add">${ic("plus")}Agregar equipo</div>
+  </div>${tabbar("home")}`,
+  ac: () => `<div class="scr">
+    <div class="head"><div class="ib">${ic("left")}</div><div class="grow"><div class="t2">Aire Mabe</div><div class="meta"><span class="dot"></span>Mabe · IR</div></div><div class="ib pw">${ic("power")}</div></div>
+    <div class="acc"><small>Temperatura deseada</small><div class="temp">24°</div><div class="ctl"><div>${ic("minus")}</div><div>${ic("plus")}</div></div></div>
+    <div class="modes"><div class="on">${ic("snow")}Frío</div><div>${ic("sun")}Calor</div><div>${ic("wind")}Ventilar</div><div>${ic("drop")}Seco</div><div class="on">${ic("swing")}Oscilar</div><div>${ic("gear")}Auto</div></div>
+    <div class="grp"><div class="row">${ic("haptic")}<span class="grow">Vibración al pulsar</span><span class="swi on"></span></div><div class="row">${ic("kb")}<span class="grow">Escribir en vivo</span><span class="swi"></span></div><div class="row">${ic("globe")}<span class="grow">Idioma</span><span class="lk">EN</span></div></div>
+  </div>${tabbar("remote")}`,
+};
+
+const phone = (t, s) => `<div class="ph" style="${Object.entries(t.p).map(([k, v]) => `--${k}:${v}`).join(";")}">
+  <div class="status"><span>9:41</span><span>Wi-Fi ▮▮▮</span></div>${SCREENS[s]()}</div>`;
+THEMES.forEach((t) => (t.p = palette(t)));
+
+const $ = (s) => document.querySelector(s);
+const KEY = "pulso-mock-temas";
+let sel = new Set(JSON.parse(localStorage.getItem(KEY) || "[]").filter((i) => THEMES[i]));
+let screen = "remote", filter = "all", cur = 0;
+
+function draw() {
+  $("#grid").innerHTML = THEMES.map((t, i) => `<article class="card${sel.has(i) ? " sel" : ""}" data-i="${i}">
+    <div class="info"><div class="txt"><h2><span>${i + 1}.</span>${t.name}</h2><p>${t.note}</p></div>
+      <div class="sw">${["bg", "surface", "accent", "soft", "card"].map((k) => `<i title="${t.p[k]}" style="background:${t.p[k]}"></i>`).join("")}</div>
+      <button class="pick" data-pick="${i}" aria-label="Elegir ${t.name}" aria-pressed="${sel.has(i)}">${sel.has(i) ? "✓ Elegido" : "Elegir"}</button></div>
+    <div class="frame" data-open="${i}" tabindex="0" role="button" aria-label="Ampliar ${t.name}">${phone(t, screen)}</div></article>`).join("");
+  applyFilter();
+}
+function applyFilter() {
+  document.querySelectorAll(".card").forEach((c) => {
+    const i = +c.dataset.i, t = THEMES[i];
+    c.hidden = !(filter === "all" || (filter === "sel" && sel.has(i)) || (filter === "dark" && t.dark) || (filter === "light" && !t.dark));
+  });
+}
+const chosen = () => [...sel].sort((a, b) => a - b).map((i) => `${i + 1}. ${THEMES[i].name}`);
+function sync() {
+  localStorage.setItem(KEY, JSON.stringify([...sel]));
+  document.querySelectorAll(".card").forEach((c) => {
+    const on = sel.has(+c.dataset.i);
+    c.classList.toggle("sel", on);
+    const b = c.querySelector(".pick");
+    b.textContent = on ? "✓ Elegido" : "Elegir";
+    b.setAttribute("aria-pressed", on);
+  });
+  $("#count").textContent = `${sel.size} elegido${sel.size === 1 ? "" : "s"}`;
+  $("#count").classList.toggle("ok", sel.size >= 6 && sel.size <= 10);
+  $("#list").textContent = sel.size ? chosen().join(" · ") : "Marca entre 6 y 10 temas";
+  if ($("#dlg").open) drawDialog();
+  if (filter === "sel") applyFilter();
+}
+const toggle = (i) => { sel.has(i) ? sel.delete(i) : sel.add(i); sync(); };
+function drawDialog() {
+  const t = THEMES[cur];
+  $("#dtitle").textContent = `${cur + 1}. ${t.name}`;
+  $("#dpick").textContent = sel.has(cur) ? "✓ Elegido" : "Elegir";
+  $("#dpick").classList.toggle("on", sel.has(cur));
+  $("#dbody").innerHTML = ["home", "remote", "ac"].map((s) => phone(t, s)).join("");
+}
+const open = (i) => { cur = (i + THEMES.length) % THEMES.length; drawDialog(); if (!$("#dlg").open) $("#dlg").showModal(); };
+
+$("#grid").addEventListener("click", (e) => {
+  const p = e.target.closest("[data-pick]"), o = e.target.closest("[data-open]");
+  if (p) toggle(+p.dataset.pick); else if (o) open(+o.dataset.open);
+});
+$("#grid").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.dataset.open) open(+e.target.dataset.open); });
+const bar = (id, fn) => $(id).addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $(id).querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  fn(b.dataset.v);
+});
+bar("#screen", (v) => { screen = v; draw(); });
+bar("#filter", (v) => { filter = v; applyFilter(); });
+bar("#size", (v) => $("#grid").style.setProperty("--z", v));
+$("#clear").onclick = () => { sel.clear(); sync(); };
+$("#copy").onclick = () => {
+  const txt = chosen().join(", ") || "Ninguno";
+  navigator.clipboard?.writeText(txt).then(() => { $("#copy").textContent = "Copiado"; setTimeout(() => ($("#copy").textContent = "Copiar selección"), 1400); }, () => alert(txt));
+};
+$("#prev").onclick = () => open(cur - 1);
+$("#next").onclick = () => open(cur + 1);
+$("#dpick").onclick = () => toggle(cur);
+$("#close").onclick = () => $("#dlg").close();
+$("#dlg").addEventListener("click", (e) => { if (e.target.id === "dlg") $("#dlg").close(); });
+$("#dlg").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") open(cur - 1); if (e.key === "ArrowRight") open(cur + 1); });
+draw(); sync();
+</script>
+</body>
+</html>

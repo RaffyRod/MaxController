@@ -1,11 +1,11 @@
 import { scanBluetooth, scanNetwork } from "../../src/logic/index.js";
 import { isNativeApp, nativeBluetoothScan, nativeScan } from "../native.js";
-import { runtime, tx } from "../runtime.js";
-import { scanButtonsMarkup, scanListMarkup } from "../views.js";
+import { runtime, say, tx } from "../runtime.js";
+import { esc, scanButtonsMarkup, scanListMarkup } from "../views.js";
 
 export async function renderScan(useDemo = false) {
   const list = document.querySelector("#scan-list");
-  const title = document.querySelector('[data-screen="scan"] .h1');
+  const title = document.querySelector(".h1-scan");
   if (!list) return;
   const bluetooth = runtime.scanTransport === "bluetooth";
   if (title) {
@@ -13,6 +13,7 @@ export async function renderScan(useDemo = false) {
     title.textContent = bluetooth ? tx("bluetoothNearby") : tx("onNetwork");
   }
   const seq = ++runtime.scanSeq;
+  delete list.dataset.reason;
   list.innerHTML = `<p class="muted">${bluetooth ? tx("scanningBluetooth") : tx("scanning")}</p>`;
   if (bluetooth) {
     if (!isNativeApp() || useDemo) {
@@ -34,7 +35,8 @@ export async function renderScan(useDemo = false) {
   }
   if (seq !== runtime.scanSeq) return;
   if (bluetooth && !runtime.foundDevices.length && list.dataset.reason) {
-    list.innerHTML = `<p class="muted">${tx("bluetoothScanFailed")}</p>`;
+    const reason = say(list.dataset.reason);
+    list.innerHTML = `<p class="muted">${esc(reason || tx("bluetoothScanFailed"))}</p><button class="btn ghost block" id="scan-demo">${tx("demoBluetooth")}</button>`;
     return;
   }
   list.innerHTML = runtime.foundDevices.length

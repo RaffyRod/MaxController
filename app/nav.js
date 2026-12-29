@@ -4,6 +4,11 @@ export function navName(name) {
   return name;
 }
 
+/** Returns the screen the system back button should open. */
+export function backTarget(name) {
+  return { teclado: "tv", scan: "add", marca: "add", probar: "marca" }[name] || (name === "home" ? "" : "home");
+}
+
 export function greetingKey(hour) {
   if (hour < 12) return "goodMorning";
   if (hour < 19) return "goodAfternoon";

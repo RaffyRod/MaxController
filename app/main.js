@@ -19,8 +19,11 @@ import {
   usesPinPair,
   wifiLinked,
 } from "../src/logic/index.js";
-import { commandId, touchCommand } from "./commands.js";
-import { navName, pairLost } from "./nav.js";
+import { commandId, createQueue, feedbackKey, touchCommand } from "./commands.js";
+import { mountIcons } from "./icons.js";
+import { savedThemeId } from "./themes.js";
+import { pinExpired } from "./pair-view.js";
+import { backTarget, navName, pairLost } from "./nav.js";
 import {
   isNativeApp,
   nativeCapabilities,
@@ -31,12 +34,12 @@ import {
   nativeScan,
   nativeTransmit,
 } from "./native.js";
-import { current, persist, runtime, saveDevice, setState, toast, tx } from "./runtime.js";
-import { applyLanguage, applyTheme, ensureChrome, fitPreview, mountPreview, setForm } from "./screens/chrome.js";
-import { renderBrands, renderCatalog, renderControl } from "./screens/control.js";
+import { current, feedback, haptic, persist, runtime, saveDevice, say, setPref, setState, toast, tx } from "./runtime.js";
+import { applyLanguage, applyTheme, ensureChrome, fitPreview, mountPreview, renderThemes, setForm } from "./screens/chrome.js";
+import { fitPad, renderBrands, renderCatalog, renderControl, renderPrefs, setPadMode, tvDevice } from "./screens/control.js";
 import { renderHome } from "./screens/home.js";
 import { mountKeyboard } from "./screens/keyboard.js";
-import { renderPair, renderProbe, renderSave } from "./screens/pair.js";
+import { mountPair, renderPair, renderProbe, renderSave, resetPin } from "./screens/pair.js";
 import { refreshScanCopy, renderScan } from "./screens/scan.js";
 
 function render() {
@@ -47,16 +50,36 @@ function render() {
   renderProbe();
   renderSave();
   renderCatalog();
+  renderThemes();
+}
+
+const FOCUS_SCREENS = new Set(["scan", "marca", "pair", "probar", "guardar", "teclado"]);
+const queue = createQueue();
+
+function activeScreen() {
+  return document.querySelector(".screen.on")?.dataset.screen || "home";
+}
+
+function setSheet(open) {
+  document.querySelector(".sheet")?.classList.toggle("on", open);
+  document.querySelector(".backdrop")?.classList.toggle("on", open);
 }
 
 function show(name) {
+  setSheet(false);
+  runtime.resetKeyboard?.();
+  if (name !== "home") runtime.confirmDelete = "";
   runtime.screens.forEach((el) => el.classList.toggle("on", el.dataset.screen === name));
+  runtime.app?.classList.toggle("focus", FOCUS_SCREENS.has(name));
   const nav = navName(name);
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.classList.toggle("on", el.dataset.nav === nav);
+    if (el.dataset.nav === nav) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
   });
   runtime.app?.querySelector(".stage")?.scrollTo(0, 0);
   render();
+  fitPad();
 }
 
 runtime.render = render;
@@ -133,6 +156,10 @@ function finishWifiPair() {
 }
 
 async function startWifiPair(found) {
+  if (runtime.pairWaiting || runtime.pairChecking) return;
+  queue.clear();
+  resetPin();
+  runtime.scanSeq += 1;
   runtime.wifiSession = beginWifiPair(found);
   if ((!isNativeApp() || found.demo) && runtime.wifiSession.step === "ready" && !usesPinPair(found)) {
     finishWifiPair();
@@ -141,16 +168,22 @@ async function startWifiPair(found) {
   if (isNativeApp() && !found.demo && !found.pin) {
     runtime.wifiSession = beginWifiPair(found);
     runtime.pairWaiting = true;
-    if (found.platform !== "roku") {
+    const shown = found.platform !== "roku";
+    if (shown) {
       show("pair");
       renderPair();
     }
     const started = await nativePairStart(found);
     runtime.pairWaiting = false;
+    if (shown && activeScreen() !== "pair") {
+      runtime.wifiSession = null;
+      return;
+    }
     if (!started.ok) {
       if (usesPinPair(found)) {
-        renderPair();
-        toast(started.reason || "La TV no mostró el PIN");
+        resetPin(started.reason || "La TV no mostró el PIN", true);
+        if (shown) renderPair();
+        else show("pair");
       } else {
         toast(started.reason || "No pude emparejar esta TV");
         await startRescan();
@@ -173,7 +206,6 @@ async function startWifiPair(found) {
     if (started.platform === "firetv" || started.platform === "androidtv" || started.platform === "vizio") found.pair = "pin";
     runtime.wifiSession = beginWifiPair(found);
     show("pair");
-    renderPair();
     return;
   }
   show("pair");
@@ -217,8 +249,12 @@ function forgetPair(device) {
   render();
 }
 
-async function dispatch(device, payload) {
-  if (!runtime.caps.native || !device) return;
+function dispatch(device, payload) {
+  if (!runtime.caps.native || !device || device.demo) return Promise.resolve();
+  return queue.push(() => send(device, payload));
+}
+
+async function send(device, payload) {
   if (device.transport === "ir") {
     if (!payload?.pattern) return;
     const sent = await nativeTransmit(payload.pattern, payload.frequency || 38000);
@@ -228,6 +264,7 @@ async function dispatch(device, payload) {
   if (device.transport === "wifi" || device.transport === "bluetooth") {
     const sent = await nativeCommand({ ...payload, transport: device.transport });
     if (!sent.ok) {
+      queue.clear();
       if (pairLost(sent.reason)) {
         forgetPair(device);
         toast("Hay que emparejar la TV otra vez");
@@ -240,36 +277,98 @@ async function dispatch(device, payload) {
   }
 }
 
-async function runCommand(label) {
-  if (runtime.remoteBusy) return;
-  runtime.remoteBusy = true;
-  try {
-    const device = current();
-    const result = sendCommand(device, commandId(label), runtime.state.catalog);
-    if (result.device) saveDevice(result.device);
+function runCommand(label, targetId) {
+  const device = targetId ? savedDevice(targetId) : current();
+  const command = commandId(label);
+  const result = sendCommand(device, command, runtime.state.catalog);
+  if (!result.ok) {
     toast(result.message);
-    render();
-    await dispatch(device, result.payload);
-  } finally {
-    runtime.remoteBusy = false;
+    return;
   }
+  haptic();
+  const key = feedbackKey(command);
+  if (device.kind === "ac") {
+    setState({ ...runtime.state, devices: runtime.state.devices.map((item) => (item.id === device.id ? result.device : item)) });
+    persist();
+    renderControl();
+    renderHome();
+    feedback(key ? tx(key) : say(result.message));
+  } else {
+    feedback(key ? tx(key) : label);
+  }
+  dispatch(device, result.payload);
 }
 
-function tvDevice() {
-  const device = current();
-  if (device?.kind === "tv") return device;
-  return runtime.state.devices.find((item) => item.kind === "tv") || null;
+function savedDevice(id) {
+  return runtime.state.devices.find((item) => item.id === id) || null;
 }
 
-async function openApp(appId) {
-  const tv = tvDevice();
+async function openApp(appId, targetId) {
+  const tv = targetId ? savedDevice(targetId) : tvDevice();
   if (tv) setState(setActiveDevice(runtime.state, tv.id));
-  const result = launchApp(tv, runtime.state.catalog, appId);
-  toast(result.message);
-  if (result.ok) {
-    show("tv");
-    await dispatch(tv, { ...result.payload, command: "launch" });
+  if (tv && !wifiLinked(tv)) {
+    await pairSavedDevice(tv);
+    return;
   }
+  const result = launchApp(tv, runtime.state.catalog, appId);
+  if (!result.ok) {
+    toast(result.message);
+    return;
+  }
+  haptic();
+  show("tv");
+  feedback(say(result.message));
+  await dispatch(tv, { ...result.payload, command: "launch" });
+}
+
+async function retryPin() {
+  const found = runtime.wifiSession?.found;
+  if (!found || runtime.pairWaiting || runtime.pairChecking) return;
+  resetPin();
+  runtime.pairWaiting = true;
+  renderPair();
+  const started = await nativePairStart(found);
+  runtime.pairWaiting = false;
+  if (!started.ok) resetPin(started.reason || "La TV no mostró el PIN", true);
+  renderPair();
+  if (started.ok) toast("Mira el PIN en la TV");
+}
+
+async function confirmPair() {
+  if (runtime.pairWaiting || runtime.pairChecking || !runtime.wifiSession) return;
+  const found = runtime.wifiSession.found;
+  const pinFlow = usesPinPair(found);
+  const pin = document.querySelector("#pin-input")?.value || "";
+  const fail = (reason, retry = false) => {
+    if (pinFlow) resetPin(reason, retry);
+    else toast(reason);
+    renderPair();
+  };
+  const native = isNativeApp() && !found.demo && !found.pin;
+  if (pinFlow) {
+    const formatError = pinReady(found, pin);
+    if (formatError) return fail(formatError);
+  }
+  if (native) {
+    runtime.pairChecking = true;
+    renderPair();
+    const paired = await nativePairFinish(found, pin);
+    runtime.pairChecking = false;
+    if (activeScreen() !== "pair" && !paired.ok) return;
+    if (!paired.ok || !paired.token || String(paired.token).endsWith("-token")) {
+      const reason = paired.reason || (pinFlow ? "PIN incorrecto" : "No pude emparejar esta TV");
+      return fail(reason, pinExpired(reason));
+    }
+    if (paired.platform) found.platform = paired.platform;
+    runtime.wifiSession = { step: "ready", found, token: paired.token };
+    resetPin();
+    finishWifiPair();
+    return;
+  }
+  runtime.wifiSession = confirmWifiPair(runtime.wifiSession, pin);
+  if (runtime.wifiSession.error) return fail(runtime.wifiSession.error);
+  resetPin();
+  finishWifiPair();
 }
 
 async function refreshLinks() {
@@ -297,6 +396,7 @@ document.addEventListener("click", async (event) => {
   const formBtn = event.target.closest("[data-form]");
   if (formBtn) {
     setForm(formBtn.dataset.form);
+    fitPad();
     return;
   }
   if (event.target.closest("[data-lang]")) {
@@ -305,16 +405,47 @@ document.addEventListener("click", async (event) => {
     refreshScanCopy();
     return;
   }
-  if (event.target.closest("[data-theme]")) {
-    applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark");
+  const themeToggle = event.target.closest("#theme-toggle");
+  if (themeToggle) {
+    const grid = document.querySelector("#theme-grid");
+    grid.hidden = !grid.hidden;
+    themeToggle.setAttribute("aria-expanded", String(!grid.hidden));
+    return;
+  }
+  const palette = event.target.closest("[data-palette]");
+  if (palette) {
+    applyTheme(palette.dataset.palette);
+    document.querySelector(`[data-palette="${runtime.theme}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  const pref = [["[data-haptics]", "haptics"], ["[data-swipe-pref]", "swipe"], ["[data-live-pref]", "live"]].find(([selector]) => event.target.closest(selector));
+  if (pref) {
+    const name = pref[1];
+    setPref(name, !runtime.prefs[name]);
+    if (name === "swipe") setPadMode(runtime.prefs.swipe ? "touch" : "dpad");
+    if (name === "live") runtime.syncKeyboard?.();
+    if (name === "haptics") haptic();
+    renderPrefs();
+    return;
+  }
+  const mutePref = event.target.closest("[data-mute-pref]");
+  if (mutePref) {
+    const id = mutePref.dataset.mutePref;
+    setState({ ...runtime.state, devices: runtime.state.devices.map((item) => (item.id === id ? { ...item, hideMute: !item.hideMute } : item)) });
+    persist();
+    render();
+    [...document.querySelectorAll("[data-mute-pref]")].find((el) => el.dataset.mutePref === id)?.focus();
+    return;
+  }
+  const roomBtn = event.target.closest("[data-room]");
+  if (roomBtn) {
+    runtime.roomFilter = roomBtn.dataset.room;
+    renderHome();
     return;
   }
   const mode = event.target.closest("[data-mode]");
   if (mode) {
-    mode.parentElement.querySelectorAll("[data-mode]").forEach((btn) => btn.classList.toggle("on", btn === mode));
-    document.querySelectorAll("[data-pad]").forEach((pad) => {
-      pad.hidden = pad.dataset.pad !== mode.dataset.mode;
-    });
+    setPadMode(mode.dataset.mode);
     return;
   }
   const kindBtn = event.target.closest("[data-kind]");
@@ -392,66 +523,28 @@ document.addEventListener("click", async (event) => {
     return;
   }
   if (event.target.closest("#tv-rescan")) {
+    setSheet(false);
     if (current()?.transport === "bluetooth") await startBluetoothScan();
     else await startRescan();
     return;
   }
-  if (event.target.closest("#add-rescan")) {
-    await startRescan();
-    return;
-  }
   const deviceBtn = event.target.closest("[data-device]");
   if (deviceBtn) {
-    const device = runtime.state.devices.find((item) => item.id === deviceBtn.dataset.device);
+    const device = savedDevice(deviceBtn.dataset.device);
     if (device) openDevice(device);
     return;
   }
   const appBtn = event.target.closest("[data-app]");
   if (appBtn) {
-    openApp(appBtn.dataset.app);
+    openApp(appBtn.dataset.app, appBtn.dataset.target);
     return;
   }
   if (event.target.closest("#pair-retry")) {
-    if (!runtime.wifiSession?.found || runtime.pairWaiting) return;
-    runtime.pairWaiting = true;
-    renderPair();
-    const started = await nativePairStart(runtime.wifiSession.found);
-    runtime.pairWaiting = false;
-    renderPair();
-    toast(started.ok ? "Mira el PIN en la TV" : started.reason || "La TV no mostró el PIN");
+    await retryPin();
     return;
   }
   if (event.target.closest("#pair-confirm")) {
-    if (runtime.pairWaiting) return;
-    const pin = document.querySelector("#pin-input")?.value || "";
-    if (usesPinPair(runtime.wifiSession.found) && !String(pin).trim()) {
-      toast("Escribe el PIN de la TV");
-      return;
-    }
-    if (usesPinPair(runtime.wifiSession.found) && isNativeApp() && !runtime.wifiSession.found.demo && !runtime.wifiSession.found.pin) {
-      const formatError = pinReady(runtime.wifiSession.found, pin);
-      if (formatError) {
-        toast(formatError);
-        return;
-      }
-    }
-    if (isNativeApp() && !runtime.wifiSession.found.demo && !runtime.wifiSession.found.pin) {
-      const paired = await nativePairFinish(runtime.wifiSession.found, pin);
-      if (!paired.ok || !paired.token || String(paired.token).endsWith("-token")) {
-        toast(paired.reason || "PIN incorrecto");
-        return;
-      }
-      if (paired.platform) runtime.wifiSession.found.platform = paired.platform;
-      runtime.wifiSession = { step: "ready", found: runtime.wifiSession.found, token: paired.token };
-      finishWifiPair();
-      return;
-    }
-    runtime.wifiSession = confirmWifiPair(runtime.wifiSession, pin);
-    if (runtime.wifiSession.error) {
-      toast(runtime.wifiSession.error);
-      return;
-    }
-    finishWifiPair();
+    await confirmPair();
     return;
   }
   if (event.target.closest("#probe-yes") || event.target.closest("#probe-no")) {
@@ -487,65 +580,101 @@ document.addEventListener("click", async (event) => {
     return;
   }
   const press = event.target.closest("[data-press]");
-  if (press) runCommand(press.dataset.press);
+  if (press) {
+    if (press.closest(".sheet")) setSheet(false);
+    runCommand(press.dataset.press, press.dataset.target);
+    return;
+  }
   const go = event.target.closest("[data-go]");
   if (go) {
-    if (go.dataset.go === "scan") {
+    const next = go.dataset.go;
+    if (next === "scan") {
       runtime.scanTransport = "wifi";
       renderScan();
     }
-    if (go.dataset.go === "bluetooth") {
+    if (next === "bluetooth") {
       startBluetoothScan();
       return;
     }
-    if (go.dataset.go === "marca") renderBrands();
-    if (go.dataset.go === "tv" || go.dataset.go === "control") {
-      const tv = runtime.state.devices.find((item) => item.kind === "tv") || current();
-      if (tv) {
-        await openDevice(tv);
+    if (next === "control" || next === "tv" || next === "teclado") {
+      const active = current();
+      const remoteOf = active && active.kind !== "ac" ? active : tvDevice();
+      const device = next === "control" ? active : next === "tv" ? remoteOf : tvDevice();
+      if (!device) {
+        show("add");
         return;
       }
+      if (next !== "teclado") {
+        await openDevice(device);
+        return;
+      }
+      if (!wifiLinked(device)) {
+        await pairSavedDevice(device);
+        return;
+      }
+      if (device.transport === "ir") {
+        toast("El teclado necesita Wi-Fi");
+        return;
+      }
+      setState(setActiveDevice(runtime.state, device.id));
     }
-    if (go.dataset.go === "ac") {
-      const ac = runtime.state.devices.find((item) => item.kind === "ac");
-      if (ac) setState(setActiveDevice(runtime.state, ac.id));
-    }
-    show(go.dataset.go);
+    show(next);
     return;
   }
-  if (event.target.closest("[data-sheet]")) {
-    document.querySelector(".sheet")?.classList.add("on");
-    document.querySelector(".backdrop")?.classList.add("on");
-  }
-  if (event.target.closest("[data-close-sheet]") || event.target.classList.contains("backdrop")) {
-    document.querySelector(".sheet")?.classList.remove("on");
-    document.querySelector(".backdrop")?.classList.remove("on");
-  }
+  if (event.target.closest("[data-sheet]")) setSheet(true);
+  if (event.target.closest("[data-close-sheet]")) setSheet(false);
 });
 
-const touchPad = document.querySelector(".touch");
-let touchStart = null;
-touchPad?.addEventListener("pointerdown", (event) => {
-  touchStart = { x: event.clientX, y: event.clientY };
-  touchPad.setPointerCapture?.(event.pointerId);
-});
-touchPad?.addEventListener("pointerup", (event) => {
-  if (!touchStart) return;
-  const dx = event.clientX - touchStart.x;
-  const dy = event.clientY - touchStart.y;
-  touchStart = null;
-  runCommand(touchCommand(dx, dy));
-});
-touchPad?.addEventListener("pointercancel", () => {
-  touchStart = null;
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setSheet(false);
 });
 
+window.pulsoBack = () => {
+  if (document.querySelector(".sheet.on")) {
+    setSheet(false);
+    return true;
+  }
+  if (runtime.confirmDelete) {
+    runtime.confirmDelete = "";
+    renderHome();
+    return true;
+  }
+  const next = backTarget(activeScreen());
+  if (!next) return false;
+  show(next);
+  return true;
+};
+
+document.querySelectorAll(".touch").forEach((touchPad) => {
+  let touchStart = null;
+  touchPad.addEventListener("pointerdown", (event) => {
+    touchStart = { x: event.clientX, y: event.clientY };
+    touchPad.setPointerCapture?.(event.pointerId);
+  });
+  touchPad.addEventListener("pointerup", (event) => {
+    if (!touchStart) return;
+    const dx = event.clientX - touchStart.x;
+    const dy = event.clientY - touchStart.y;
+    touchStart = null;
+    runCommand(touchCommand(dx, dy));
+  });
+  touchPad.addEventListener("pointercancel", () => {
+    touchStart = null;
+  });
+  touchPad.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") runCommand("OK");
+  });
+});
+
+mountIcons();
 mountKeyboard(dispatch);
+mountPair();
+setPadMode(runtime.prefs.swipe ? "touch" : "dpad");
 
 if (isNativeApp()) document.body.classList.add("native");
 ensureChrome();
 mountPreview();
-applyTheme(localStorage.getItem("pulso-theme") || "light");
+applyTheme(savedThemeId(localStorage));
 applyLanguage(runtime.lang);
 nativeCapabilities().then(async (result) => {
   runtime.caps = result;
@@ -555,4 +684,7 @@ nativeCapabilities().then(async (result) => {
   await refreshLinks();
 });
 show("home");
-window.addEventListener("resize", fitPreview);
+window.addEventListener("resize", () => {
+  fitPreview();
+  fitPad();
+});

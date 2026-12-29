@@ -6,345 +6,7 @@
     <title>MaxController</title>
     <link rel="icon" href="./favicon.png" />
     <link rel="stylesheet" href="../design/mocks/_proto.css" />
-    <style>
-      :root {
-        --bg: #f4f1ec;
-        --surface: #fff;
-        --nav: #fff;
-        --line: #e6e0d8;
-        --text: #1c1917;
-        --muted: #57534e;
-        --accent: #c45c26;
-        --accent-ink: #fff;
-        --accent-soft: #f3e6dc;
-        --seg: #ece7e1;
-        --tap: 40px;
-      }
-      .btn:disabled {
-        opacity: 0.55;
-      }
-      html.dark {
-        --bg: #10141c;
-        --surface: #1b2230;
-        --nav: #161c27;
-        --line: #2c3648;
-        --text: #f5f1ea;
-        --muted: #c4bbb2;
-        --accent: #e08a4f;
-        --accent-ink: #fff;
-        --accent-soft: #3a2a22;
-        --seg: #2a3344;
-      }
-      body.native .app {
-        grid-template-rows: auto 1fr auto;
-        padding-bottom: var(--safe-b);
-      }
-      .stage { overflow: hidden; }
-      #brand-list { overflow: auto; flex: 1; }
-      .screen { padding: 6px 14px 8px; }
-      .screen.on {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        overflow: hidden;
-      }
-      .screen[data-screen="teclado"].on {
-        overflow: hidden;
-        gap: 6px;
-      }
-      .keys-head {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .keys-head .h1 { margin: 0; font-size: 18px; }
-      .keys-head .btn { min-height: 32px; padding: 0 10px; }
-      .screen[data-screen="teclado"] .keys {
-        margin-top: 0;
-        gap: 4px;
-        min-height: 0;
-      }
-      .screen[data-screen="teclado"] .keys.nums {
-        grid-template-columns: repeat(5, 1fr);
-      }
-      .screen[data-screen="teclado"] .keys.letters,
-      .screen[data-screen="teclado"] .keys.symbols {
-        flex: 1;
-        align-content: stretch;
-      }
-      .screen[data-screen="teclado"] .keys[hidden] { display: none; }
-      .screen[data-screen="teclado"] .keys .key,
-      .screen[data-screen="teclado"] .sources .key {
-        min-height: 32px;
-        height: 100%;
-      }
-      .keys-send {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 6px;
-        align-items: end;
-      }
-      .keys-send .field { margin: 0; }
-      .keys-send .btn { min-width: 88px; }
-      .top { padding: 4px 14px 2px; }
-      .hero { padding: 0 0 6px; }
-      .hero .h1 { font-size: 20px; margin: 0; }
-      .hero .muted { margin: 2px 0 0; font-size: 12px; }
-      .pill { font-size: 11px; font-weight: 800; color: var(--accent); letter-spacing: .04em; }
-      .session, .now, .device, .card {
-        background: var(--surface);
-        border: 1px solid var(--line);
-      }
-      .session {
-        width: 100%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 10px;
-        margin-bottom: 8px;
-        text-align: left;
-        border-radius: 14px;
-      }
-      .session .btn { min-height: 32px; min-width: 0; padding: 0 12px; border-radius: 10px; font-size: 13px; }
-      .now {
-        display: grid;
-        grid-template-columns: 36px 1fr auto;
-        gap: 8px;
-        align-items: center;
-        padding: 8px;
-        margin: 8px 0;
-        border-radius: 14px;
-      }
-      .art {
-        width: 36px; height: 36px; border-radius: 10px;
-        background: #111;
-        display: grid; place-items: center;
-      }
-      .art svg { width: 24px; height: 24px; }
-      .section-h {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 0 0 6px;
-        font-size: 13px;
-      }
-      .linkish {
-        border: 0;
-        background: transparent;
-        color: var(--accent);
-        font-weight: 800;
-        font-size: 12px;
-        min-height: 24px;
-        min-width: 0;
-        padding: 0;
-      }
-      .streams, .apps-grid {
-        display: grid;
-        gap: 6px 4px;
-        overflow: visible;
-      }
-      .streams.fit-6 { grid-template-columns: repeat(6, 1fr); }
-      .streams.fit-5 { grid-template-columns: repeat(5, 1fr); }
-      .apps-grid { grid-template-columns: repeat(4, 1fr); }
-      .app-ico {
-        width: auto;
-        border: 0;
-        background: transparent;
-        padding: 0;
-        display: grid;
-        justify-items: center;
-        gap: 3px;
-        min-height: 0;
-        min-width: 0;
-      }
-      .app-ico svg {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        display: block;
-        box-shadow: 0 1px 2px #0002;
-      }
-      .app-ico span {
-        font-size: 11px;
-        font-weight: 800;
-        color: var(--text);
-        line-height: 1.15;
-        text-align: center;
-        max-width: 100%;
-      }
-      .apps-grid { margin-top: 10px; gap: 12px 6px; grid-template-columns: repeat(4, 1fr); }
-      .apps-grid .app-ico svg { width: 52px; height: 52px; }
-      .chip {
-        min-height: 28px;
-        min-width: 0;
-        padding: 0 10px;
-        border-radius: 999px;
-        font-size: 12px;
-      }
-      .chips { overflow: visible; padding-bottom: 0; }
-      .device { padding: 7px 8px; border-radius: 12px; grid-template-columns: 34px 1fr auto; gap: 8px; }
-      .device-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
-      .device-del { min-height: 52px; padding: 0 12px; white-space: nowrap; }
-      .devices-h { margin-top: 8px; }
-      .device-grid {
-        flex: 1 1 auto;
-        gap: 8px;
-        margin-top: 0;
-        align-content: start;
-        grid-auto-rows: auto;
-        min-height: 52px;
-        overflow: auto;
-      }
-      .device { min-height: 52px; }
-      .top-actions { display: flex; gap: 8px; }
-      .lang-btn { font-size: 12px; font-weight: 800; letter-spacing: .04em; }
-      .avatar { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
-      .go-ctl { font-size: 12px; font-weight: 800; color: var(--accent); }
-      .icon-btn, .key, .btn {
-        min-height: 40px;
-        min-width: 40px;
-        border-radius: 12px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        line-height: 1;
-        font-weight: 800;
-      }
-      .btn { font-size: 14px; }
-      .key { font-size: 13px; }
-      .app .btn:not(.ghost),
-      .app .chip.on,
-      .app .dpad .ok,
-      .app .power { color: var(--accent-ink); }
-      .app .btn.ghost,
-      .app .key,
-      .app .icon-btn,
-      .app .chip:not(.on) { color: var(--text); }
-      .power { width: 40px; height: 40px; min-width: 40px; min-height: 40px; display: grid; place-items: center; }
-      .icon-btn svg, .key svg, .btn svg, .dpad button svg { width: 18px; height: 18px; display: block; }
-      .power svg { width: 20px; height: 20px; display: block; }
-      .dpad button { display: grid; place-items: center; }
-      .avatar svg { width: 18px; height: 18px; display: block; color: var(--accent); }
-      .found span svg, .device span svg { width: 16px; height: 16px; display: block; color: var(--muted); }
-      .seg {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        width: min(200px, 100%);
-        padding: 3px;
-        background: var(--seg);
-        border-radius: 12px;
-      }
-      .seg button {
-        min-height: 28px;
-        min-width: 0;
-        border: 0;
-        border-radius: 10px;
-        background: transparent;
-        font-weight: 800;
-        font-size: 12px;
-      }
-      .seg button.on { background: var(--surface); color: var(--text); }
-      .pad-row {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 64px 1fr 64px;
-        gap: 8px;
-        align-items: stretch;
-      }
-      .rocker-col {
-        display: grid;
-        grid-template-rows: 1fr 1fr 1fr;
-        gap: 6px;
-      }
-      .rocker-col .key { min-height: 0; padding: 0 4px; font-size: 12px; }
-      .pad-center {
-        display: grid;
-        place-items: center;
-        min-height: 148px;
-      }
-      .dpad {
-        width: 156px;
-        aspect-ratio: auto;
-        gap: 5px;
-      }
-      .dpad button {
-        min-height: 42px;
-        height: 42px;
-        border-radius: 12px;
-        font-size: 15px;
-      }
-      .touch {
-        width: 100%;
-        height: 148px;
-        border-radius: 16px;
-        border: 1px dashed var(--line);
-        background: var(--surface);
-        display: grid;
-        place-items: center;
-        text-align: center;
-        color: var(--text);
-        font-size: 13px;
-        font-weight: 700;
-      }
-      .dock-keys, .media, .sources {
-        width: 100%;
-        display: grid;
-        gap: 6px;
-      }
-      .dock-keys { grid-template-columns: repeat(4, 1fr); }
-      .media { grid-template-columns: repeat(3, 1fr); }
-      .sources { grid-template-columns: 1fr 1fr; }
-      .keys { display: grid; gap: 6px; margin-top: 10px; }
-      .keys.nums { grid-template-columns: repeat(3, 1fr); }
-      .keys.letters, .keys.symbols { grid-template-columns: repeat(7, 1fr); }
-      .keys .key.on { background: var(--accent); color: #fff; }
-      .keys .key { min-height: 36px; padding: 0; font-size: 14px; }
-      .key { min-height: 40px; }
-      .note-ir { font-size: 10px; color: var(--muted); margin: 0; text-align: center; }
-      .remote {
-        gap: 8px;
-        height: 100%;
-        align-content: space-between;
-      }
-      .tv-head {
-        width: 100%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .nav { padding: 4px 8px 0; }
-      .nav button { min-height: 52px; font-size: 10px; gap: 3px; }
-      .nav button svg {
-        width: 22px;
-        height: 22px;
-        display: block;
-      }
-      .ac-dial { width: min(220px, 68%); border-width: 8px; }
-      .ac-dial .temp { font-size: 52px; }
-      .ac-modes { width: 100%; }
-      .ac-modes .btn { min-height: 48px; font-size: 15px; }
-      .h1 { font-size: 22px; margin: 2px 0 6px; }
-      body.form-tablet .streams.fit-6,
-      body.native-tablet .streams.fit-6,
-      body.form-tablet .apps-grid,
-      body.native-tablet .apps-grid { grid-template-columns: repeat(6, 1fr); }
-      body.form-tablet .app-ico svg,
-      body.native-tablet .app-ico svg { width: 52px; height: 52px; }
-      body.form-tablet .dpad,
-      body.native-tablet .dpad { width: 188px; }
-      body.form-tablet .pad-row,
-      body.native-tablet .pad-row { grid-template-columns: 88px 1fr 88px; }
-      body.form-tablet .touch,
-      body.native-tablet .touch { height: 180px; }
-      body.form-tablet .pad-center,
-      body.native-tablet .pad-center { min-height: 180px; }
-      body.form-tablet .device-grid,
-      body.native-tablet .device-grid { grid-template-columns: 1fr 1fr; }
-      .more-ico rect { fill: var(--seg); }
-      .more-ico text { fill: var(--text); }
-      html.dark .home-ind i { background: #ffffff59; }
-    </style>
+    <link rel="stylesheet" href="./styles.css" />
   </head>
   <body data-start="home">
     <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -390,372 +52,274 @@
         <ellipse cx="24" cy="20" rx="13" ry="4" fill="none" stroke="#FFF200" stroke-width="1.6"/>
         <text x="24" y="39.5" text-anchor="middle" fill="#fff" font-size="6.4" font-family="Arial,sans-serif" font-weight="800" letter-spacing="0.4">PLUTO TV</text>
       </symbol>
-      <symbol id="ico-power" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2.8v9"/>
-        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M7.2 6.4a7.6 7.6 0 1 0 9.6 0"/>
-      </symbol>
-      <symbol id="ico-plus" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/>
-      </symbol>
-      <symbol id="ico-back" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M15 5 8 12l7 7"/>
-      </symbol>
-      <symbol id="ico-pause" viewBox="0 0 24 24">
-        <rect x="6.5" y="5" width="3.4" height="14" rx="1" fill="currentColor"/>
-        <rect x="14.1" y="5" width="3.4" height="14" rx="1" fill="currentColor"/>
-      </symbol>
-      <symbol id="ico-play-pause" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M4.4 5.4v13.2L14 12z"/>
-        <rect x="16.2" y="5.4" width="2.4" height="13.2" rx="0.8" fill="currentColor"/>
-        <rect x="19.4" y="5.4" width="2.4" height="13.2" rx="0.8" fill="currentColor"/>
-      </symbol>
-      <symbol id="ico-rew" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M11.2 6.2v11.6L3.4 12zm9.4 0v11.6L12.8 12z"/>
-      </symbol>
-      <symbol id="ico-ff" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M12.8 6.2v11.6L20.6 12zm-9.4 0v11.6L11.2 12z"/>
-      </symbol>
-      <symbol id="ico-up" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M12 6.2 19.4 17H4.6z"/>
-      </symbol>
-      <symbol id="ico-down" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M12 17.8 4.6 7h14.8z"/>
-      </symbol>
-      <symbol id="ico-left" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M6.2 12 17 4.6v14.8z"/>
-      </symbol>
-      <symbol id="ico-right" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M17.8 12 7 19.4V4.6z"/>
-      </symbol>
-      <symbol id="ico-tv" viewBox="0 0 24 24">
-        <rect x="3.2" y="5.2" width="17.6" height="12.2" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 19.4h6"/>
-      </symbol>
-      <symbol id="ico-ac" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3.4v17.2M5.2 7.2 18.8 16.8M18.8 7.2 5.2 16.8"/>
-      </symbol>
-      <symbol id="ico-audio" viewBox="0 0 24 24">
-        <path fill="currentColor" d="M4.2 9.2h3.4L12 5.6v12.8L7.6 14.8H4.2z"/>
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.2 9.2a3.4 3.4 0 0 1 0 5.6M17.6 7a6.2 6.2 0 0 1 0 10"/>
-      </symbol>
-      <symbol id="ico-wifi" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4.2 9.4a11 11 0 0 1 15.6 0M7 12.4a7 7 0 0 1 10 0"/>
-        <circle cx="12" cy="16.6" r="1.3" fill="currentColor"/>
-      </symbol>
-      <symbol id="ico-refresh" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1"/>
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 4.8v4.4h-4.4"/>
-      </symbol>
-      <symbol id="ico-ir" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 18.6V11"/>
-        <circle cx="12" cy="8.2" r="2.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M7.2 6.2a6.4 6.4 0 0 0 0 8.4M16.8 6.2a6.4 6.4 0 0 1 0 8.4"/>
-      </symbol>
-      <symbol id="ico-bt" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m7 7 10 10-5 4V3l5 4L7 17"/>
-      </symbol>
-      <symbol id="ico-next" viewBox="0 0 24 24">
-        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/>
-      </symbol>
     </svg>
 
     <div class="app">
-      <header class="top">
-        <div class="brand">Pulso</div>
-        <div class="top-actions">
-          <button class="icon-btn lang-btn" data-lang type="button" aria-label="English">EN</button>
-          <button class="icon-btn" data-theme aria-label="Modo oscuro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M14.5 3.1A8.5 8.5 0 1 0 20.9 14 7 7 0 0 1 14.5 3.1z"/></svg></button>
-          <button class="icon-btn" data-go="add" aria-label="Agregar" data-i18n-aria="add"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-plus"/></svg></button>
-        </div>
-      </header>
-
       <div class="stage">
         <section class="screen" data-screen="home">
-          <div class="hero">
-            <div class="pill" id="home-room" data-i18n="room">SALA</div>
-            <h1 class="h1" id="greeting">Buenas tardes</h1>
-            <p class="muted" data-i18n="homeLead">Controla la TV o abre una app.</p>
-          </div>
-
-          <button class="session" data-go="tv">
-            <div>
-              <b>TV sala</b>
-              <div class="meta"><span class="dot"></span> Samsung · conectada</div>
+          <header class="page-head">
+            <div class="grow">
+              <h1 class="h1" data-i18n="myHome">Mi casa</h1>
+              <div class="fb sub"><span id="home-lead"></span><span class="feedback" data-feedback aria-hidden="true"></span></div>
             </div>
-            <span class="btn">Controlar</span>
-          </button>
-
-          <div class="section-h">
-            <b data-i18n="apps">Apps</b>
-            <button class="linkish" data-go="apps" data-i18n="seeAll">Ver todas</button>
-          </div>
-          <div class="streams fit-6">
-            <button class="app-ico" data-app="netflix"><svg><use href="#ico-netflix"/></svg><span>Netflix</span></button>
-            <button class="app-ico" data-app="youtube"><svg><use href="#ico-youtube"/></svg><span>YouTube</span></button>
-            <button class="app-ico" data-app="prime"><svg><use href="#ico-prime"/></svg><span>Prime</span></button>
-            <button class="app-ico" data-app="disney"><svg><use href="#ico-disney"/></svg><span>Disney+</span></button>
-            <button class="app-ico" data-app="max"><svg><use href="#ico-max"/></svg><span>HBO Max</span></button>
-            <button class="app-ico" data-app="spotify"><svg><use href="#ico-spotify"/></svg><span>Spotify</span></button>
-          </div>
-
-          <div class="now" data-go="tv">
-            <div class="art"><svg><use href="#ico-netflix"/></svg></div>
-            <div>
-              <div class="pill" data-i18n="onTv">EN LA TV</div>
-              <b data-i18n="continueWatching">Seguir viendo</b>
-              <div class="meta" data-i18n="tapToControl">Netflix · toca para controlar</div>
-            </div>
-            <button class="icon-btn" data-go="tv" data-press="Play/Pause" aria-label="Pausa" data-i18n-aria="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-pause"/></svg></button>
-          </div>
-
-          <div class="chips">
-            <button class="chip on" data-i18n="all">Todas</button>
-            <button class="chip" data-i18n="living">Sala</button>
-            <button class="chip" data-i18n="bedroom">Cuarto</button>
-            <button class="chip" data-i18n="patio">Patio</button>
-          </div>
-          <div class="section-h devices-h">
-            <b data-i18n="linkedDevices">Dispositivos vinculados</b>
-          </div>
-          <div class="stack device-grid" id="device-list"></div>
+            <button class="icon-btn" data-go="add" aria-label="Agregar" data-i18n-aria="add"><i data-icon="plus"></i></button>
+          </header>
+          <div class="chips" id="room-chips" role="group"></div>
+          <div class="device-list" id="device-list"></div>
         </section>
 
         <section class="screen" data-screen="tv">
-          <div class="remote">
-            <div class="tv-head">
-              <button class="icon-btn" data-go="home" aria-label="Casa" data-i18n-aria="home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-back"/></svg></button>
-              <div style="text-align:center">
-                <b>TV sala</b>
-                <div class="meta"><span class="dot"></span> Samsung</div>
-              </div>
-              <button class="power" data-press="Power" aria-label="Apagar" data-i18n-aria="power"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-power"/></svg></button>
+          <header class="head">
+            <button class="icon-btn" data-go="home" aria-label="Casa" data-i18n-aria="home"><i data-icon="left"></i></button>
+            <div class="grow">
+              <h1 class="title" id="tv-title"></h1>
+              <div class="fb"><span class="meta" id="tv-meta"></span><span class="feedback" data-feedback aria-hidden="true"></span></div>
             </div>
+            <button class="icon-btn power" data-press="Power" aria-label="Apagar" data-i18n-aria="power"><i data-icon="power"></i></button>
+          </header>
 
-            <div class="streams fit-5">
-              <button class="app-ico" data-app="netflix"><svg><use href="#ico-netflix"/></svg><span>Netflix</span></button>
-              <button class="app-ico" data-app="youtube"><svg><use href="#ico-youtube"/></svg><span>YouTube</span></button>
-              <button class="app-ico" data-app="prime"><svg><use href="#ico-prime"/></svg><span>Prime</span></button>
-              <button class="app-ico" data-app="disney"><svg><use href="#ico-disney"/></svg><span>Disney+</span></button>
-              <button class="app-ico" data-go="apps"><svg class="more-ico" viewBox="0 0 48 48"><rect width="48" height="48" rx="12"/><text x="24" y="30" text-anchor="middle" font-size="18" font-weight="700">+</text></svg><span data-i18n="more">Más</span></button>
-            </div>
+          <div class="seg" role="group">
+            <button class="on" data-mode="dpad" aria-pressed="true"><i data-icon="dpad"></i><span data-i18n="arrows">Flechas</span></button>
+            <button data-mode="touch" aria-pressed="false"><i data-icon="swipe"></i><span data-i18n="swipeMode">Deslizar</span></button>
+          </div>
 
-            <div class="seg">
-              <button class="on" data-mode="dpad">D-pad</button>
-              <button data-mode="touch">Touch</button>
+          <div class="pad-wrap">
+            <div class="dpad" data-pad="dpad">
+              <span></span><button data-press="Arriba" aria-label="Arriba" data-i18n-aria="up"><i data-icon="up"></i></button><span></span>
+              <button data-press="Izquierda" aria-label="Izquierda" data-i18n-aria="left"><i data-icon="left"></i></button>
+              <button class="ok" data-press="OK">OK</button>
+              <button data-press="Derecha" aria-label="Derecha" data-i18n-aria="right"><i data-icon="right"></i></button>
+              <span></span><button data-press="Abajo" aria-label="Abajo" data-i18n-aria="down"><i data-icon="down"></i></button><span></span>
             </div>
+            <button class="touch" data-pad="touch" hidden data-i18n-html="touchHint">Desliza para moverte<br />Toca para OK</button>
+          </div>
 
-            <div class="pad-row">
-              <div class="rocker-col">
-                <button class="key" data-press="Vol +" data-i18n="volUp">Vol +</button>
-                <button class="key" data-press="Mute" data-i18n="mute">Mute</button>
-                <button class="key" data-press="Vol −" data-i18n="volDown">Vol −</button>
-              </div>
-              <div class="pad-center">
-                <div class="dpad" data-pad="dpad">
-                  <span></span><button data-press="Arriba" aria-label="Arriba" data-i18n-aria="up"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-up"/></svg></button><span></span>
-                  <button data-press="Izquierda" aria-label="Izquierda" data-i18n-aria="left"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-left"/></svg></button>
-                  <button class="ok" data-press="OK">OK</button>
-                  <button data-press="Derecha" aria-label="Derecha" data-i18n-aria="right"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-right"/></svg></button>
-                  <span></span><button data-press="Abajo" aria-label="Abajo" data-i18n-aria="down"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-down"/></svg></button><span></span>
-                </div>
-                <button class="touch" data-pad="touch" hidden data-i18n-html="touchHint">
-                  Desliza para moverte<br />Toca para OK
-                </button>
-              </div>
-              <div class="rocker-col">
-                <button class="key" data-press="Canal +" data-i18n="chUp">Canal +</button>
-                <button class="key" data-press="Atrás" data-i18n="back">Atrás</button>
-                <button class="key" data-press="Canal −" data-i18n="chDown">Canal −</button>
-              </div>
+          <div class="steppers">
+            <div class="stepper" role="group">
+              <button data-press="Vol −" aria-label="Vol −" data-i18n-aria="volDown"><i data-icon="minus"></i></button>
+              <span>VOL</span>
+              <button data-press="Vol +" aria-label="Vol +" data-i18n-aria="volUp"><i data-icon="plus"></i></button>
             </div>
+            <div class="stepper" role="group" data-needs="ch-up">
+              <button data-press="Canal −" aria-label="Canal −" data-i18n-aria="chDown"><i data-icon="down"></i></button>
+              <span>CH</span>
+              <button data-press="Canal +" aria-label="Canal +" data-i18n-aria="chUp"><i data-icon="up"></i></button>
+            </div>
+          </div>
 
-            <div class="dock-keys">
-              <button class="key" data-press="Home" data-i18n="tvHome">Inicio TV</button>
-              <button class="key" data-press="Guía" data-i18n="guide">Guía</button>
-              <button class="key" data-press="Menú" data-i18n="tvMenu">Menú TV</button>
-              <button class="key" data-go="teclado">ABC</button>
-            </div>
-            <div class="sources">
-              <button class="key" data-press="Entradas" data-i18n="inputs">Entradas</button>
-              <button class="key" data-press="Configuración" data-i18n="settings">Configuración</button>
-            </div>
-            <div class="sources">
-              <button class="key" data-go="teclado">ABC</button>
-              <button class="key" data-go="teclado">123</button>
-            </div>
-            <div class="media">
-              <button class="key" data-press="Retroceder" aria-label="Retroceder" data-i18n-aria="rewind"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-rew"/></svg></button>
-              <button class="key" data-press="Play/Pause" aria-label="Play o pausa" data-i18n-aria="playPause"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-play-pause"/></svg></button>
-              <button class="key" data-press="Adelantar" aria-label="Adelantar" data-i18n-aria="forward"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-ff"/></svg></button>
-            </div>
-            <button class="btn ghost block" id="tv-rescan" hidden data-i18n="scanAgain">Escanear de nuevo</button>
-            <p class="note-ir" data-i18n="appsWifi">Las apps se abren en Smart TV por Wi-Fi.</p>
+          <div class="navs">
+            <button data-press="Atrás"><i data-icon="back"></i><span data-i18n="back">Atrás</span></button>
+            <button data-press="Home"><i data-icon="home"></i><span data-i18n="start">Inicio</span></button>
+            <button data-press="Mute" data-needs="mute"><i data-icon="mute"></i><span data-i18n="muteShort">Silencio</span></button>
+            <button data-go="teclado"><i data-icon="keyboard"></i><span data-i18n="keyboard">Teclado</span></button>
+          </div>
+
+          <div class="transport">
+            <button data-press="Retroceder" aria-label="Retroceder" data-i18n-aria="rewind"><i data-icon="rew"></i></button>
+            <button data-press="Play/Pause" aria-label="Play o pausa" data-i18n-aria="playPause"><i data-icon="play"></i></button>
+            <button data-press="Adelantar" aria-label="Adelantar" data-i18n-aria="forward"><i data-icon="ff"></i></button>
+            <span class="sep"></span>
+            <button class="wide" data-sheet="more"><i data-icon="more"></i><span data-i18n="more">Más</span></button>
           </div>
         </section>
 
         <section class="screen" data-screen="apps">
-          <div class="section-h">
-            <div>
-              <div class="pill" id="apps-room">TV SALA</div>
-              <h1 class="h1" style="margin:0" data-i18n="apps">Apps</h1>
+          <header class="page-head">
+            <div class="grow">
+              <h1 class="h1" data-i18n="apps">Apps</h1>
+              <div class="fb sub"><span id="apps-target"></span><span class="feedback" data-feedback aria-hidden="true"></span></div>
             </div>
-            <button class="btn" data-go="tv" data-i18n="remote">Mando</button>
-          </div>
-          <p class="muted" style="margin:6px 0 0" data-i18n="appsHint">Toca un icono para abrirlo en la TV.</p>
-          <div class="apps-grid">
-            <button class="app-ico" data-app="netflix"><svg><use href="#ico-netflix"/></svg><span>Netflix</span></button>
-            <button class="app-ico" data-app="youtube"><svg><use href="#ico-youtube"/></svg><span>YouTube</span></button>
-            <button class="app-ico" data-app="prime"><svg><use href="#ico-prime"/></svg><span>Prime</span></button>
-            <button class="app-ico" data-app="disney"><svg><use href="#ico-disney"/></svg><span>Disney+</span></button>
-            <button class="app-ico" data-app="max"><svg><use href="#ico-max"/></svg><span>HBO Max</span></button>
-            <button class="app-ico" data-app="spotify"><svg><use href="#ico-spotify"/></svg><span>Spotify</span></button>
-            <button class="app-ico" data-app="appletv"><svg><use href="#ico-apple"/></svg><span>Apple TV</span></button>
-            <button class="app-ico" data-app="vix"><svg><use href="#ico-vix"/></svg><span>ViX</span></button>
-            <button class="app-ico" data-app="pluto"><svg><use href="#ico-pluto"/></svg><span>Pluto</span></button>
-          </div>
-          <button class="btn ghost block" style="margin-top:auto" data-go="teclado" data-i18n="keyboardSearch">Buscar con el teclado</button>
+            <button class="icon-btn" data-go="tv" aria-label="Mando" data-i18n-aria="remote"><i data-icon="remote"></i></button>
+          </header>
+          <div class="apps-grid" id="apps-grid"></div>
+          <p class="note" data-i18n="appsWifi">Las apps se abren en Smart TV por Wi-Fi.</p>
+          <button class="search" data-go="teclado"><i data-icon="keyboard"></i><span data-i18n="keyboardSearch">Buscar con el teclado</span></button>
         </section>
 
         <section class="screen" data-screen="teclado">
-          <div class="keys-head">
-            <button class="btn ghost" data-go="tv"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-back"/></svg> <span data-i18n="controlTab">Control</span></button>
-            <h1 class="h1" data-i18n="keyboard">Teclado</h1>
+          <header class="head">
+            <button class="icon-btn" data-go="tv" aria-label="Mando" data-i18n-aria="remote"><i data-icon="left"></i></button>
+            <div class="grow">
+              <h1 class="title" data-i18n="keyboard">Teclado</h1>
+              <div class="fb"><span class="meta" id="kb-meta"></span><span class="feedback" data-feedback aria-hidden="true"></span></div>
+            </div>
+            <button class="icon-btn" data-press="Atrás" aria-label="Atrás" data-i18n-aria="back"><i data-icon="back"></i></button>
+          </header>
+          <button class="touch kb-pad" data-i18n-html="touchHint">Desliza para moverte<br />Toca para OK</button>
+          <div class="kb-send">
+            <input id="kb-input" inputmode="none" autocomplete="off" placeholder="Película, serie o clave" data-i18n-placeholder="searchPlaceholder" aria-label="Buscar" data-i18n-aria="search" />
+            <button class="btn" id="key-send" data-i18n="send">Enviar</button>
           </div>
-          <div class="keys nums" id="key-nums"></div>
-          <div class="sources">
-            <button class="key" id="key-shift" type="button" data-i18n="shift">Mayús</button>
-            <button class="key" id="key-symbols" type="button" data-i18n="symbols">Símbolos</button>
+          <div class="seg three" role="group">
+            <button class="on" data-layer="abc" aria-pressed="true">ABC</button>
+            <button data-layer="num" aria-pressed="false">123</button>
+            <button data-layer="sym" aria-pressed="false" aria-label="Símbolos" data-i18n-aria="symbols">#$%</button>
           </div>
-          <div class="keys letters" id="key-letters"></div>
-          <div class="keys symbols" id="key-symbols-pad" hidden></div>
-          <div class="sources">
+          <div class="keys" id="kb-keys"></div>
+          <div class="kb-row">
+            <button class="key" id="key-shift" aria-pressed="false" aria-label="Mayús" data-i18n-aria="shift"><i data-icon="shift"></i></button>
             <button class="key" data-key=" " data-i18n="space">Espacio</button>
-            <button class="key" data-press="Atrás" data-i18n="back">Atrás</button>
+            <button class="key" id="key-del" aria-label="Borrar" data-i18n-aria="erase"><i data-icon="backspace"></i></button>
           </div>
-          <div class="keys-send">
-            <label class="field"><span data-i18n="search">Buscar</span><input placeholder="Película, serie o clave" data-i18n-placeholder="searchPlaceholder" /></label>
-            <button class="btn" id="key-send" data-press="Texto enviado a la TV" data-i18n="send">Enviar</button>
-          </div>
+          <button class="link" id="key-phone" data-i18n="phoneKeyboard">Usar el teclado del teléfono</button>
         </section>
 
         <section class="screen" data-screen="ac">
-          <div class="remote">
-            <button class="btn ghost" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-back"/></svg> <span data-i18n="home">Casa</span></button>
-            <h1 class="h1">AC cuarto</h1>
-            <div class="ac-dial">
-              <div>
-                <div class="meta" data-i18n="comfort">Confort</div>
-                <div class="temp">24°</div>
-                <div class="row" style="justify-content:center">
-                  <button class="icon-btn" data-press="−1°">−</button>
-                  <button class="icon-btn" data-press="+1°">+</button>
-                </div>
-              </div>
+          <header class="head">
+            <button class="icon-btn" data-go="home" aria-label="Casa" data-i18n-aria="home"><i data-icon="left"></i></button>
+            <div class="grow">
+              <h1 class="title" id="ac-title"></h1>
+              <div class="fb"><span class="meta" id="ac-meta"></span><span class="feedback" data-feedback aria-hidden="true"></span></div>
             </div>
-            <div class="grid-2 ac-modes">
-              <button class="btn" data-press="Modo frío" data-i18n="cool">Frío</button>
-              <button class="btn ghost" data-press="Modo calor" data-i18n="heat">Calor</button>
-              <button class="btn ghost" data-press="Swing">Swing</button>
-              <button class="btn ghost" data-press="Ventilador" data-i18n="fan">Ventilador</button>
-              <button class="btn ghost" data-press="Modo seco" data-i18n="dry">Seco</button>
-              <button class="btn ghost" data-press="Apagar AC" data-i18n="off">Apagar</button>
+            <button class="icon-btn power" id="ac-power" data-press="Apagar AC" aria-label="Apagar" data-i18n-aria="power"><i data-icon="power"></i></button>
+          </header>
+          <div class="ac-box" id="ac-box">
+            <span class="sub" data-i18n="targetTemp">Temperatura deseada</span>
+            <strong class="temp">24°</strong>
+            <div class="ac-ctl">
+              <button class="icon-btn" data-press="−1°" aria-label="−1°"><i data-icon="minus"></i></button>
+              <button class="icon-btn" data-press="+1°" aria-label="+1°"><i data-icon="plus"></i></button>
             </div>
+          </div>
+          <div class="ac-modes">
+            <button data-press="Modo frío" data-ac="cool"><i data-icon="snow"></i><span data-i18n="cool">Frío</span></button>
+            <button data-press="Modo calor" data-ac="heat"><i data-icon="sun"></i><span data-i18n="heat">Calor</span></button>
+            <button data-press="Ventilador"><i data-icon="fan"></i><span data-i18n="fan">Ventilador</span></button>
+            <button data-press="Modo seco" data-ac="dry"><i data-icon="drop"></i><span data-i18n="dry">Seco</span></button>
+            <button data-press="Swing" data-ac="swing"><i data-icon="swing"></i><span data-i18n="swing">Oscilar</span></button>
           </div>
         </section>
 
         <section class="screen" data-screen="add">
-          <h1 class="h1" data-i18n="add">Agregar</h1>
-          <div class="stack">
-            <button class="device" data-go="scan"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-wifi"/></svg></div><div><b data-i18n="scanWifi">Escanear Wi-Fi</b><div class="meta" data-i18n="smartTv">Smart TV</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
-            <button class="device" id="add-rescan" data-go="scan"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-refresh"/></svg></div><div><b data-i18n="scanAgain">Escanear de nuevo</b><div class="meta" data-i18n="scanAgainHint">Volver a buscar la TV</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
-            <button class="device" data-go="bluetooth"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-bt"/></svg></div><div><b data-i18n="scanBluetooth">Bluetooth</b><div class="meta" data-i18n="bluetoothHint">TV y equipos cercanos</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
-            <button class="device" data-go="marca"><div class="avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-ir"/></svg></div><div><b data-i18n="byBrand">Por marca · IR</b><div class="meta" data-i18n="brandMeta">TV, AC, audio</div></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-next"/></svg></span></button>
+          <header class="head">
+            <button class="icon-btn" data-go="home" aria-label="Casa" data-i18n-aria="home"><i data-icon="left"></i></button>
+            <h1 class="title" data-i18n="addDeviceTitle">Agregar equipo</h1>
+          </header>
+          <div class="stack flow">
+            <button class="device" data-go="scan"><span class="avatar"><i data-icon="wifi"></i></span><span><b data-i18n="scanWifi">Escanear Wi-Fi</b><span class="meta" data-i18n="smartTv">Smart TV</span></span><i data-icon="right"></i></button>
+            <button class="device" data-go="bluetooth"><span class="avatar"><i data-icon="bt"></i></span><span><b data-i18n="scanBluetooth">Bluetooth</b><span class="meta" data-i18n="bluetoothHint">TV y equipos cercanos</span></span><i data-icon="right"></i></button>
+            <button class="device" data-go="marca"><span class="avatar"><i data-icon="ir"></i></span><span><b data-i18n="byBrand">Por marca · IR</b><span class="meta" data-i18n="brandMeta">TV, AC, audio</span></span><i data-icon="right"></i></button>
           </div>
         </section>
 
         <section class="screen" data-screen="scan">
-          <h1 class="h1" data-i18n="onNetwork">En esta red</h1>
-          <div class="stack" id="scan-list"></div>
-          <button class="btn ghost block" id="scan-again" style="margin-top:8px" data-i18n="scanAgain">Escanear de nuevo</button>
+          <header class="head">
+            <button class="icon-btn" data-go="add" aria-label="Agregar" data-i18n-aria="add"><i data-icon="left"></i></button>
+            <h1 class="title h1-scan" data-i18n="onNetwork">En esta red</h1>
+          </header>
+          <div class="stack flow" id="scan-list"></div>
+          <button class="btn ghost block foot" id="scan-again"><i data-icon="refresh"></i><span data-i18n="scanAgain">Escanear de nuevo</span></button>
         </section>
 
         <section class="screen" data-screen="marca">
-          <h1 class="h1" data-i18n="brand">Marca</h1>
-          <div class="row" style="margin-bottom:10px">
+          <header class="head">
+            <button class="icon-btn" data-go="add" aria-label="Agregar" data-i18n-aria="add"><i data-icon="left"></i></button>
+            <h1 class="title" data-i18n="brand">Marca</h1>
+          </header>
+          <div class="chips" id="kind-chips">
             <button class="chip on" data-kind="tv">TV</button>
             <button class="chip" data-kind="ac">AC</button>
             <button class="chip" data-kind="audio" data-i18n="radio">Radio</button>
           </div>
-          <div class="grid-3" id="brand-list"></div>
+          <div class="grid-3 flow" id="brand-list"></div>
         </section>
 
         <section class="screen" data-screen="pair">
-          <h1 class="h1" id="pair-title">Confirma en la TV</h1>
-          <p class="muted" id="pair-copy">Acepta el aviso en la pantalla.</p>
-          <label class="field" id="pin-field" hidden><span data-i18n="pin">PIN</span><input id="pin-input" placeholder="Código de la TV" /></label>
-          <button class="btn block" id="pair-confirm" style="margin-top:12px">Ya acepté</button>
-          <button class="btn ghost block" id="pair-retry" hidden style="margin-top:8px" data-i18n="askPinAgain">Pedir PIN otra vez</button>
+          <header class="head">
+            <button class="icon-btn" data-go="home" aria-label="Casa" data-i18n-aria="home"><i data-icon="left"></i></button>
+            <div class="grow">
+              <h1 class="title" id="pair-title">Confirma en la TV</h1>
+              <div class="meta" id="pair-device"></div>
+            </div>
+          </header>
+          <p class="callout" id="pair-copy">Acepta el aviso en la pantalla.</p>
+          <div class="pin" id="pin-field" hidden>
+            <label class="cells" id="pin-cells">
+              <input id="pin-input" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="PIN" data-i18n-aria="pin" />
+            </label>
+            <p class="pin-msg" id="pin-msg" role="status"></p>
+          </div>
+          <div class="spacer"></div>
+          <div class="pinpad" id="pin-pad" hidden></div>
+          <button class="btn block cta" id="pair-confirm">Ya acepté</button>
+          <button class="link" id="pair-retry" hidden data-i18n="askPinAgain">Pedir PIN otra vez</button>
         </section>
 
         <section class="screen" data-screen="probar">
-          <h1 class="h1" data-i18n="responded">¿Respondió?</h1>
-          <p class="muted" id="probe-copy" data-i18n="sendingPower">Enviando Power.</p>
-          <div class="row" style="margin-top:12px">
-            <button class="btn" id="probe-yes" data-i18n="yes">Sí</button>
-            <button class="btn ghost" id="probe-no" data-i18n="no">No</button>
+          <header class="head">
+            <button class="icon-btn" data-go="marca" aria-label="Marca" data-i18n-aria="brand"><i data-icon="left"></i></button>
+            <h1 class="title" data-i18n="responded">¿Respondió?</h1>
+          </header>
+          <p class="callout" id="probe-copy" data-i18n="sendingPower">Enviando Power.</p>
+          <div class="spacer"></div>
+          <div class="grid-2">
+            <button class="btn ghost cta" id="probe-no" data-i18n="no">No</button>
+            <button class="btn cta" id="probe-yes" data-i18n="yes">Sí</button>
           </div>
         </section>
 
         <section class="screen" data-screen="guardar">
-          <h1 class="h1" data-i18n="save">Guardar</h1>
-          <label class="field"><span data-i18n="name">Nombre</span><input id="save-name" /></label>
-          <label class="field" style="margin-top:8px"><span data-i18n="roomLabel">Habitación</span><input id="save-room" value="Sala" /></label>
-          <button class="btn block" id="save-device" style="margin-top:12px" data-i18n="saveAndControl">Guardar y controlar</button>
+          <header class="head">
+            <button class="icon-btn" data-go="home" aria-label="Casa" data-i18n-aria="home"><i data-icon="left"></i></button>
+            <h1 class="title" data-i18n="save">Guardar</h1>
+          </header>
+          <div class="stack flow">
+            <label class="field"><span data-i18n="name">Nombre</span><input id="save-name" /></label>
+            <label class="field"><span data-i18n="roomLabel">Habitación</span><input id="save-room" value="Sala" /></label>
+            <div class="chips">
+              <button class="chip" data-room-pick data-i18n="living">Sala</button>
+              <button class="chip" data-room-pick data-i18n="bedroom">Cuarto</button>
+              <button class="chip" data-room-pick data-i18n="patio">Patio</button>
+            </div>
+            <button class="btn block cta" id="save-device" data-i18n="saveAndControl">Guardar y controlar</button>
+          </div>
         </section>
 
         <section class="screen" data-screen="firmas">
-          <h1 class="h1" data-i18n="signatures">Firmas</h1>
-          <div class="card" style="padding:12px">
-            <b id="catalog-version">2026.12.1</b>
-            <p class="muted" id="catalog-notes">Códigos, AC y ids de apps.</p>
-            <button class="btn" id="catalog-update" data-i18n="update">Actualizar</button>
+          <header class="page-head"><h1 class="h1" data-i18n="prefs">Ajustes</h1></header>
+          <div class="flow">
+            <h2 class="room-t" data-i18n="remote">Mando</h2>
+            <div class="group">
+              <div class="setrow"><i data-icon="haptic"></i><div class="grow"><span data-i18n="haptics">Vibración al pulsar</span><small data-i18n="hapticsHint">Un toque corto en cada botón</small></div><button class="switch" data-haptics role="switch" aria-label="Vibración al pulsar" data-i18n-aria="haptics"></button></div>
+              <div class="setrow"><i data-icon="swipe"></i><div class="grow"><span data-i18n="swipeDefault">Navegar deslizando</span></div><button class="switch" data-swipe-pref role="switch" aria-label="Navegar deslizando" data-i18n-aria="swipeDefault"></button></div>
+              <div class="setrow"><i data-icon="keyboard"></i><div class="grow"><span data-i18n="liveTyping">Escribir en vivo</span><small data-i18n="liveTypingHint">Cada tecla llega a la TV al tocarla</small></div><button class="switch" data-live-pref role="switch" aria-label="Escribir en vivo" data-i18n-aria="liveTyping"></button></div>
+            </div>
+            <div id="mute-prefs" hidden>
+              <h2 class="room-t" data-i18n="muteButton">Botón Silencio</h2>
+              <div class="group" id="mute-list"></div>
+            </div>
+            <h2 class="room-t" data-i18n="appSection">Aplicación</h2>
+            <div class="group">
+              <button class="setrow wide" id="theme-toggle" aria-expanded="false" aria-controls="theme-grid"><i data-icon="palette"></i><span class="grow"><span data-i18n="theme">Tema</span><small id="theme-name"></small></span><i data-icon="down"></i></button>
+              <div class="themes" id="theme-grid" role="group" aria-label="Tema" data-i18n-aria="theme" hidden></div>
+              <div class="setrow"><i data-icon="globe"></i><div class="grow" data-i18n="language">Idioma</div><button class="link" data-lang type="button" aria-label="English">EN</button></div>
+              <div class="setrow"><i data-icon="refresh"></i><div class="grow"><span data-i18n="signatures">Firmas</span> · <span id="catalog-version">2026.12.1</span><small id="catalog-notes"></small></div><button class="link" id="catalog-update" data-i18n="update">Actualizar</button></div>
+            </div>
           </div>
         </section>
       </div>
 
       <nav class="nav">
-        <button data-go="home" data-nav="home">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8 12 4.2l8 6.6V20a1 1 0 0 1-1 1h-4.6v-6.2H9.6V21H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <span data-i18n="home">Casa</span>
-        </button>
-        <button data-go="tv" data-nav="control">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.2" y="2.6" width="9.6" height="18.8" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="7.4" r="1.15" fill="currentColor"/><path d="M12 11.4v3.4M10.3 13.1h3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="17.8" r="1" fill="currentColor"/></svg>
-          <span data-i18n="controlTab">Control</span>
-        </button>
-        <button data-go="apps" data-nav="apps">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.8" y="3.8" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.2" y="3.8" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.8" y="13.2" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.2" y="13.2" width="7" height="7" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-          <span data-i18n="apps">Apps</span>
-        </button>
-        <button data-go="firmas" data-nav="firmas">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 12a7.4 7.4 0 1 1-2.1-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.6v4.4h-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span data-i18n="signatures">Firmas</span>
-        </button>
+        <button data-go="home" data-nav="home"><i data-icon="home"></i><span data-i18n="home">Casa</span></button>
+        <button data-go="control" data-nav="control"><i data-icon="remote"></i><span data-i18n="remote">Mando</span></button>
+        <button data-go="apps" data-nav="apps"><i data-icon="grid"></i><span data-i18n="apps">Apps</span></button>
+        <button data-go="firmas" data-nav="firmas"><i data-icon="gear"></i><span data-i18n="prefs">Ajustes</span></button>
       </nav>
     </div>
     <div class="backdrop" data-close-sheet></div>
-    <div class="sheet">
-      <b data-i18n="inputs">Entradas</b>
-      <div class="grid-3">
-        <button class="key" data-press="Entrada HDMI 1">HDMI 1</button>
-        <button class="key" data-press="Entrada HDMI 2">HDMI 2</button>
-        <button class="key" data-press="Entrada HDMI 3">HDMI 3</button>
-        <button class="key" data-press="Entrada TV">TV</button>
-        <button class="key" data-press="Entrada AV">AV</button>
-        <button class="key" data-press="Entrada USB">USB</button>
+    <div class="sheet" id="more-sheet" role="dialog" aria-labelledby="more-title">
+      <div class="sheet-head"><h2 id="more-title" data-i18n="moreActions">Más funciones</h2><button class="icon-btn" data-close-sheet aria-label="Cerrar" data-i18n-aria="close"><i data-icon="close"></i></button></div>
+      <div class="grid-2 more-grid">
+        <button data-press="Entradas" data-needs="input"><i data-icon="input"></i><span data-i18n="inputs">Entradas</span></button>
+        <button data-press="Menú" data-needs="menu"><i data-icon="menu"></i><span data-i18n="tvMenu">Menú TV</span></button>
+        <button data-press="Guía" data-needs="guide"><i data-icon="guide"></i><span data-i18n="guide">Guía</span></button>
+        <button data-press="Configuración" data-needs="settings"><i data-icon="gear"></i><span data-i18n="tvSettings">Config. TV</span></button>
+        <button data-go="apps"><i data-icon="grid"></i><span data-i18n="apps">Apps</span></button>
+        <button data-go="home"><i data-icon="tv"></i><span data-i18n="switchDevice">Cambiar equipo</span></button>
+        <button id="tv-rescan" hidden><i data-icon="refresh"></i><span data-i18n="scanAgain">Escanear de nuevo</span></button>
       </div>
-      <button class="btn ghost" data-close-sheet data-i18n="close">Cerrar</button>
     </div>
-    <div class="toast"></div>
+    <div class="toast" role="status"></div>
     <script type="module" src="./main.js"></script>
   </body>
 </html>

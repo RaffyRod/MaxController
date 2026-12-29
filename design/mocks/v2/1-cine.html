@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pulso · Propuesta 1 · Cine</title>
+<link rel="stylesheet" href="_mock.css?v=2" />
+<style>
+  body { background: #26221f; color: #f4ede6; }
+  .side .kick, .side a { color: #ffab73; }
+  .side p, .side li { color: #d6ccc3; }
+  .picker button { background: #3a3430; }
+  .picker button.on { background: #ffab73; color: #2a1608; }
+  .phone {
+    --bg: #14110f; --surface: #221d1a; --raise: #2d2723; --soft: #4a3324; --line: #3b332d;
+    --ink: #f7efe8; --muted: #b9aca1; --accent: #ff9f5e; --on-accent: #2b1506; --err: #ff8d80;
+    --sheet: #1e1a17; --ripple: rgba(255,159,94,.5);
+    background: radial-gradient(120% 60% at 50% 0%, #2a1f18 0%, #14110f 60%);
+  }
+  .top { display: flex; align-items: center; gap: 10px; }
+  .dev { flex: 1; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 8px; border-radius: 18px; background: var(--surface); text-align: left; }
+  .dev .badge { width: 40px; height: 40px; border-radius: 12px; background: var(--soft); color: var(--accent); display: grid; place-items: center; }
+  .dev > span:nth-child(2) { flex: 1; min-width: 0; }
+  .dev b { font-size: 16px; display: block; }
+  .fb { font-size: 13px; color: var(--muted); display: flex; align-items: center; }
+  .fb .base { display: flex; gap: 6px; align-items: center; }
+  .fb [data-feedback] { color: var(--accent); font-weight: 600; }
+  .round { width: 56px; height: 56px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
+  .pw { background: #3d1f1b; color: #ffab9f; }
+  .rail { display: flex; justify-content: space-between; margin-top: 18px; }
+  .rail .logo { width: 56px; height: 56px; border-radius: 16px; }
+  .more-apps { width: 56px; height: 56px; border-radius: 16px; background: var(--surface); display: grid; place-items: center; color: var(--muted); }
+  .stage { flex: 1; display: grid; place-items: center; position: relative; }
+  .ring { width: 286px; height: 286px; border-radius: 50%; position: relative; background: radial-gradient(circle, #2b2521 0%, #1d1916 72%); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 20px 50px rgba(0,0,0,.45); }
+  .ring .d { position: absolute; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .ring .d .i { width: 30px; height: 30px; }
+  .ring .u { top: 2px; left: 97px; } .ring .dn { bottom: 2px; left: 97px; } .ring .l { left: 2px; top: 97px; } .ring .r { right: 2px; top: 97px; }
+  .ok { position: absolute; inset: 86px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 22px; font-weight: 800; }
+  .ok:active { border-radius: 36%; }
+  .pad { width: 100%; height: 250px; margin-top: 44px; border-radius: 32px; background: var(--surface); background-image: radial-gradient(rgba(255,255,255,.12) 1.2px, transparent 1.2px); background-size: 22px 22px; color: var(--muted); font-size: 14px; line-height: 1.5; display: grid; place-items: center; }
+  .mode { position: absolute; right: 0; top: 8px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .modes { position: absolute; right: 0; top: 6px; z-index: 1; }
+  .modes [aria-pressed="true"] { display: none; }
+  .media { display: flex; justify-content: center; gap: 18px; }
+  .media button { width: 56px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: var(--muted); }
+  .media .mid { background: var(--surface); color: var(--ink); width: 72px; }
+  .cluster { display: grid; grid-template-columns: 1fr 1fr 1.9fr; gap: 10px; margin-top: 14px; }
+  .pill { height: 64px; border-radius: 22px; background: var(--surface); display: grid; place-items: center; align-content: center; gap: 3px; font-size: 12px; font-weight: 600; }
+  .rocker { height: 64px; border-radius: 22px; background: var(--surface); display: grid; grid-template-columns: 1fr 1fr 1fr; overflow: hidden; padding: 4px; }
+  .rocker button { border-radius: 18px; display: grid; place-items: center; }
+  .rocker [aria-pressed="true"] { background: var(--soft); color: var(--accent); }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .tool { height: 52px; border-radius: 18px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .tool .i { width: 20px; height: 20px; color: var(--accent); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { min-height: 64px; border-radius: 18px; background: var(--raise); display: flex; align-items: center; gap: 12px; padding: 0 14px; font-weight: 600; font-size: 15px; text-align: left; }
+  .tile .i { color: var(--accent); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; }
+  .grid3 .logo { width: 64px; height: 64px; }
+  .list { display: grid; gap: 8px; }
+  .row { min-height: 72px; border-radius: 20px; background: var(--surface); display: flex; align-items: center; gap: 14px; padding: 10px 14px; text-align: left; }
+  .sheet .row { background: var(--raise); }
+  .row.on { outline: 2px solid var(--accent); }
+  .row .badge { width: 44px; height: 44px; border-radius: 14px; background: var(--soft); color: var(--accent); display: grid; place-items: center; }
+  .row > span:nth-child(2) { flex: 1; }
+  .row small { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .hdr { display: flex; align-items: center; gap: 8px; margin: 0 -8px 12px; }
+  .hdr button { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+  .hdr h1 { font-size: 22px; flex: 1; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 22px; }
+  .steps i { height: 4px; border-radius: 4px; background: var(--line); }
+  .steps i.on { background: var(--accent); }
+  [data-pin] { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  [data-pin] h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.02em; }
+  .tvpreview { border-radius: 18px; background: var(--surface); padding: 14px 16px; display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 14px; }
+  .tvpreview .i { color: var(--accent); }
+  .grow { flex: 1; }
+  .dial { --p: calc(var(--temp) * 270deg); width: 270px; height: 270px; border-radius: 50%; margin: 20px auto 0; display: grid; place-items: center; position: relative; }
+  .dial::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 225deg, #7cc4ff, #ff9f5e var(--p), var(--raise) 0 270deg, transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent 83%, #000 84%); mask: radial-gradient(farthest-side, transparent 83%, #000 84%); }
+  .dial > div { text-align: center; }
+  .dial strong { font-size: 88px; font-weight: 300; letter-spacing: -.04em; line-height: 1; }
+  .dial sup { font-size: 28px; color: var(--muted); }
+  .tempbtns { display: flex; justify-content: center; gap: 24px; margin-top: -24px; position: relative; }
+  .tempbtns button { width: 72px; height: 72px; border-radius: 50%; background: var(--raise); display: grid; place-items: center; }
+  .tempbtns .i { width: 30px; height: 30px; }
+  .acmodes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 26px; }
+  .acmodes button { height: 76px; border-radius: 20px; background: var(--surface); display: grid; place-items: center; align-content: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .acmodes [aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .card { border-radius: 20px; background: var(--surface); padding: 4px 16px; margin-bottom: 14px; }
+  .card .setrow + .setrow { border-top: 1px solid var(--line); }
+  .kbinput { width: 100%; height: 56px; border-radius: 16px; background: var(--raise); border: 2px solid var(--accent); color: var(--ink); font: inherit; font-size: 17px; padding: 0 16px; }
+</style>
+</head>
+<body data-start="remote">
+  <aside class="side">
+    <a href="index.html">← Todas las propuestas</a>
+    <div class="kick">Propuesta 1</div>
+    <h1>Cine</h1>
+    <p>La app abre directo en el mando. Modo oscuro para usarla frente a la TV y una cruceta grande al alcance del pulgar.</p>
+    <ul>
+      <li>La cruceta circular ocupa el centro, donde coinciden ambos pulgares.</li>
+      <li>Atrás, Inicio y volumen quedan en la zona baja.</li>
+      <li>Las funciones poco usadas pasan a la hoja «Más».</li>
+      <li>Cada pulsación se nota en el botón y en una línea fija bajo el nombre de la TV.</li>
+      <li>Código de ejemplo para probar el emparejado: 4F2A9C.</li>
+    </ul>
+    <div class="picker" aria-label="Pantallas"></div>
+  </aside>
+
+  <div class="slot"><main class="phone">
+    <div class="status"></div>
+
+    <section class="screen" data-screen="remote" data-label="Mando">
+      <div class="top">
+        <button class="dev" data-sheet="devices" aria-label="JVC Sala, conectada. Cambiar dispositivo">
+          <span class="badge"><i data-i="tv"></i></span>
+          <span><b>JVC · Sala</b><span class="fb"><span class="base"><span class="dot"></span>Conectada por Wi-Fi</span><span data-feedback></span></span></span>
+          <i data-i="chevd"></i>
+        </button>
+        <button class="round pw" data-press="Encender o apagar" aria-label="Encender o apagar"><i data-i="power"></i></button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-end">
+        <div class="rail" style="flex:1" data-apps="4"></div>
+        <button class="more-apps" data-sheet="apps" aria-label="Todas las apps"><i data-i="grid"></i></button>
+      </div>
+      <div class="stage">
+        <div class="modes" data-group>
+          <button class="mode" data-mode="dpad" aria-pressed="true" aria-label="Usar cruceta"><i data-i="dpad"></i></button>
+          <button class="mode" data-mode="pad" aria-pressed="false" aria-label="Usar panel táctil"><i data-i="swipe"></i></button>
+        </div>
+        <div class="ring" data-pane="dpad">
+          <button class="d u" data-press="Arriba" aria-label="Arriba"><i data-i="chevu"></i></button>
+          <button class="d l" data-press="Izquierda" aria-label="Izquierda"><i data-i="chevl"></i></button>
+          <button class="ok" data-press="OK">OK</button>
+          <button class="d r" data-press="Derecha" aria-label="Derecha"><i data-i="chevr"></i></button>
+          <button class="d dn" data-press="Abajo" aria-label="Abajo"><i data-i="chevd"></i></button>
+        </div>
+        <button class="pad" data-pane="pad" data-swipepad data-press="OK" hidden>Desliza para moverte<br />Toca para elegir</button>
+      </div>
+      <div class="media">
+        <button data-press="Retroceder" aria-label="Retroceder"><i data-i="rew"></i></button>
+        <button class="mid" data-press="Play / pausa" aria-label="Play o pausa"><i data-i="pause"></i></button>
+        <button data-press="Adelantar" aria-label="Adelantar"><i data-i="ff"></i></button>
+      </div>
+      <div class="cluster">
+        <button class="pill" data-press="Atrás"><i data-i="back"></i>Atrás</button>
+        <button class="pill" data-press="Inicio de la TV"><i data-i="home"></i>Inicio</button>
+        <div class="rocker" role="group" aria-label="Volumen">
+          <button data-press="Bajar volumen" aria-label="Bajar volumen"><i data-i="minus"></i></button>
+          <button data-press="Silenciar" data-toggle aria-pressed="false" aria-label="Silenciar"><i data-i="vol"></i></button>
+          <button data-press="Subir volumen" aria-label="Subir volumen"><i data-i="plus"></i></button>
+        </div>
+      </div>
+      <div class="tools">
+        <button class="tool" data-sheet="kb"><i data-i="keyboard"></i>Escribir</button>
+        <button class="tool" data-press="Entradas"><i data-i="input"></i>Entrada</button>
+        <button class="tool" data-sheet="more"><i data-i="more"></i>Más</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="ac" data-label="Aire">
+      <div class="top">
+        <button class="dev" data-sheet="devices" aria-label="Aire del cuarto. Cambiar dispositivo">
+          <span class="badge"><i data-i="snow"></i></span>
+          <span><b>Aire · Cuarto</b><span class="fb"><span class="base"><span class="dot"></span>Infrarrojo · Frío</span><span data-feedback></span></span></span>
+          <i data-i="chevd"></i>
+        </button>
+        <button class="round pw" data-press="Apagar aire" aria-label="Apagar aire"><i data-i="power"></i></button>
+      </div>
+      <div class="grow" style="display:grid;align-content:center">
+        <div class="dial"><div><div class="muted" style="margin-bottom:8px">Temperatura</div><strong data-tempval>23</strong><sup>°C</sup></div></div>
+        <div class="tempbtns">
+          <button data-temp="-1" data-press="Bajar temperatura" aria-label="Bajar temperatura"><i data-i="minus"></i></button>
+          <button data-temp="1" data-press="Subir temperatura" aria-label="Subir temperatura"><i data-i="plus"></i></button>
+        </div>
+      </div>
+      <div class="acmodes" data-group>
+        <button aria-pressed="true" data-press="Modo frío"><i data-i="snow"></i>Frío</button>
+        <button data-press="Modo calor"><i data-i="sun"></i>Calor</button>
+        <button data-press="Ventilador"><i data-i="fan"></i>Aire</button>
+        <button data-press="Modo seco"><i data-i="drop"></i>Seco</button>
+      </div>
+      <div class="card" style="margin:12px 0 0"><div class="setrow"><i data-i="swing"></i><div>Oscilación</div><button class="switch" data-toggle aria-pressed="true" aria-label="Oscilación"></button></div></div>
+    </section>
+
+    <section class="screen" data-screen="scan" data-label="Buscar TV">
+      <div class="hdr"><button data-go="remote" aria-label="Volver"><i data-i="chevl"></i></button><h1>Agregar equipo</h1></div>
+      <div class="steps"><i class="on"></i><i></i><i></i></div>
+      <p class="muted" style="margin-bottom:14px">En tu Wi-Fi actual · 192.168.100.x</p>
+      <div class="list">
+        <button class="row" data-go="pin"><span class="badge"><i data-i="tv"></i></span><span><b>JVC Smart TV</b><small>Google TV · Pedirá un código</small></span><i data-i="chevr"></i></button>
+        <button class="row" data-go="remote"><span class="badge"><i data-i="tv"></i></span><span><b>Roku Cuarto</b><small>Roku · Se conecta sin código</small></span><i data-i="chevr"></i></button>
+      </div>
+      <p class="muted" style="margin:26px 0 14px">Otras formas de conectar</p>
+      <div class="list">
+        <button class="row" data-go="scan"><span class="badge"><i data-i="bt"></i></span><span><b>Bluetooth</b><small>TV y barras de sonido cercanas</small></span><i data-i="chevr"></i></button>
+        <button class="row" data-go="ac"><span class="badge"><i data-i="ir"></i></span><span><b>Por marca</b><small>Aires, radios y TV con infrarrojo</small></span><i data-i="chevr"></i></button>
+      </div>
+      <div class="grow"></div>
+      <button class="tool"><i data-i="refresh"></i>Buscar otra vez</button>
+    </section>
+
+    <section class="screen" data-screen="pin" data-label="Código">
+      <div class="hdr"><button data-go="scan" aria-label="Volver"><i data-i="chevl"></i></button><span class="muted">Paso 2 de 3</span></div>
+      <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+      <div data-pin>
+        <h1>Escribe el código que ves en la JVC</h1>
+        <div class="tvpreview"><i data-i="tv"></i><span>La JVC ya está mostrando el código en pantalla.</span></div>
+        <div class="cells" aria-label="Código"></div>
+        <p class="pin-msg" role="status" data-help="6 caracteres: números y letras de la A a la F.">6 caracteres: números y letras de la A a la F.</p>
+        <div class="grow"></div>
+        <div class="hexpad"></div>
+        <button class="cta" data-confirm="remote">Conectar</button>
+        <button class="link" style="margin-top:-10px">Pedir un código nuevo</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="settings" data-label="Ajustes">
+      <div class="hdr"><button data-go="remote" aria-label="Volver"><i data-i="chevl"></i></button><h1>Ajustes</h1></div>
+      <div class="card">
+        <div class="setrow"><i data-i="haptic"></i><div>Vibración al pulsar<small>Un toque corto en cada botón</small></div><button class="switch" data-toggle aria-pressed="true" aria-label="Vibración al pulsar"></button></div>
+        <div class="setrow"><i data-i="moon"></i><div>Tema oscuro<small>Sigue al sistema</small></div><button class="switch" data-toggle aria-pressed="true" aria-label="Tema oscuro"></button></div>
+        <div class="setrow"><i data-i="globe"></i><div>Idioma</div><span class="muted">Español</span></div>
+      </div>
+      <div class="card">
+        <div class="setrow"><i data-i="refresh"></i><div>Catálogo de mandos<small>Versión 2026.12.6 · actualizado solo</small></div><button class="link">Buscar</button></div>
+        <div class="setrow"><i data-i="dpad"></i><div>Control de navegación</div><span class="muted">Cruceta</span></div>
+      </div>
+    </section>
+
+    <div class="veil"></div>
+    <div class="sheet" data-name="devices" role="dialog" aria-label="Dispositivos">
+      <div class="head"><h2>Dispositivos</h2><button class="round" style="width:48px;height:48px" data-close aria-label="Cerrar"><i data-i="close"></i></button></div>
+      <div class="list">
+        <button class="row on" data-go="remote"><span class="badge"><i data-i="tv"></i></span><span><b>JVC · Sala</b><small><span class="dot"></span>Conectada por Wi-Fi</small></span><i data-i="check"></i></button>
+        <button class="row" data-go="pin"><span class="badge"><i data-i="tv"></i></span><span><b>Toshiba · Cuarto</b><small><span class="dot off"></span>Necesita emparejar</small></span><i data-i="chevr"></i></button>
+        <button class="row" data-go="ac"><span class="badge"><i data-i="snow"></i></span><span><b>Aire · Cuarto</b><small><span class="dot"></span>Infrarrojo · <span><span data-tempval>23</span>°</span></small></span><i data-i="chevr"></i></button>
+        <button class="row" data-go="remote"><span class="badge"><i data-i="speaker"></i></span><span><b>Barra · Sala</b><small><span class="dot"></span>Bluetooth</small></span><i data-i="chevr"></i></button>
+      </div>
+      <div class="tiles">
+        <button class="tile" data-go="scan"><i data-i="plus"></i>Agregar</button>
+        <button class="tile" data-go="settings"><i data-i="gear"></i>Ajustes</button>
+      </div>
+    </div>
+    <div class="sheet" data-name="more" role="dialog" aria-label="Más funciones">
+      <div class="head"><h2>Más funciones</h2><button class="round" style="width:48px;height:48px" data-close aria-label="Cerrar"><i data-i="close"></i></button></div>
+      <div class="tiles">
+        <button class="tile" data-press="Canal siguiente"><i data-i="chevu"></i>Canal +</button>
+        <button class="tile" data-press="Canal anterior"><i data-i="chevd"></i>Canal −</button>
+        <button class="tile" data-press="Menú de la TV"><i data-i="menu"></i>Menú TV</button>
+        <button class="tile" data-press="Configuración de la TV"><i data-i="gear"></i>Config. TV</button>
+      </div>
+    </div>
+    <div class="sheet" data-name="apps" role="dialog" aria-label="Apps">
+      <div class="head"><h2>Abrir en la JVC</h2><button class="round" style="width:48px;height:48px" data-close aria-label="Cerrar"><i data-i="close"></i></button></div>
+      <div class="grid3" data-apps="9" data-labels></div>
+    </div>
+    <div class="sheet" data-name="kb" role="dialog" aria-label="Escribir en la TV">
+      <div class="head"><h2>Escribir en la TV</h2><button class="round" style="width:48px;height:48px" data-close aria-label="Cerrar"><i data-i="close"></i></button></div>
+      <input class="kbinput" placeholder="Película, serie o canal" aria-label="Texto para la TV" />
+      <button class="cta" data-press="Texto enviado">Enviar a la TV</button>
+      <p class="muted" style="font-size:13px">Se usa el teclado del teléfono.</p>
+    </div>
+  </main></div>
+  <script src="_apps.js"></script>
+  <script src="_mock.js?v=2"></script>
+</body>
+</html>

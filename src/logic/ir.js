@@ -17,6 +17,7 @@ const TV_KEYS = {
   play: 0x47,
   rewind: 0x45,
   forward: 0x48,
+  input: 0x01,
   hdmi1: 0x01,
   hdmi2: 0x01,
   "input-tv": 0x01,
@@ -79,6 +80,7 @@ const AUDIO_KEYS = {
   "vol-down": 0x13,
   mute: 0x14,
   play: 0x1a,
+  input: 0x25,
   hdmi1: 0x25,
 };
 

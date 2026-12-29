@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pulso · Propuesta 3 · Gesto</title>
+<link rel="stylesheet" href="_mock.css?v=2" />
+<style>
+  body { background: #dfe5e3; }
+  .side .kick, .side a { color: #0b6458; }
+  .phone {
+    --bg: #eef4f1; --surface: #ffffff; --soft: #cdeee5; --line: #cfdcd7;
+    --ink: #0f1f1b; --muted: #4f625c; --accent: #0b6e60; --on-accent: #fff; --err: #b3261e;
+    --sheet: #f7fbf9; --ripple: rgba(11,110,96,.35);
+  }
+  .devs { display: flex; gap: 2px; margin-top: 4px; }
+  .devs button { flex: 1; height: 52px; background: #dbe8e3; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; transition: border-radius .2s; }
+  .devs button:first-child { border-radius: 26px 10px 10px 26px; }
+  .devs button:last-child { border-radius: 10px 26px 26px 10px; }
+  .devs button.sel, .devs button.sel:first-child { background: var(--ink); color: #fff; border-radius: 26px; flex: 1.3; }
+  .devs .i { width: 18px; height: 18px; }
+  .meta { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 8px; }
+  .fb { font-size: 14px; color: var(--muted); display: flex; align-items: center; flex: 1; }
+  .fb .base { display: flex; gap: 8px; align-items: center; }
+  .fb [data-feedback] { color: var(--accent); font-weight: 700; }
+  .icb { width: 52px; height: 52px; border-radius: 18px; background: var(--surface); display: grid; place-items: center; flex: none; }
+  .hero { flex: 1; min-height: 0; position: relative; touch-action: none; border-radius: 40px; background: var(--accent); color: #fff; overflow: hidden; }
+  .hero .zone { position: absolute; display: grid; place-items: center; color: rgba(255,255,255,.75); border-radius: 24px; }
+  .hero .zone .i { width: 30px; height: 30px; }
+  .hero .u { top: 0; left: 22%; right: 22%; height: 26%; } .hero .dn { bottom: 0; left: 22%; right: 22%; height: 26%; }
+  .hero .l { left: 0; top: 22%; bottom: 22%; width: 28%; } .hero .r { right: 0; top: 22%; bottom: 22%; width: 28%; }
+  .hero .ok { position: absolute; left: 50%; top: 50%; width: 128px; height: 128px; margin: -64px; border-radius: 50%; background: #c9f7a8; color: #173a0c; font-size: 22px; font-weight: 800; }
+  .hero .ok:active { border-radius: 30%; }
+  .hero .hint { position: absolute; left: 0; right: 0; bottom: calc(26% - 4px); text-align: center; font-size: 12px; color: rgba(255,255,255,.8); pointer-events: none; }
+  .lower { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; margin-top: 14px; }
+  .big { height: 76px; border-radius: 28px; background: var(--surface); display: grid; place-items: center; align-content: center; gap: 4px; font-size: 12px; font-weight: 600; }
+  .big .i { width: 28px; height: 28px; }
+  .slider { height: 76px; border-radius: 28px; background: var(--soft); position: relative; overflow: hidden; touch-action: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; color: var(--accent); cursor: ew-resize; }
+  .slider > * { position: relative; }
+  .slider span { font-size: 12px; font-weight: 700; }
+  .bar { display: flex; gap: 4px; margin-top: 12px; background: var(--ink); border-radius: 32px; padding: 6px; color: #fff; }
+  .bar button { flex: 1; height: 56px; border-radius: 26px; display: grid; place-items: center; }
+  .bar .play { background: #c9f7a8; color: #173a0c; flex: 1.4; }
+  .bar [aria-pressed="true"] { background: rgba(255,255,255,.18); }
+  .pwbox { color: #b3261e; background: #fde3e0; }
+  .hdr { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .hdr h1 { font-size: 24px; flex: 1; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 8px; }
+  .grid3 .logo { width: 64px; height: 64px; border-radius: 20px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid2 button { min-height: 64px; border-radius: 22px; background: #e1ece8; display: flex; align-items: center; gap: 10px; padding: 0 14px; font-weight: 600; text-align: left; }
+  .row { min-height: 76px; background: var(--surface); border-radius: 26px; display: flex; align-items: center; gap: 14px; padding: 10px 16px; text-align: left; }
+  .list { display: grid; gap: 10px; }
+  .row .badge { width: 48px; height: 48px; border-radius: 50%; background: var(--soft); color: var(--accent); display: grid; place-items: center; }
+  .row > span:nth-child(2) { flex: 1; }
+  .row small { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .grow { flex: 1; }
+  [data-pin] { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  [data-pin] h1 { font-size: 30px; line-height: 1.1; letter-spacing: -.02em; }
+  .cta { border-radius: 99px; }
+  .hexpad button { border-radius: 99px; }
+  .fill { flex: 1; position: relative; border-radius: 44px; background: #d5e3de; overflow: hidden; display: grid; place-items: center; }
+  .fill::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--temp) * 70% + 25%); background: linear-gradient(180deg, #8fd3c4, #0b6e60); border-radius: 44px 44px 0 0; transition: height .3s cubic-bezier(.3,1.4,.5,1); }
+  .fill > * { position: relative; }
+  .fill .n { text-align: center; background: rgba(255,255,255,.9); padding: 16px 28px; border-radius: 28px; }
+  .fill .n strong { font-size: 80px; font-weight: 700; letter-spacing: -.05em; line-height: 1; }
+  .fill .up, .fill .dnt { position: absolute; width: 72px; height: 72px; border-radius: 50%; background: #fff; display: grid; place-items: center; left: 50%; margin-left: -36px; }
+  .fill .up { top: 18px; } .fill .dnt { bottom: 18px; }
+  .m4 { display: flex; gap: 2px; margin-top: 14px; }
+  .m4 button { flex: 1; height: 68px; border-radius: 12px; background: #dbe8e3; display: grid; place-items: center; align-content: center; gap: 4px; font-size: 12px; font-weight: 600; }
+  .m4 button:first-child { border-radius: 28px 12px 12px 28px; } .m4 button:last-child { border-radius: 12px 28px 28px 12px; }
+  .m4 [aria-pressed="true"] { background: var(--ink); color: #fff; border-radius: 28px; }
+  .card { background: var(--surface); border-radius: 26px; padding: 4px 18px; margin-bottom: 12px; }
+  .card .setrow + .setrow { border-top: 1px solid var(--line); }
+  .kbinput { width: 100%; height: 56px; border-radius: 99px; background: #fff; border: 2px solid var(--accent); font: inherit; font-size: 17px; padding: 0 20px; }
+</style>
+</head>
+<body data-start="remote">
+  <aside class="side">
+    <a href="index.html">← Todas las propuestas</a>
+    <div class="kick">Propuesta 3</div>
+    <h1>Gesto</h1>
+    <p>Un panel grande para usar casi sin mirar. Tocas los bordes o deslizas, y los equipos se cambian desde una tira fija.</p>
+    <ul>
+      <li>Toda la superficie central funciona como cruceta y como panel táctil.</li>
+      <li>Volumen con un deslizador, como una rueda física.</li>
+      <li>Cambio de equipo en un toque, arriba de todo.</li>
+      <li>Formas y respuesta táctil inspiradas en Material 3 Expressive.</li>
+      <li>Código de ejemplo para probar el emparejado: 4F2A9C.</li>
+    </ul>
+    <div class="picker" aria-label="Pantallas"></div>
+  </aside>
+
+  <div class="slot"><main class="phone">
+    <div class="status"></div>
+
+    <section class="screen" data-screen="remote" data-label="Mando">
+      <div class="devs" aria-label="Equipos">
+        <button class="sel" aria-current="true"><i data-i="tv"></i>JVC</button>
+        <button data-go="pin">Toshiba</button>
+        <button data-go="ac">Aire</button>
+        <button data-go="scan" aria-label="Agregar equipo" style="flex:.6"><i data-i="plus"></i></button>
+      </div>
+      <div class="meta">
+        <div class="fb"><span class="base"><span class="dot"></span>Sala · Conectada por Wi-Fi</span><span data-feedback></span></div>
+        <button class="icb" data-go="settings" aria-label="Ajustes" style="background:none"><i data-i="gear"></i></button>
+        <button class="icb pwbox" data-press="Encender o apagar" aria-label="Encender o apagar"><i data-i="power"></i></button>
+      </div>
+      <div class="hero" data-hybrid>
+        <button class="zone u" data-press="Arriba" aria-label="Arriba"><i data-i="chevu"></i></button>
+        <button class="zone l" data-press="Izquierda" aria-label="Izquierda"><i data-i="chevl"></i></button>
+        <button class="zone r" data-press="Derecha" aria-label="Derecha"><i data-i="chevr"></i></button>
+        <button class="zone dn" data-press="Abajo" aria-label="Abajo"><i data-i="chevd"></i></button>
+        <button class="ok" data-press="OK">OK</button>
+        <span class="hint">Toca un lado o desliza</span>
+      </div>
+      <div class="lower">
+        <button class="big" data-press="Atrás"><i data-i="back"></i>Atrás</button>
+        <button class="big" data-press="Inicio de la TV"><i data-i="home"></i>Inicio</button>
+        <button class="slider" data-slider data-press="Subir volumen" aria-label="Volumen: desliza para subir o bajar"><i data-i="minus"></i><span>VOLUMEN</span><i data-i="plus"></i></button>
+      </div>
+      <div class="bar">
+        <button data-sheet="apps" aria-label="Apps"><i data-i="grid"></i></button>
+        <button data-press="Retroceder" aria-label="Retroceder"><i data-i="rew"></i></button>
+        <button class="play" data-press="Play / pausa" aria-label="Play o pausa"><i data-i="pause"></i></button>
+        <button data-press="Adelantar" aria-label="Adelantar"><i data-i="ff"></i></button>
+        <button data-sheet="more" aria-label="Más funciones"><i data-i="more"></i></button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="ac" data-label="Aire">
+      <div class="devs" aria-label="Equipos">
+        <button data-go="remote">JVC</button>
+        <button data-go="pin">Toshiba</button>
+        <button class="sel" aria-current="true"><i data-i="snow"></i>Aire</button>
+        <button data-go="scan" aria-label="Agregar equipo" style="flex:.6"><i data-i="plus"></i></button>
+      </div>
+      <div class="meta">
+        <div class="fb"><span class="base"><span class="dot"></span>Cuarto · Enfriando</span><span data-feedback></span></div>
+        <button class="icb pwbox" data-press="Apagar aire" aria-label="Apagar aire"><i data-i="power"></i></button>
+      </div>
+      <div class="fill">
+        <button class="up" data-temp="1" data-press="Subir temperatura" aria-label="Subir temperatura"><i data-i="plus"></i></button>
+        <div class="n"><strong><span data-tempval>23</span>°</strong><div class="muted">Temperatura deseada</div></div>
+        <button class="dnt" data-temp="-1" data-press="Bajar temperatura" aria-label="Bajar temperatura"><i data-i="minus"></i></button>
+      </div>
+      <div class="m4" data-group>
+        <button aria-pressed="true" data-press="Modo frío"><i data-i="snow"></i>Frío</button>
+        <button data-press="Modo calor"><i data-i="sun"></i>Calor</button>
+        <button data-press="Ventilador"><i data-i="fan"></i>Aire</button>
+        <button data-press="Modo seco"><i data-i="drop"></i>Seco</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="scan" data-label="Buscar TV">
+      <div class="hdr"><button class="icb" data-go="remote" aria-label="Volver"><i data-i="chevl"></i></button><h1>Agregar</h1></div>
+      <p class="muted" style="margin-bottom:12px">TV encontradas en esta Wi-Fi</p>
+      <div class="list">
+        <button class="row" data-go="pin"><span class="badge"><i data-i="tv"></i></span><span><b>JVC Smart TV</b><small>Google TV · Pedirá un código</small></span><i data-i="chevr"></i></button>
+        <button class="row" data-go="remote"><span class="badge"><i data-i="tv"></i></span><span><b>Roku Cuarto</b><small>Roku · Se conecta sin código</small></span><i data-i="chevr"></i></button>
+      </div>
+      <p class="muted" style="margin:24px 0 12px">Otras conexiones</p>
+      <div class="grid2"><button data-go="scan"><i data-i="bt"></i>Bluetooth</button><button data-go="ac"><i data-i="ir"></i>Por marca</button></div>
+      <div class="grow"></div>
+      <button class="cta"><i data-i="refresh"></i>Buscar otra vez</button>
+    </section>
+
+    <section class="screen" data-screen="pin" data-label="Código">
+      <div class="hdr"><button class="icb" data-go="scan" aria-label="Volver"><i data-i="chevl"></i></button><span class="muted">JVC Smart TV</span></div>
+      <div data-pin>
+        <h1>¿Qué código muestra la TV?</h1>
+        <p class="muted">Encontrarás el código en la pantalla de la TV.</p>
+        <div class="cells" aria-label="Código"></div>
+        <p class="pin-msg" role="status" data-help="6 caracteres: números y letras de la A a la F.">6 caracteres: números y letras de la A a la F.</p>
+        <div class="grow"></div>
+        <div class="hexpad"></div>
+        <button class="cta" data-confirm="remote">Conectar</button>
+        <button class="link" style="margin-top:-10px">Pedir un código nuevo</button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="settings" data-label="Ajustes">
+      <div class="hdr"><button class="icb" data-go="remote" aria-label="Volver"><i data-i="chevl"></i></button><h1>Ajustes</h1></div>
+      <div class="card">
+        <div class="setrow"><i data-i="haptic"></i><div>Vibración al pulsar<small>Un toque corto en cada gesto</small></div><button class="switch" data-toggle aria-pressed="true" aria-label="Vibración al pulsar"></button></div>
+        <div class="setrow"><i data-i="swipe"></i><div>Gestos de deslizar</div><button class="switch" data-toggle aria-pressed="true" aria-label="Gestos de deslizar"></button></div>
+      </div>
+      <div class="card">
+        <div class="setrow"><i data-i="moon"></i><div>Tema oscuro</div><button class="switch" data-toggle aria-pressed="false" aria-label="Tema oscuro"></button></div>
+        <div class="setrow"><i data-i="globe"></i><div>Idioma</div><span class="muted">Español</span></div>
+        <div class="setrow"><i data-i="refresh"></i><div>Catálogo de mandos<small>Versión 2026.12.6 · actualizado solo</small></div><button class="link">Buscar</button></div>
+      </div>
+    </section>
+
+    <div class="veil"></div>
+    <div class="sheet" data-name="apps" role="dialog" aria-label="Apps">
+      <div class="head"><h2>Abrir en la JVC</h2><button class="icb" data-close aria-label="Cerrar"><i data-i="close"></i></button></div>
+      <div class="grid3" data-apps="9" data-labels></div>
+      <button class="cta" data-sheet="kb"><i data-i="keyboard"></i>Escribir en la TV</button>
+    </div>
+    <div class="sheet" data-name="more" role="dialog" aria-label="Más funciones">
+      <div class="head"><h2>Más funciones</h2><button class="icb" data-close aria-label="Cerrar"><i data-i="close"></i></button></div>
+      <div class="grid2">
+        <button data-press="Silenciar"><i data-i="mute"></i>Silenciar</button>
+        <button data-sheet="kb"><i data-i="keyboard"></i>Escribir</button>
+        <button data-press="Canal siguiente"><i data-i="chevu"></i>Canal +</button>
+        <button data-press="Canal anterior"><i data-i="chevd"></i>Canal −</button>
+        <button data-press="Entradas"><i data-i="input"></i>Entradas</button>
+        <button data-press="Menú de la TV"><i data-i="menu"></i>Menú TV</button>
+      </div>
+    </div>
+    <div class="sheet" data-name="kb" role="dialog" aria-label="Escribir en la TV">
+      <div class="head"><h2>Escribir en la TV</h2><button class="icb" data-close aria-label="Cerrar"><i data-i="close"></i></button></div>
+      <input class="kbinput" placeholder="Película, serie o canal" aria-label="Texto para la TV" />
+      <button class="cta" data-press="Texto enviado">Enviar a la TV</button>
+    </div>
+  </main></div>
+  <script src="_apps.js"></script>
+  <script src="_mock.js?v=2"></script>
+</body>
+</html>

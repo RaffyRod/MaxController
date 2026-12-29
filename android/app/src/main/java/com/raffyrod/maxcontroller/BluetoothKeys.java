@@ -11,6 +11,7 @@ final class BluetoothKeys {
         if ("ok".equals(command)) return 0x28;
         if ("back".equals(command)) return 0x29;
         if ("home".equals(command)) return 0x4A;
+        if ("delete".equals(command)) return 0x2A;
         throw new Exception("Esa tecla Bluetooth no está lista");
     }
 

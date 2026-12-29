@@ -5,6 +5,7 @@ import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -13,6 +14,19 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MaxBridgePlugin.class);
         super.onCreate(savedInstanceState);
         refreshAfterUpdate();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView webView = getBridge() != null ? getBridge().getWebView() : null;
+                if (webView == null) {
+                    finish();
+                    return;
+                }
+                webView.evaluateJavascript("Boolean(window.pulsoBack && window.pulsoBack())", handled -> {
+                    if (!"true".equals(handled)) moveTaskToBack(true);
+                });
+            }
+        });
     }
 
     private void refreshAfterUpdate() {

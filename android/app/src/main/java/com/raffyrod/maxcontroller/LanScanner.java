@@ -137,7 +137,14 @@ final class LanScanner {
             pool.shutdown();
             pool.awaitTermination(10, TimeUnit.SECONDS);
         } catch (Exception ignored) {
+            // Stopping the pool below ends any probe still queued.
+        } finally {
             pool.shutdownNow();
+            try {
+                pool.awaitTermination(2, TimeUnit.SECONDS);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
         }
     }
 

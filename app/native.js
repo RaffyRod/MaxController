@@ -6,6 +6,22 @@ function plugin() {
   return window.Capacitor?.Plugins?.MaxBridge || null;
 }
 
+export function nativeTheme(dark, color) {
+  const bars = window.Capacitor?.Plugins?.SystemBars;
+  Promise.resolve(bars?.setStyle({ style: dark ? "DARK" : "LIGHT" }))
+    .then(() => plugin()?.theme?.({ dark, color }))
+    .catch(() => {});
+}
+
+export function nativeHaptic() {
+  const bridge = plugin();
+  if (bridge?.haptic) {
+    bridge.haptic().catch(() => {});
+    return;
+  }
+  navigator.vibrate?.(8);
+}
+
 export async function nativeCapabilities() {
   const bridge = plugin();
   if (!bridge) return { native: false, ir: false, bluetooth: false };

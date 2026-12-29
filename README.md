@@ -2,19 +2,27 @@
 
 MaxController es un control remoto en el teléfono. Sirve para la TV, el aire acondicionado y la radio o barra de sonido.
 
-La versión 1.24 cambia la firma. Desinstala la versión anterior y luego instala este APK. Después de esta instalación, las siguientes actualizaciones se pueden poner encima.
+Versión actual: **2.0.0**.
 
-Versión actual: **1.24**.
+## 🆕 Novedades de la 2.0.0
+
+- **Diseño nuevo:** Casa por habitaciones con accesos rápidos, un mando más limpio y una sección de **Ajustes**.
+- **Google TV y Android TV:** emparejado corregido, conexión estable, teclado y apertura de apps.
+- **Temas:** 10 temas de color. Brisa Caribe viene por defecto.
+- **Respuesta:** vibración corta al pulsar y un aviso discreto de cada acción.
+- **Teclado:** nuevo teclado de la app, opción de usar el del teléfono y escritura en vivo.
+- **Silencio:** se puede ocultar en cada equipo por separado.
 
 ## ✨ Qué puedes hacer
 
 - ⏻ Encender, cambiar volumen, moverte por el menú y volver atrás.
-- 📺 Abrir las apps que ya están instaladas en la TV, como Netflix, YouTube o HBO Max, cuando están en la misma Wi-Fi.
+- 👆 Navegar con flechas o deslizando el dedo.
+- ⌨️ Escribir en la TV con el teclado de la app o el del teléfono.
+- 📺 Abrir apps instaladas en la TV, como Netflix, YouTube o HBO Max, cuando están en la misma Wi-Fi.
 - 📶 Vincular una TV por Wi-Fi o por Bluetooth.
-- 🗑️ Eliminar un dispositivo guardado.
-- ❄️ Subir o bajar la temperatura del aire acondicionado.
+- ❄️ Controlar temperatura, modo y ventilador del aire acondicionado.
 - 🏠 Guardar varios equipos por habitación: sala, cuarto o patio.
-- 🌙 Usar modo claro u oscuro.
+- 🎨 Elegir entre 10 temas de color.
 - 🌐 Usar la app en español o en inglés.
 
 ## 📡 Antes de empezar
@@ -22,81 +30,69 @@ Versión actual: **1.24**.
 1. Conecta el teléfono y la TV a la **misma red Wi-Fi**.
 2. Enciende la TV.
 3. Si tu teléfono tiene infrarrojo, podrás controlar equipos que no aparecen en la red, como muchos aires y radios.
-4. Si el teléfono no tiene infrarrojo, igual puedes controlar Smart TV por Wi-Fi. Un Pixel o un iPhone no emiten IR.
+4. Sin infrarrojo, igual puedes controlar Smart TV por Wi-Fi o Bluetooth. Un Pixel o un iPhone no emiten IR.
 
-La marca sola no alcanza. Una Toshiba, una JVC o una Hisense se controlan por el sistema que traen: Fire TV, Roku, Google TV u otro. MaxController busca ese sistema en la red.
+La marca por sí sola no define el control. Una Toshiba, una JVC o una Hisense se manejan según su sistema: Fire TV, Roku, Google TV u otro. MaxController detecta ese sistema en la red.
 
 ## 📦 Instalar o actualizar
 
-El archivo es `dist/MaxController-debug.apk`.
+Descarga `MaxController-2.0.0.apk` desde [Releases](https://github.com/RaffyRod/MaxController/releases/latest). Si generas el APK tú mismo, queda en `dist/MaxController-debug.apk`.
 
 **En el teléfono**
 
 1. Copia el APK al teléfono.
 2. Ábrelo.
 3. Si Android pregunta, permite instalar apps de ese origen.
-4. Toca **Instalar**.
+4. Toca **Instalar** o **Actualizar**.
 
-La versión 1.24 usa una firma nueva. Desinstala MaxController una vez y luego instala este APK. Al desinstalar se borran las TV guardadas: hay que emparejarlas otra vez. Si la TV guardada está en otra red, MaxController la busca en la red actual. Google TV ya puede emparejarse. Play Protect igual puede revisar el APK al instalarlo, porque llega fuera de Play Store.
+Si tienes la 1.24, instala la 2.0.0 encima y conserva tus equipos. Si tienes la 1.21 o una anterior, desinstálala primero y vuelve a emparejar las TV. Play Protect puede revisar el APK porque llega fuera de Play Store.
 
 **Con cable, desde la computadora**
 
 ```bash
-adb uninstall com.raffyrod.maxcontroller
-adb install dist/MaxController-debug.apk
+adb install -r dist/MaxController-debug.apk
 ```
-
-Después de instalar 1.24, las siguientes versiones se pueden actualizar con `adb install -r`.
-
-Al abrirla, MaxController carga las firmas nuevas solo. En **Firmas** verás la versión del catálogo.
 
 ## 🚀 Primer uso
 
 1. Abre MaxController.
-2. Si quieres inglés, toca **EN** arriba. **ES** vuelve a español. La app recuerda el idioma.
-3. Toca **Agregar**.
-4. Elige **Escanear Wi-Fi** si la TV es Smart TV, **Bluetooth** si quieres vincularla cerca, o **Por marca · IR** para TV antigua, aire o radio.
+2. Toca **+** o **Agregar**.
+3. Elige **Escanear Wi-Fi** si la TV es Smart TV, **Bluetooth** si quieres vincularla cerca, o **Por marca · IR** para TV antigua, aire o radio.
+
+El idioma se cambia en **Ajustes → Idioma**.
 
 ### 📺 TV por Wi-Fi
 
 1. Espera a que aparezca el equipo. Si no sale, toca **Escanear de nuevo**.
-2. Tócalo. Si esa TV pide código, el campo del PIN aparece enseguida.
+2. Tócalo. Si esa TV pide código, aparece el teclado del PIN.
 3. Según la TV:
    - **Roku:** entra directo. Una JVC Roku usa este mismo camino.
-   - **Fire TV o Vizio:** mira la TV. Tiene que salir un PIN de 4 números. Escríbelo en el teléfono y toca **Confirmar PIN**. Si el código no aparece, toca **Pedir PIN otra vez**. No pidas otro PIN si la TV ya muestra uno: el código anterior deja de valer.
-   - **Google TV o Android TV:** mira la TV. Tiene que salir un código de 6 caracteres. Escríbelo y toca **Confirmar PIN**.
-   - **Samsung o LG:** acepta el aviso en la TV.
-4. Ponle nombre y habitación.
+   - **Fire TV o Vizio:** mira la TV. Tiene que salir un PIN de 4 números. Escríbelo y toca **Confirmar PIN**. Si el código no aparece, toca **Pedir PIN otra vez**. Pide otro solo cuando haga falta, porque el anterior deja de valer.
+   - **Google TV o Android TV:** mira la TV. Tiene que salir un código de 6 caracteres, con números y letras de la A a la F. Escríbelo y toca **Confirmar PIN**. Si el código es incorrecto o vence, pide uno nuevo.
+   - **Samsung o LG:** acepta el aviso en la TV y toca **Ya acepté**.
+4. Ponle nombre y elige o escribe la habitación.
 5. Toca **Guardar y controlar**.
 
-El emparejado Fire TV sirve para cualquier tele que use ese mismo flujo, aunque la marca sea Toshiba, Insignia, JVC, Amazon u otra. Google TV y Android TV usan el mando remoto de Android, con código de 6 caracteres. Vizio usa SmartCast y un PIN de 4 números. La app solo guarda la TV cuando el código es correcto.
+El emparejado Fire TV sirve para cualquier tele con ese sistema, aunque la marca sea Toshiba, Insignia, JVC, Amazon u otra. Google TV y Android TV usan el mando remoto de Android TV. Vizio usa SmartCast. La app solo guarda la TV cuando el código es correcto.
 
-Una JVC se controla por el sistema que trae: Roku entra sin PIN; Fire TV pide 4 números; Google TV pide 6 caracteres.
+El PIN se pide la primera vez, si eliminas el dispositivo, o si la TV ya no acepta el permiso. Si la TV ya está emparejada, tócala en **Casa** para abrir el mando.
 
-El PIN se pide la primera vez, si eliminas el dispositivo, o si la TV ya no acepta el permiso. Si la TV ya está emparejada, **Casa** muestra **Controlar** y abre el mando.
+Si la TV no tiene un código válido, queda **sin emparejar** y muestra **Emparejar**. Tócalo y el PIN o el aviso aparece directo en la TV.
 
-Si no escribes el PIN, o el PIN no es válido, MaxController no guarda la TV y no la muestra como conectada.
+**Escanear de nuevo** está en la lista de la red y en **Más** dentro del mando. MaxController busca en la red actual del teléfono, aunque una TV se haya guardado en otra casa.
 
-Si no aparece tu TV, confirma que el teléfono está en la Wi-Fi de esa casa. La Toshiba y la JVC pueden estar en redes distintas. MaxController busca en la red actual del teléfono, no en la IP guardada de otra casa. En Fire TV, el nombre a veces sale genérico: fíjate en la IP y en el sistema, no solo en la palabra Google TV.
-
-Si el escaneo se queda buscando o no ves tu TV, toca **Escanear de nuevo**. Ese botón está en Agregar, en la lista de la red y en el mando.
-
-Si el emparejado venció, la TV queda **sin emparejar** y muestra **Emparejar**. No aparece como conectada ni con **Controlar**. Toca **Emparejar** y el PIN o el aviso de la TV aparece directo, sin volver a escanear.
-
-En el emulador, si la computadora está en la misma Wi-Fi que la TV, puedes probar contra el televisor real. **Usar red de prueba** sirve cuando no hay una TV en la red.
+**Usar red de prueba** permite recorrer el flujo cuando no hay una TV en la red.
 
 ### 📶 TV por Bluetooth
 
 1. Enciende el Bluetooth del teléfono y de la TV.
-2. Toca **Agregar** y luego **Bluetooth**.
+2. Toca **+** y luego **Bluetooth**.
 3. Espera a que aparezca el equipo. Si no sale, toca **Escanear de nuevo**.
 4. Tócalo y acepta la vinculación en la TV.
 5. Ponle nombre y habitación.
 6. Toca **Guardar y controlar**.
 
-El mando Bluetooth mueve el foco, cambia volumen y escribe texto. Una TV Bluetooth no abre Netflix ni otras apps desde la app. Si la TV no acepta un control HID, prueba por Wi-Fi. **Usar Bluetooth de prueba** sirve cuando no hay un equipo cerca.
-
-Si un dispositivo Bluetooth ya está guardado y falta vincularlo, **Emparejar** lo vuelve a conectar directo.
+El mando Bluetooth mueve el foco, cambia volumen y escribe texto. Abrir apps requiere Wi-Fi. Si la TV no acepta un control HID, prueba por Wi-Fi. **Usar Bluetooth de prueba** sirve cuando no hay un equipo cerca.
 
 ### 📻 Por marca, con infrarrojo
 
@@ -114,45 +110,66 @@ Marcas incluidas, entre otras:
 
 ## 🎮 Uso diario
 
-- **Casa:** la lista **Dispositivos vinculados** muestra los equipos guardados. Desde ahí los abres con **Controlar**, los emparejas si falta el permiso, o los quitas con **Eliminar**. También tienes un acceso rápido a las apps.
-- **Eliminar:** toca **Eliminar**, confirma, y el equipo sale de la lista. Si era el mando activo, queda otro dispositivo guardado.
-- **Idioma:** el botón de arriba muestra **EN** cuando la app está en español, y **ES** cuando está en inglés. El cambio aplica a las pantallas, los avisos y el mando.
-- **Control:** el mando de la TV o del aire.
-- **Apps:** un toque abre la plataforma en la TV Wi-Fi. Una TV que solo recibe infrarrojo no puede abrir Netflix desde la app.
-- **Firmas:** versión de los códigos. Si instalaste un APK nuevo, se actualizan al abrir. El botón **Actualizar** sirve si el catálogo quedó atrasado.
+- **Casa:** los equipos aparecen agrupados por habitación y puedes filtrar con **Todas** o el nombre de cada una. La TV activa ofrece apps, volumen, pausa y apagado sin entrar al mando. Los demás equipos tienen sus propios accesos, como apagar o ajustar la temperatura del aire.
+- **Eliminar:** toca la papelera del equipo y confirma **Eliminar**.
+- **Mando:** el control del equipo activo.
+- **Apps:** un toque abre la plataforma en la TV Wi-Fi. **Buscar con el teclado** lleva directo a escribir.
+- **Ajustes:** vibración, navegación, escritura en vivo, botón Silencio, tema, idioma y firmas.
 
-En el mando, el botón rojo de apagado muestra el símbolo de encendido. **Inicio TV** vuelve al inicio de la tele. En Fire TV, **Menú TV** abre el menú lateral desde la hamburguesa del menú de arriba, e **Entradas** y **Configuración** eligen esas opciones. El D-pad mueve el foco un paso por cada toque: arriba, abajo, a la izquierda o a la derecha. Dentro de Configuración, Arriba y Abajo cambian de fila y la tecla se suelta al terminar el toque. En Touch, un deslizamiento mueve una sola vez. **ABC** abre el teclado de letras y **123** el de números, para escribir un PIN o una búsqueda. El teclado se ve completo, sin desplazar la pantalla. **Mayús** cambia a mayúsculas y **Símbolos** muestra caracteres como @, # o ?. Prime Video se abre aunque la Fire TV no la muestre en su lista de apps. HBO Max se busca en la lista de apps instaladas, por nombre y por paquete, para abrirla aunque otra tele use otro identificador. En Touch, desliza para moverte y toca para OK. En el aire, cada cambio reenvía el estado completo: encendido, modo y temperatura.
+### Mando
 
-Una Fire TV emparejada se ve con el punto verde y **Wi-Fi**. Si falta el PIN, o el permiso venció, no aparece como conectada.
+El botón rojo de arriba enciende o apaga. Elige **Flechas** para mover el foco paso a paso o **Deslizar** para moverte con el dedo y tocar para OK.
+
+Debajo están el volumen, los canales cuando la TV los admite, **Atrás**, **Inicio**, **Silencio**, **Teclado** y los controles de reproducción. **Más** reúne **Entradas**, **Menú TV**, **Guía**, **Config. TV**, **Apps** y **Cambiar equipo**. La app muestra solo las funciones disponibles en cada equipo, y algunas TV pueden ignorar botones como Guía o Entradas.
+
+En Fire TV, **Menú TV** abre el menú lateral, y **Entradas** y **Config. TV** eligen esas opciones. Prime Video se abre aunque la Fire TV no la muestre en su lista.
+
+### Teclado
+
+Escribe con las pestañas **ABC**, **123** o **#$%** y toca **Enviar**. La zona superior del teclado funciona deslizando. **Usar el teclado del teléfono** cambia al teclado del sistema. Con **Escribir en vivo**, cada tecla llega a la TV al tocarla.
+
+### Aire acondicionado
+
+Ajusta la temperatura deseada y elige **Frío**, **Calor**, **Ventilador**, **Seco** u **Oscilar**. Cada cambio envía el estado completo del aire.
+
+### Ajustes
+
+- **Vibración al pulsar:** un toque corto en cada botón.
+- **Navegar deslizando:** abre el mando en modo Deslizar.
+- **Escribir en vivo:** envía cada carácter al momento.
+- **Botón Silencio:** oculta o muestra ese botón en cada equipo. Útil si tu TV responde mal a esa tecla.
+- **Tema:** Brisa Caribe, Hogar, Hogar noche, Sakura, Medianoche Neón, Synthwave, AMOLED Puro, Océano Profundo, Café Tostado o Índigo Lunar.
+- **Idioma:** **EN** cambia a inglés y **ES** vuelve a español.
+- **Firmas:** versión del catálogo de códigos. Se ponen al día al abrir un APK nuevo, y **Actualizar** las revisa a mano.
 
 ## 🛠️ Si algo no funciona
 
 | Qué ves | Qué hacer |
 | --- | --- |
-| No aparece ninguna TV | Conecta el teléfono a la Wi-Fi de esa casa, deja la TV encendida y vuelve a escanear. La Toshiba y la JVC pueden estar en redes distintas. |
-| La app busca una TV de otra casa | Esa IP quedó guardada en otra red. Abre la TV o escanea de nuevo en la Wi-Fi actual. |
-| Sale una Google TV y la tuya es Fire TV | Entra igual si la IP es la de tu tele. En Fire TV escribe el PIN de la pantalla. |
+| No aparece ninguna TV | Conecta el teléfono a la Wi-Fi de esa casa, deja la TV encendida y vuelve a escanear. |
+| La app busca una TV de otra casa | Escanea de nuevo en la Wi-Fi actual. |
 | Pide PIN y no lo ves | Deja la TV encendida. Toca **Pedir PIN otra vez** y mira la pantalla: Fire TV y Vizio muestran 4 números; Google TV muestra 6 caracteres. |
-| El PIN está vacío o es incorrecto | La app se queda en esa pantalla. La TV no se guarda ni queda conectada. Si la red falló, vuelve a escribir el mismo PIN. |
-| La TV pide emparejar otra vez | El permiso anterior ya no vale. Toca **Emparejar**: el PIN aparece directo. Escríbelo de nuevo. |
+| Google TV dice que el PIN es incorrecto o expiró | Toca **Pedir PIN otra vez** y escribe el código nuevo. |
+| La TV pide emparejar otra vez | El permiso anterior ya no vale. Toca **Emparejar** y escribe el código nuevo. |
 | El escaneo se queda en Buscando | Toca **Escanear de nuevo**. Deja la TV encendida y en la misma Wi-Fi. |
+| Silencio solo baja el volumen | Algunas TV no aceptan esa orden. Oculta el botón en **Ajustes → Botón Silencio**. |
+| Una app no abre | Comprueba que esté instalada en la TV y que la conexión sea por Wi-Fi. |
 | La Roku no obedece | En la TV activa **Control por apps móviles**. |
-| Bluetooth no encuentra la TV | Enciende Bluetooth en el teléfono y en la TV, acepta el permiso, y vuelve a escanear. |
+| Bluetooth no encuentra la TV | Enciende Bluetooth en el teléfono y en la TV, acepta el permiso y vuelve a escanear. |
 | La TV Bluetooth no acepta el mando | Esa tele no recibió el control HID. Prueba por Wi-Fi si está en la misma red. |
 | El teléfono no tiene IR | Usa Wi-Fi o Bluetooth para Smart TV. Para aire o radio hace falta un teléfono con infrarrojo. |
-| Instalaste encima y sigue la versión vieja | Cierra la app por completo y ábrela otra vez. Las firmas se ponen al día al abrir. |
 | Samsung o LG no obedecen | Acepta el aviso en la TV y vuelve a pulsar el botón. |
 
 ## 🧱 Stack
 
-- 🟨 Interfaz y lógica: HTML, CSS y JavaScript.
+- 🟨 Interfaz y lógica: HTML, CSS y JavaScript en `app/` y `src/logic/`. Los temas están en `app/themes.js`.
 - 📱 App Android: Capacitor 9, con el plugin nativo `MaxBridge`.
 - ☕ Nativo: Java, JDK 21, Android SDK, `minSdk` 24 y `compileSdk` 36.
-- 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Google TV y Android TV usan el mando remoto en los puertos 6467 y 6466. Vizio usa SmartCast en 7345 o 9000. Roku usa ECP. Samsung y LG usan WebSocket.
+- 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Google TV y Android TV usan los puertos 6467 para emparejar y 6466 para controlar. Vizio usa SmartCast en 7345 o 9000. Roku usa ECP. Samsung y LG usan WebSocket.
 - 📶 Bluetooth: `BluetoothHidDevice` cuando el teléfono puede anunciarse como mando.
 - 📡 Infrarrojo: `ConsumerIrManager` cuando el teléfono tiene emisor.
 - 🧪 Pruebas: `node:test` para la interfaz y la lógica, y pruebas unitarias de Android.
-- 🏗️ APK: Gradle. El archivo sale en `dist/MaxController-debug.apk`. El paquete usa `proto.css` y muestra una pantalla a la vez.
+- 🏗️ APK: Gradle. El archivo sale en `dist/MaxController-debug.apk`.
 
 ## 🧰 Para quien genera el APK
 
@@ -166,7 +183,7 @@ npm run apk
 
 `npm install` deja un control en cada commit: corre las pruebas de JavaScript y las unitarias de Android. Si alguna falla, el commit no se crea.
 
-El APK queda en `dist/MaxController-debug.apk`. La firma de publicación está en la carpeta `.android` del usuario, fuera del repositorio.
+La firma de publicación está en la carpeta `.android` del usuario, fuera del repositorio.
 
 Para ver la app en el navegador:
 
@@ -176,6 +193,6 @@ python -m http.server 8777
 
 Abre `http://127.0.0.1:8777/app/`.
 
-Los bocetos de diseño están en `design/mocks/index.html`. La investigación técnica está en `docs/INVESTIGACION.md`.
+Los bocetos de diseño están en `design/mocks/index.html` y `design/mocks/v2/index.html`, y la galería de temas en `design/mocks/temas.html`. La investigación técnica está en `docs/INVESTIGACION.md`.
 
 Repositorio: https://github.com/RaffyRod/MaxController.git

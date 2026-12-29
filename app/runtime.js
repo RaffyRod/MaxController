@@ -6,7 +6,7 @@ import {
   upsertDevice,
 } from "../src/logic/index.js";
 import { detectLang, localizeMessage, t } from "./i18n.js";
-import { greetingKey } from "./nav.js";
+import { nativeHaptic } from "./native.js";
 
 const storage = window.localStorage;
 
@@ -27,7 +27,15 @@ export const runtime = {
   pairWaiting: false,
   lang: detectLang(localStorage.getItem("pulso-lang"), navigator.language),
   irNote: "",
-  remoteBusy: false,
+  roomFilter: "",
+  pairChecking: false,
+  pairError: "",
+  pairNeedsRetry: false,
+  prefs: {
+    haptics: storage.getItem("pulso-haptics") !== "off",
+    swipe: storage.getItem("pulso-swipe") === "on",
+    live: storage.getItem("pulso-live") === "on",
+  },
   render: () => {},
   show: () => {},
 };
@@ -56,6 +64,26 @@ export function toast(msg) {
   runtime.toastEl._t = setTimeout(() => runtime.toastEl.classList.remove("on"), String(msg || "").length > 42 ? 4200 : 1800);
 }
 
+export function setPref(name, value) {
+  runtime.prefs[name] = value;
+  storage.setItem(`pulso-${name}`, value ? "on" : "off");
+}
+
+export function haptic() {
+  if (runtime.prefs.haptics) nativeHaptic();
+}
+
+/** Shows a short confirmation in place inside the active screen header. */
+export function feedback(label) {
+  const el = document.querySelector(".screen.on [data-feedback]");
+  if (!el || !label) return;
+  el.textContent = label;
+  const box = el.parentElement;
+  box.classList.add("on");
+  clearTimeout(box._t);
+  box._t = setTimeout(() => box.classList.remove("on"), 900);
+}
+
 export function current() {
   return activeDevice(runtime.state);
 }
@@ -67,8 +95,4 @@ export function catalogNotes() {
 export function saveDevice(device) {
   runtime.state = upsertDevice(runtime.state, device);
   persist();
-}
-
-export function greetingText() {
-  return tx(greetingKey(new Date().getHours()));
 }

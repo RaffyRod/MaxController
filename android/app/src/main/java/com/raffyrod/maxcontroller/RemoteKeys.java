@@ -22,6 +22,8 @@ final class RemoteKeys {
         if ("left".equals(command)) return "Left";
         if ("right".equals(command)) return "Right";
         if ("power".equals(command)) return "Power";
+        if ("delete".equals(command)) return "Backspace";
+        if ("menu".equals(command)) return "Info";
         if ("input".equals(command) || (command != null && command.startsWith("hdmi"))) return "InputTuner";
         return "Home";
     }
@@ -58,6 +60,12 @@ final class RemoteKeys {
         if ("down".equals(command)) return "KEY_DOWN";
         if ("left".equals(command)) return "KEY_LEFT";
         if ("right".equals(command)) return "KEY_RIGHT";
+        if ("menu".equals(command)) return "KEY_MENU";
+        if ("settings".equals(command)) return "KEY_MENU";
+        if ("guide".equals(command)) return "KEY_GUIDE";
+        if ("play".equals(command)) return "KEY_PLAY";
+        if ("rewind".equals(command)) return "KEY_REWIND";
+        if ("forward".equals(command)) return "KEY_FF";
         return "KEY_HOME";
     }
 

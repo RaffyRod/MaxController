@@ -8,7 +8,10 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import android.view.HapticFeedbackConstants;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 
@@ -21,6 +24,7 @@ public class MaxBridgePlugin extends Plugin {
     private WebRemote webRemote;
     private LanScanner scanner;
     private BluetoothHidRemote bluetooth;
+    private final Map<String, String> platforms = new HashMap<>();
 
     @Override
     public void load() {
@@ -35,6 +39,26 @@ public class MaxBridgePlugin extends Plugin {
         result.put("bluetooth", bluetoothReady());
         result.put("localIp", scanner.localAddress());
         call.resolve(result);
+    }
+
+    @PluginMethod
+    public void haptic(PluginCall call) {
+        getBridge().executeOnMainThread(() -> {
+            getBridge().getWebView().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
+    public void theme(PluginCall call) {
+        boolean dark = Boolean.TRUE.equals(call.getBoolean("dark", false));
+        String hex = call.getString("color", "");
+        getBridge().executeOnMainThread(() -> {
+            int color = hex != null && hex.matches("#[0-9a-fA-F]{6}") ? android.graphics.Color.parseColor(hex) : dark ? 0xFF15110F : 0xFFF6F2EC;
+            getActivity().getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(color));
+            getActivity().getWindow().getDecorView().setBackgroundColor(color);
+            call.resolve();
+        });
     }
 
     @PluginMethod
@@ -97,6 +121,7 @@ public class MaxBridgePlugin extends Plugin {
                 if (raw != null) {
                     for (int i = 0; i < raw.length(); i++) hosts.add(raw.getString(i));
                 }
+                platforms.clear();
                 for (JSObject device : scanner.scan(hosts)) devices.put(device);
                 result.put("devices", devices);
                 result.put("localIp", scanner.localAddress());
@@ -119,7 +144,10 @@ public class MaxBridgePlugin extends Plugin {
             String token = call.getString("token", "");
             boolean linked = false;
             try {
-                if (RokuRemote.speaks(host) || "roku".equals(platform)) {
+                if ("androidtv".equals(platform) && AndroidTvRemote.speaks(host, true)) {
+                    platforms.put(host, "androidtv");
+                    linked = keepOrRefresh(RemoteKeys.realPairToken(token), androidTv.linked(host), true);
+                } else if (RokuRemote.speaks(host) || "roku".equals(platform)) {
                     linked = RokuRemote.speaks(host) || "roku".equals(platform);
                 } else if (fireTv.speaks(host) || "firetv".equals(platform)) {
                     linked = keepOrRefresh(RemoteKeys.realFireToken(token), fireTv.tokenWorks(host, token), fireTv.speaks(host, true) || LanHttp.portOpen(host, 8080, 350));
@@ -158,10 +186,10 @@ public class MaxBridgePlugin extends Plugin {
                     throw new Exception("Esa TV está en otra red");
                 }
                 platform = scanner.resolvePlatform(host, platform);
-                if ("roku".equals(platform) || RokuRemote.speaks(host)) {
+                platforms.put(host, platform);
+                if ("roku".equals(platform)) {
                     platform = "roku";
-                } else if ("firetv".equals(platform) || fireTv.speaks(host)) {
-                    platform = "firetv";
+                } else if ("firetv".equals(platform)) {
                     fireTv.showPin(host);
                 } else if ("samsung".equals(platform) || "lg".equals(platform)) {
                     webRemote.command(host, platform, null, null);
@@ -201,9 +229,7 @@ public class MaxBridgePlugin extends Plugin {
                     call.resolve(result);
                     return;
                 }
-                platform = scanner.resolvePlatform(host, platform);
-                if (RokuRemote.speaks(host)) platform = "roku";
-                else if (fireTv.speaks(host)) platform = "firetv";
+                platform = knownPlatform(host, platform);
                 String token = "";
                 if ("firetv".equals(platform)) {
                     String clean = pin == null ? "" : pin.trim();
@@ -290,9 +316,7 @@ public class MaxBridgePlugin extends Plugin {
                     call.resolve(result);
                     return;
                 }
-                platform = scanner.resolvePlatform(host, platform);
-                if (RokuRemote.speaks(host)) platform = "roku";
-                else if (fireTv.speaks(host)) platform = "firetv";
+                platform = knownPlatform(host, platform);
                 if ("roku".equals(platform)) roku.command(host, command, target, text);
                 else if ("firetv".equals(platform)) fireTv.command(host, token, command, target, text);
                 else if ("vizio".equals(platform)) vizio.command(host, token, command, target, text);
@@ -302,11 +326,20 @@ public class MaxBridgePlugin extends Plugin {
                 result.put("ok", true);
                 call.resolve(result);
             } catch (Exception error) {
+                platforms.remove(host);
                 result.put("ok", false);
                 result.put("reason", commandReason(error.getMessage()));
                 call.resolve(result);
             }
         });
+    }
+
+    private String knownPlatform(String host, String platform) {
+        String known = platforms.get(host);
+        if (known != null) return known;
+        String resolved = scanner.resolvePlatform(host, platform);
+        platforms.put(host, resolved);
+        return resolved;
     }
 
     private boolean keepOrRefresh(boolean hasToken, boolean tokenWorks, boolean reachable) {
