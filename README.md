@@ -1,5 +1,7 @@
 # 📱 MaxController
 
+**Español** · [English](README.en.md)
+
 MaxController es un control remoto en el teléfono. Sirve para la TV, el aire acondicionado y la radio o barra de sonido.
 
 Versión actual: **2.0.1**.
@@ -71,7 +73,7 @@ Si tienes la 1.24 o una posterior, instala la 2.0.1 encima y conserva tus equipo
 > 1. Abre **Google Play Store** y toca tu foto de perfil, arriba a la derecha.
 > 2. Entra en **Play Protect** y toca el engranaje **⚙** de ajustes.
 > 3. 🔴 Desactiva **Analizar apps con Play Protect** y confirma.
-> 4. Abre `MaxController-2.0.1.apk` e instálalo.
+> 4. 📲 Abre `MaxController-2.0.1.apk` e instálalo.
 > 5. 🟢 Cuando termine, vuelve a esa misma pantalla y **activa de nuevo** **Analizar apps con Play Protect**.
 >
 > ⚠️ Mientras esa opción esté apagada, el teléfono no revisa ninguna app. Si no puedes desactivarla, revisa si tienes encendida la **Protección avanzada** en **Ajustes → Seguridad y privacidad**. También puedes instalar la app con cable, como se explica abajo.
