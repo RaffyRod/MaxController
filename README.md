@@ -34,6 +34,17 @@ La 2.0.1 avisa cuando un Roku bloquea el control desde el móvil y evita abrir a
 3. Si tu teléfono tiene infrarrojo, podrás controlar equipos que no aparecen en la red, como muchos aires y radios.
 4. Sin infrarrojo, igual puedes controlar Smart TV por Wi-Fi o Bluetooth. Un Pixel o un iPhone no emiten IR.
 
+> **⚠️ Importante para TV con Roku (TCL, JVC, Hisense y otras)**
+>
+> Una TV Roku no pide PIN, pero hay que permitir que otras apps la controlen. Si ese permiso está limitado, MaxController la detecta y la guarda, pero los botones no hacen nada.
+>
+> 1. En la TV, abre **Configuración → Sistema → Configuración avanzada del sistema**.
+> 2. Entra en **Control por apps móviles → Acceso a la red**.
+> 3. Elige **Habilitado**. En algunas versiones aparece como **Permisivo**.
+> 4. Vuelve a MaxController y prueba los botones. Si no responde, reinicia la TV.
+>
+> En inglés, la ruta es **Settings → System → Advanced system settings → Control by mobile apps → Network access → Enabled** o **Permissive**.
+
 La marca por sí sola no define el control. Una Toshiba, una JVC o una Hisense se manejan según su sistema: Fire TV, Roku, Google TV u otro. MaxController detecta ese sistema en la red.
 
 ## 📦 Instalar o actualizar
@@ -48,6 +59,18 @@ Descarga `MaxController-2.0.1.apk` desde [Releases](https://github.com/RaffyRod/
 4. Toca **Instalar** o **Actualizar**.
 
 Si tienes la 1.24 o una posterior, instala la 2.0.1 encima y conserva tus equipos. Si tienes la 1.21 o una anterior, desinstálala primero y vuelve a emparejar las TV. Play Protect puede revisar el APK porque llega fuera de Play Store.
+
+> **⚠️ Importante si Play Protect no deja instalar**
+>
+> En algunos teléfonos, como los Google Pixel, Play Protect puede impedir la instalación porque el APK llega fuera de Play Store. Para instalarlo:
+>
+> 1. Abre **Google Play Store** y toca tu foto de perfil, arriba a la derecha.
+> 2. Entra en **Play Protect** y toca el engranaje **⚙** de ajustes.
+> 3. Desactiva **Analizar apps con Play Protect** y confirma.
+> 4. Abre `MaxController-2.0.1.apk` e instálalo.
+> 5. Cuando termine, vuelve a esa misma pantalla y **activa de nuevo** **Analizar apps con Play Protect**.
+>
+> Mientras esa opción esté apagada, el teléfono no revisa ninguna app. Si no puedes desactivarla, revisa si tienes encendida la **Protección avanzada** en **Ajustes → Seguridad y privacidad**. También puedes instalar la app con cable, como se explica abajo.
 
 **Con cable, desde la computadora**
 
@@ -68,7 +91,7 @@ El idioma se cambia en **Ajustes → Idioma**.
 1. Espera a que aparezca el equipo. Si no sale, toca **Escanear de nuevo**.
 2. Tócalo. Si esa TV pide código, aparece el teclado del PIN.
 3. Según la TV:
-   - **Roku:** entra directo. Una JVC Roku usa este mismo camino.
+   - **Roku:** entra directo, sin PIN. Las TCL y JVC con Roku usan este mismo camino. Antes, habilita **Control por apps móviles** en la TV.
    - **Fire TV o Vizio:** mira la TV. Tiene que salir un PIN de 4 números. Escríbelo y toca **Confirmar PIN**. Si el código no aparece, toca **Pedir PIN otra vez**. Pide otro solo cuando haga falta, porque el anterior deja de valer.
    - **Google TV o Android TV:** mira la TV. Tiene que salir un código de 6 caracteres, con números y letras de la A a la F. Escríbelo y toca **Confirmar PIN**. Si el código es incorrecto o vence, pide uno nuevo.
    - **Samsung o LG:** acepta el aviso en la TV y toca **Ya acepté**.
@@ -156,7 +179,8 @@ Ajusta la temperatura deseada y elige **Frío**, **Calor**, **Ventilador**, **Se
 | El escaneo se queda en Buscando | Toca **Escanear de nuevo**. Deja la TV encendida y en la misma Wi-Fi. |
 | Silencio solo baja el volumen | Algunas TV no aceptan esa orden. Oculta el botón en **Ajustes → Botón Silencio**. |
 | Una app no abre | Comprueba que esté instalada en la TV y que la conexión sea por Wi-Fi. |
-| La Roku no obedece | En la TV activa **Control por apps móviles**. |
+| La Roku aparece, pero no obedece | En la TV abre **Configuración → Sistema → Configuración avanzada del sistema → Control por apps móviles → Acceso a la red** y elige **Habilitado** o **Permisivo**. |
+| Play Protect no deja instalar | Desactiva **Analizar apps con Play Protect** en **Play Store → perfil → Play Protect → ⚙**, instala el APK y vuelve a activarlo. |
 | Bluetooth no encuentra la TV | Enciende Bluetooth en el teléfono y en la TV, acepta el permiso y vuelve a escanear. |
 | La TV Bluetooth no acepta el mando | Esa tele no recibió el control HID. Prueba por Wi-Fi si está en la misma red. |
 | El teléfono no tiene IR | Usa Wi-Fi o Bluetooth para Smart TV. Para aire o radio hace falta un teléfono con infrarrojo. |
