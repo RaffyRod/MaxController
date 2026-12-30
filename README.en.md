@@ -52,7 +52,7 @@ The brand alone does not determine how a TV is controlled. A Toshiba, JVC, or Hi
 
 ## 📦 Install or update
 
-Download `MaxController-2.0.1.apk` from [Releases](https://github.com/RaffyRod/MaxController/releases/latest). If you build the APK yourself, it is saved to `dist/MaxController-debug.apk`.
+Download `MaxController-2.0.1.apk` from [Releases](https://github.com/RaffyRod/MaxController/releases/latest). If you build the APK yourself, it is saved to `dist/MaxController.apk`.
 
 **On the phone**
 
@@ -79,7 +79,7 @@ If you have 1.24 or later, install 2.0.1 over it and keep your devices. If you h
 **Over a cable, from your computer**
 
 ```bash
-adb install -r dist/MaxController-debug.apk
+adb install -r dist/MaxController.apk
 ```
 
 ## 🚀 First use
@@ -199,7 +199,7 @@ Set the target temperature and choose **Cool**, **Heat**, **Fan**, **Dry**, or *
 - 📶 Bluetooth: `BluetoothHidDevice` when the phone can advertise itself as a remote.
 - 📡 Infrared: `ConsumerIrManager` when the phone has an IR blaster.
 - 🧪 Tests: `node:test` for the interface and logic, Android unit tests, and Playwright E2E tests in `e2e/`.
-- 🏗️ APK: Gradle. The file is written to `dist/MaxController-debug.apk`.
+- 🏗️ APK: Gradle. The file is written to `dist/MaxController.apk`.
 
 ## 🧰 Building the APK
 

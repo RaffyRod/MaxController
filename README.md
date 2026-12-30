@@ -54,7 +54,7 @@ La marca por sí sola no define el control. Una Toshiba, una JVC o una Hisense s
 
 ## 📦 Instalar o actualizar
 
-Descarga `MaxController-2.0.1.apk` desde [Releases](https://github.com/RaffyRod/MaxController/releases/latest). Si generas el APK tú mismo, queda en `dist/MaxController-debug.apk`.
+Descarga `MaxController-2.0.1.apk` desde [Releases](https://github.com/RaffyRod/MaxController/releases/latest). Si generas el APK tú mismo, queda en `dist/MaxController.apk`.
 
 **En el teléfono**
 
@@ -81,7 +81,7 @@ Si tienes la 1.24 o una posterior, instala la 2.0.1 encima y conserva tus equipo
 **Con cable, desde la computadora**
 
 ```bash
-adb install -r dist/MaxController-debug.apk
+adb install -r dist/MaxController.apk
 ```
 
 ## 🚀 Primer uso
@@ -201,7 +201,7 @@ Ajusta la temperatura deseada y elige **Frío**, **Calor**, **Ventilador**, **Se
 - 📶 Bluetooth: `BluetoothHidDevice` cuando el teléfono puede anunciarse como mando.
 - 📡 Infrarrojo: `ConsumerIrManager` cuando el teléfono tiene emisor.
 - 🧪 Pruebas: `node:test` para la interfaz y la lógica, pruebas unitarias de Android y pruebas E2E con Playwright en `e2e/`.
-- 🏗️ APK: Gradle. El archivo sale en `dist/MaxController-debug.apk`.
+- 🏗️ APK: Gradle. El archivo sale en `dist/MaxController.apk`.
 
 ## 🧰 Para quien genera el APK
 
