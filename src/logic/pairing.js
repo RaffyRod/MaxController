@@ -10,6 +10,7 @@ export function usesPinPair(found) {
 export function pinHint(found) {
   if (found?.pin) return `La TV muestra ${found.pin}.`;
   if (found?.platform === "androidtv") return "Mira la TV. Debe salir un código de 6 caracteres.";
+  if (found?.platform === "lg") return "Mira la TV. Debe salir un PIN de 8 números.";
   return "Mira la TV. Debe salir un PIN de 4 números.";
 }
 
@@ -18,6 +19,7 @@ export function pinReady(found, input = "") {
   if (!entered) return "Escribe el PIN de la TV";
   if (found?.platform === "androidtv" && !/^[0-9a-fA-F]{6}$/.test(entered)) return "PIN incorrecto";
   if ((found?.platform === "firetv" || found?.platform === "vizio") && !/^\d{4}$/.test(entered)) return "PIN incorrecto";
+  if (found?.platform === "lg" && !/^\d{8}$/.test(entered)) return "PIN incorrecto";
   return "";
 }
 
@@ -25,6 +27,10 @@ export function wifiLinked(device) {
   if (device?.transport === "bluetooth") return Boolean(device.token);
   if (!device || device.transport !== "wifi") return true;
   if (device.demo) return Boolean(device.token);
+  if (device.platform === "lg") {
+    const key = String(device.token || "").trim();
+    return key.length > 0 && key !== "lg-token";
+  }
   if (!PIN_PLATFORMS.has(device.platform)) return true;
   const token = String(device.token || "").trim();
   return token.length > 0 && token !== `${device.platform}-token` && !token.endsWith("-token");
@@ -65,7 +71,7 @@ export function confirmWifiPair(session, input = "") {
     return {
       step: "ready",
       found: session.found,
-      token: `${session.found.platform}-token`,
+      token: pairToken(session.found),
     };
   }
   if (session.step === "pin") {
@@ -79,10 +85,15 @@ export function confirmWifiPair(session, input = "") {
     return {
       step: "ready",
       found: session.found,
-      token: `${session.found.platform}-token`,
+      token: pairToken(session.found),
     };
   }
   return session;
+}
+
+function pairToken(found) {
+  if (found?.platform === "lg") return "lg-browser";
+  return `${found?.platform || "wifi"}-token`;
 }
 
 export function deviceFromWifi(session, room = "Sala") {

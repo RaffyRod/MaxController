@@ -54,6 +54,21 @@ test("pairing the same Wi-Fi TV again replaces the saved device", () => {
   assert.equal(state.devices[0].token, "roku-nuevo");
 });
 
+test("LG Wi-Fi pairing waits for approval and rejects a placeholder token", () => {
+  const found = scanNetwork().find((item) => item.platform === "lg");
+  const session = beginWifiPair(found);
+  assert.equal(session.step, "approve");
+  assert.equal(pinHint({ platform: "lg", pair: "pin" }), "Mira la TV. Debe salir un PIN de 8 números.");
+  assert.equal(pinReady({ platform: "lg" }, "1234567"), "PIN incorrecto");
+  assert.equal(pinReady({ platform: "lg" }, "12345678"), "");
+  const ready = confirmWifiPair(session);
+  assert.equal(ready.step, "ready");
+  assert.equal(deviceFromWifi(ready).token, "lg-browser");
+  assert.equal(wifiLinked({ transport: "wifi", platform: "lg", token: "lg-token" }), false);
+  assert.equal(wifiLinked({ transport: "wifi", platform: "lg", token: "lg-browser" }), true);
+  assert.equal(wifiLinked({ transport: "wifi", platform: "lg", token: "client-key" }), true);
+});
+
 test("Samsung Wi-Fi pairing waits for approval on the TV", () => {
   const found = scanNetwork().find((item) => item.platform === "samsung");
   const session = beginWifiPair(found);

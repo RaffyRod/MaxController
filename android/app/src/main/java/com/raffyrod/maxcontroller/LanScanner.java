@@ -66,7 +66,8 @@ final class LanScanner {
 
     String resolvePlatform(String host, String platform) {
         if (RokuRemote.speaks(host)) return "roku";
-        if ("samsung".equals(platform) || "lg".equals(platform)) return platform;
+        if ("samsung".equals(platform)) return platform;
+        if ("lg".equals(platform) || LgRemote.speaks(host, true)) return "lg";
         if ("firetv".equals(platform) || fireTv.speaks(host)) return "firetv";
         if ("vizio".equals(platform) || vizio.speaks(host, true)) return "vizio";
         if (AndroidTvRemote.speaks(host, true)) return "androidtv";
@@ -321,7 +322,8 @@ final class LanScanner {
     private void probeHost(Map<String, JSObject> found, String host) {
         if (host == null || host.isEmpty()) return;
         boolean rokuPort = LanHttp.portOpen(host, 8060, 220);
-        if (!rokuPort && !LanHttp.portOpen(host, 8009, 280) && !LanHttp.portOpen(host, 7345, 220) && !LanHttp.portOpen(host, 9000, 220) && !LanHttp.portOpen(host, 6466, 220) && !LanHttp.portOpen(host, 6467, 220)) {
+        boolean lgPort = LgRemote.speaks(host, true);
+        if (!rokuPort && !lgPort && !LanHttp.portOpen(host, 8009, 280) && !LanHttp.portOpen(host, 7345, 220) && !LanHttp.portOpen(host, 9000, 220) && !LanHttp.portOpen(host, 6466, 220) && !LanHttp.portOpen(host, 6467, 220)) {
             return;
         }
         JSObject device = new JSObject();
@@ -349,6 +351,11 @@ final class LanScanner {
             device.put("name", "Google TV " + host);
             device.put("brand", "Google TV");
             device.put("platform", "androidtv");
+        } else if (lgPort) {
+            device.put("name", "LG " + host);
+            device.put("brand", "LG");
+            device.put("platform", "lg");
+            device.put("pair", "approve");
         } else {
             return;
         }

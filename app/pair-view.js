@@ -19,6 +19,7 @@ export function pairView(session, waiting, tx, say) {
   if (!session) return null;
   const pin = session.step === "pin";
   const android = session.found?.platform === "androidtv";
+  const lg = session.found?.platform === "lg";
   return {
     title: pin ? tx("enterPin") : tx("confirmTv"),
     copy: waiting
@@ -32,9 +33,9 @@ export function pairView(session, waiting, tx, say) {
     confirmDisabled: waiting,
     confirmLabel: waiting ? tx("askingPinShort") : pin ? tx("confirmPin") : tx("accepted"),
     retryHidden: waiting || !pin || Boolean(session.pin),
-    maxLength: android ? 6 : 4,
+    maxLength: android ? 6 : lg ? 8 : 4,
     inputMode: android ? "text" : "numeric",
     autocapitalize: android ? "characters" : "off",
-    placeholder: android ? tx("pin6") : tx("pin4"),
+    placeholder: android ? tx("pin6") : lg ? tx("pin8") : tx("pin4"),
   };
 }

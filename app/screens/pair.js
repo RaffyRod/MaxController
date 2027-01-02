@@ -45,14 +45,15 @@ function renderPinMessage() {
   const field = document.querySelector("#pin-field");
   const msg = document.querySelector("#pin-msg");
   field.classList.toggle("bad", Boolean(runtime.pairError));
-  msg.textContent = runtime.pairError ? say(runtime.pairError) : tx(pinLength === 6 ? "pinHelp6" : "pinHelp4");
+  msg.textContent = runtime.pairError ? say(runtime.pairError) : tx(pinLength === 6 ? "pinHelp6" : pinLength === 8 ? "pinHelp8" : "pinHelp4");
 }
 
 function renderPad() {
   const pad = document.querySelector("#pin-pad");
   if (pad.dataset.length === String(pinLength)) return;
   pad.dataset.length = String(pinLength);
-  pad.classList.toggle("digits", pinLength === 4);
+  pad.classList.toggle("digits", pinLength !== 6);
+  document.querySelector("#pin-cells")?.classList.toggle("long", pinLength === 8);
   pad.innerHTML = `${pinKeys(pinLength).map((key) => `<button data-pin-key="${key}">${key}</button>`).join("")}<button class="erase" data-pin-key="erase">${icon("backspace")}</button>`;
 }
 

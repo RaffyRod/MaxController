@@ -8,6 +8,8 @@ Current version: **2.0.1**.
 
 Version 2.0.1 warns you when a Roku blocks mobile control and no longer tries to open Fire TV apps listed as not installed. It also adds the Dark Fire, Blue Fire, and Inferno dark themes, plus E2E tests with TV simulators.
 
+This build fixes LG TV pairing: the TV shows the approval prompt or an 8-digit PIN, and the app stores the permission. On **Home**, rooms are chosen from a menu under the title.
+
 ## 🆕 What's new in 2.0.0
 
 - **New design:** a Home screen grouped by room with quick actions, a cleaner remote, and a **Settings** section.
@@ -98,7 +100,8 @@ The app follows your phone's language. You can change it in **Settings → Langu
    - **Roku:** connects directly, with no PIN. TCL and JVC Roku TVs work the same way. First, enable **Control by mobile apps** on the TV.
    - **Fire TV or Vizio:** look at the TV. A 4-digit PIN should appear. Enter it and tap **Confirm PIN**. If the code does not appear, tap **Ask for the PIN again**. Only ask for a new one when needed, because the previous code stops working.
    - **Google TV or Android TV:** look at the TV. A 6-character code with numbers and letters A to F should appear. Enter it and tap **Confirm PIN**. If the code is wrong or expires, ask for a new one.
-   - **Samsung or LG:** accept the prompt on the TV and tap **I accepted**.
+   - **Samsung:** accept the prompt on the TV and tap **I accepted**.
+   - **LG:** keep the connection open. Accept the prompt on the TV and tap **I accepted**. If the LG shows an 8-digit PIN, enter it and tap **Confirm PIN**.
 4. Give it a name and choose or type the room.
 5. Tap **Save and control**.
 
@@ -139,7 +142,7 @@ Included brands, among others:
 
 ## 🎮 Everyday use
 
-- **Home:** devices are grouped by room, and you can filter with **All** or a room name. The active TV offers apps, volume, pause, and power without opening the remote. Other devices have their own shortcuts, such as power or adjusting the AC temperature.
+- **Home:** devices are grouped by room. Tap the button under **My home** and choose **All** or a room from the list. The active TV offers apps, volume, pause, and power without opening the remote. Other devices have their own shortcuts, such as power or adjusting the AC temperature.
 - **Delete:** tap the trash icon on the device and confirm with **Delete**.
 - **Remote:** the controls for the active device.
 - **Apps:** one tap opens the platform on the Wi-Fi TV. **Search with the keyboard** takes you straight to typing.
@@ -189,13 +192,15 @@ Set the target temperature and choose **Cool**, **Heat**, **Fan**, **Dry**, or *
 | The Bluetooth TV does not accept the remote | That TV did not accept the HID controller. Try Wi-Fi if it is on the same network. |
 | The phone has no IR | Use Wi-Fi or Bluetooth for Smart TVs. Air conditioners and radios need a phone with an infrared blaster. |
 | Samsung or LG does not respond | Accept the prompt on the TV and press the button again. |
+| The LG shows neither the prompt nor the PIN | Keep the TV on and on the same Wi-Fi. Tap it again in the scan and wait for the prompt or the 8-digit PIN. |
+| I cannot find a room on Home | Tap the button under **My home** and choose the room from the list. |
 
 ## 🧱 Stack
 
 - 🟨 Interface and logic: HTML, CSS, and JavaScript in `app/` and `src/logic/`. Themes live in `app/themes.js`.
 - 📱 Android app: Capacitor 9, with the native `MaxBridge` plugin.
 - ☕ Native: Java, JDK 21, Android SDK, `minSdk` 24, and `compileSdk` 36.
-- 📶 Local network: SSDP and DIAL to find the TV. Fire TV uses the remote service on port 8009 and the HTTPS API on 8080. Google TV and Android TV use port 6467 for pairing and 6466 for control. Vizio uses SmartCast on 7345 or 9000. Roku uses ECP. Samsung and LG use WebSocket.
+- 📶 Local network: SSDP and DIAL to find the TV. Fire TV uses the remote service on port 8009 and the HTTPS API on 8080. Google TV and Android TV use port 6467 for pairing and 6466 for control. Vizio uses SmartCast on 7345 or 9000. Roku uses ECP. Samsung uses WebSocket. LG uses SSAP on ports 3000 and 3001.
 - 📶 Bluetooth: `BluetoothHidDevice` when the phone can advertise itself as a remote.
 - 📡 Infrared: `ConsumerIrManager` when the phone has an IR blaster.
 - 🧪 Tests: `node:test` for the interface and logic, Android unit tests, and Playwright E2E tests in `e2e/`.
@@ -219,7 +224,7 @@ npm run check
 npm run report
 ```
 
-The hooks in `.githooks/` are installed by `npm install`, `npm test`, or `npm run check` and run `npm run check` before every commit: JavaScript and Android unit tests, plus the E2E tests with Fire Stick, Fire TV, Roku, Google TV, and Vizio simulators. That validation also runs when a commit tries to skip the pre-commit hook. Any `Co-authored-by` line is also removed from the message. The E2E tests use the same native code as the APK. If any test fails, the commit is not created. Results are saved to `reports/index.html`, and the details of each E2E test to `reports/e2e/index.html`.
+The hooks in `.githooks/` are installed by `npm install`, `npm test`, or `npm run check` and run `npm run check` before every commit: JavaScript and Android unit tests, plus the E2E tests with Fire Stick, Fire TV, Roku, Google TV, Vizio, and LG simulators. That validation also runs when a commit tries to skip the pre-commit hook. Any `Co-authored-by` line is also removed from the message. The E2E tests use the same native code as the APK. If any test fails, the commit is not created. Results are saved to `reports/index.html`, and the details of each E2E test to `reports/e2e/index.html`.
 
 To start a standalone simulator:
 

@@ -68,10 +68,12 @@ export function roomNames(devices, tx) {
   return [...new Set(devices.map((device) => displayRoom(device.room, tx)))];
 }
 
-export function roomChipsMarkup(devices, selected, tx) {
-  const chip = (value, label) =>
-    `<button class="chip${value === selected ? " on" : ""}" data-room="${esc(value)}" aria-pressed="${value === selected}">${esc(label)}</button>`;
-  return chip("", tx("all")) + roomNames(devices, tx).map((room) => chip(room, room)).join("");
+export function roomMenuMarkup(devices, selected, open, tx) {
+  const label = selected || tx("all");
+  const option = (value, text) =>
+    `<button class="room-option${value === selected ? " on" : ""}" role="option" data-room="${esc(value)}" aria-selected="${value === selected}">${esc(text)}</button>`;
+  const options = option("", tx("all")) + roomNames(devices, tx).map((room) => option(room, room)).join("");
+  return `<button type="button" class="room-toggle" data-room-toggle aria-expanded="${open}" aria-controls="room-options" aria-label="${esc(tx("rooms"))}"><span>${esc(label)}</span>${icon("down")}</button><div class="room-options" id="room-options" role="listbox" aria-label="${esc(tx("rooms"))}"${open ? "" : " hidden"}>${options}</div>`;
 }
 
 function quickButton(id, press, name, label) {

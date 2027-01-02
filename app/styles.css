@@ -79,6 +79,14 @@ body.native .app { padding-bottom: var(--safe-b); }
 .app .link { color: var(--accent-text); }
 
 .chips { flex: none; margin-bottom: 12px; padding-bottom: 0; }
+.room-pick { flex: none; margin-bottom: 12px; }
+.room-toggle { width: 100%; min-height: 48px; border: 0; border-radius: 16px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); font-weight: 700; }
+.room-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-toggle .i { width: 20px; height: 20px; flex: none; }
+.room-toggle[aria-expanded="true"] .i { transform: rotate(180deg); }
+.room-options { display: grid; gap: 4px; margin-top: 8px; padding: 8px; border-radius: 18px; background: var(--surface); max-height: min(40vh, 320px); overflow: auto; }
+.room-option { min-height: 48px; border: 0; border-radius: 12px; padding: 0 12px; text-align: left; background: transparent; font-weight: 600; }
+.app .room-option.on { background: var(--sunk); }
 .chip { min-height: 44px; border: 0; border-radius: 99px; padding: 0 16px; font-weight: 600; font-size: 14px; background: var(--surface); }
 .app .chip.on { background: var(--text); color: var(--bg); }
 
@@ -205,6 +213,8 @@ body.form-tablet .dpad, body.native-tablet .dpad { width: var(--pad, 320px); }
 .cells { position: relative; display: flex; gap: 8px; }
 .cells span { flex: 1; min-width: 0; height: 58px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; font-weight: 700; background: var(--surface); border: 2px solid transparent; font-variant-numeric: tabular-nums; }
 .cells span.cur { border-color: var(--accent); }
+.cells.long { gap: 4px; }
+.cells.long span { height: 52px; font-size: 20px; border-radius: 12px; }
 #pin-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
 .pin-msg { margin-top: 8px; font-size: 14px; line-height: 1.4; color: var(--muted); min-height: 20px; }
 .pin.bad .cells span { border-color: var(--err); }

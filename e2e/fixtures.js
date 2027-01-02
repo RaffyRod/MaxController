@@ -5,6 +5,7 @@ import { identity } from "./native/build.js";
 import { createFireTv } from "./simulators/firetv.js";
 import { createGoogleTv } from "./simulators/googletv.js";
 import { createRoku } from "./simulators/roku.js";
+import { createLg } from "./simulators/lg.js";
 import { createVizio } from "./simulators/vizio.js";
 
 const BRIDGE_METHODS = ["capabilities", "haptic", "theme", "transmit", "bluetoothScan", "scan", "checkLink", "pairStart", "pairFinish", "command"];
@@ -59,6 +60,10 @@ export class Lab {
 
   vizio(options = {}) {
     return createVizio({ tls: this.tls }).then((device) => this.attach(device, options.host));
+  }
+
+  lg(options = {}) {
+    return createLg(options).then((device) => this.attach(device, options.host, options.announce));
   }
 
   /** Makes a simulated device unreachable without destroying its state. */
@@ -168,7 +173,12 @@ export class Lab {
   async pair(device, name = device.name) {
     await this.scan();
     await this.found(device).click();
-    if (device.platform !== "roku") {
+    if (device.platform === "lg" && device.pairing !== "PIN") {
+      await expect(this.button("Ya acepté")).toBeVisible();
+      await expect.poll(() => device.prompt).toBe(true);
+      device.accept();
+      await this.button("Ya acepté").click();
+    } else if (device.platform !== "roku") {
       await expect.poll(() => device.pin).toBeTruthy();
       await this.enterPin(device.pin);
     }

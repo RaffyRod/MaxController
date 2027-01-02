@@ -69,6 +69,7 @@ function show(name) {
   setSheet(false);
   runtime.resetKeyboard?.();
   if (name !== "home") runtime.confirmDelete = "";
+  if (name !== "home") runtime.roomMenuOpen = false;
   runtime.screens.forEach((el) => el.classList.toggle("on", el.dataset.screen === name));
   runtime.app?.classList.toggle("focus", FOCUS_SCREENS.has(name));
   const nav = navName(name);
@@ -203,7 +204,8 @@ async function startWifiPair(found) {
       finishWifiPair();
       return;
     }
-    if (started.platform === "firetv" || started.platform === "androidtv" || started.platform === "vizio") found.pair = "pin";
+    if (started.pair) found.pair = started.pair;
+    if (started.platform === "firetv" || started.platform === "androidtv" || started.platform === "vizio" || found.pair === "pin") found.pair = "pin";
     runtime.wifiSession = beginWifiPair(found);
     show("pair");
     return;
@@ -437,9 +439,20 @@ document.addEventListener("click", async (event) => {
     [...document.querySelectorAll("[data-mute-pref]")].find((el) => el.dataset.mutePref === id)?.focus();
     return;
   }
+  if (runtime.roomMenuOpen && !event.target.closest("#room-pick")) {
+    runtime.roomMenuOpen = false;
+    renderHome();
+  }
+  if (event.target.closest("[data-room-toggle]")) {
+    runtime.roomMenuOpen = !runtime.roomMenuOpen;
+    renderHome();
+    document.querySelector("[data-room-toggle]")?.focus();
+    return;
+  }
   const roomBtn = event.target.closest("[data-room]");
   if (roomBtn) {
     runtime.roomFilter = roomBtn.dataset.room;
+    runtime.roomMenuOpen = false;
     renderHome();
     return;
   }
@@ -626,12 +639,23 @@ document.addEventListener("click", async (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") setSheet(false);
+  if (event.key === "Escape") {
+    setSheet(false);
+    if (runtime.roomMenuOpen) {
+      runtime.roomMenuOpen = false;
+      renderHome();
+    }
+  }
 });
 
 window.pulsoBack = () => {
   if (document.querySelector(".sheet.on")) {
     setSheet(false);
+    return true;
+  }
+  if (runtime.roomMenuOpen) {
+    runtime.roomMenuOpen = false;
+    renderHome();
     return true;
   }
   if (runtime.confirmDelete) {

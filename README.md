@@ -8,6 +8,8 @@ Versión actual: **2.0.1**.
 
 La 2.0.1 avisa cuando un Roku bloquea el control desde el móvil y evita abrir apps de Fire TV que figuran como no instaladas. También suma los temas oscuros Dark Fire, Fuego Azul e Infierno, y pruebas E2E con simuladores de TV.
 
+Esta versión corrige el emparejado de las TV LG: la tele muestra el aviso de aprobación o un PIN de 8 números, y la app guarda el permiso. En **Casa**, las habitaciones se eligen en un menú bajo el título.
+
 ## 🆕 Novedades de la 2.0.0
 
 - **Diseño nuevo:** Casa por habitaciones con accesos rápidos, un mando más limpio y una sección de **Ajustes**.
@@ -100,7 +102,8 @@ El idioma se cambia en **Ajustes → Idioma**.
    - **Roku:** entra directo, sin PIN. Las TCL y JVC con Roku usan este mismo camino. Antes, habilita **Control por apps móviles** en la TV.
    - **Fire TV o Vizio:** mira la TV. Tiene que salir un PIN de 4 números. Escríbelo y toca **Confirmar PIN**. Si el código no aparece, toca **Pedir PIN otra vez**. Pide otro solo cuando haga falta, porque el anterior deja de valer.
    - **Google TV o Android TV:** mira la TV. Tiene que salir un código de 6 caracteres, con números y letras de la A a la F. Escríbelo y toca **Confirmar PIN**. Si el código es incorrecto o vence, pide uno nuevo.
-   - **Samsung o LG:** acepta el aviso en la TV y toca **Ya acepté**.
+   - **Samsung:** acepta el aviso en la TV y toca **Ya acepté**.
+   - **LG:** deja la conexión abierta. Acepta el aviso en la TV y toca **Ya acepté**. Si la LG muestra un PIN de 8 números, escríbelo y toca **Confirmar PIN**.
 4. Ponle nombre y elige o escribe la habitación.
 5. Toca **Guardar y controlar**.
 
@@ -141,7 +144,7 @@ Marcas incluidas, entre otras:
 
 ## 🎮 Uso diario
 
-- **Casa:** los equipos aparecen agrupados por habitación y puedes filtrar con **Todas** o el nombre de cada una. La TV activa ofrece apps, volumen, pausa y apagado sin entrar al mando. Los demás equipos tienen sus propios accesos, como apagar o ajustar la temperatura del aire.
+- **Casa:** los equipos aparecen agrupados por habitación. Toca el botón bajo **Mi casa** y elige **Todas** o una habitación en la lista. La TV activa ofrece apps, volumen, pausa y apagado sin entrar al mando. Los demás equipos tienen sus propios accesos, como apagar o ajustar la temperatura del aire.
 - **Eliminar:** toca la papelera del equipo y confirma **Eliminar**.
 - **Mando:** el control del equipo activo.
 - **Apps:** un toque abre la plataforma en la TV Wi-Fi. **Buscar con el teclado** lleva directo a escribir.
@@ -191,13 +194,15 @@ Ajusta la temperatura deseada y elige **Frío**, **Calor**, **Ventilador**, **Se
 | La TV Bluetooth no acepta el mando | Esa tele no recibió el control HID. Prueba por Wi-Fi si está en la misma red. |
 | El teléfono no tiene IR | Usa Wi-Fi o Bluetooth para Smart TV. Para aire o radio hace falta un teléfono con infrarrojo. |
 | Samsung o LG no obedecen | Acepta el aviso en la TV y vuelve a pulsar el botón. |
+| La LG no muestra el aviso ni el PIN | Deja la TV encendida y en la misma Wi-Fi. Tócala otra vez en el escaneo y espera el aviso o el PIN de 8 números. |
+| No encuentro una habitación en Casa | Toca el botón bajo **Mi casa** y elige la habitación en la lista. |
 
 ## 🧱 Stack
 
 - 🟨 Interfaz y lógica: HTML, CSS y JavaScript en `app/` y `src/logic/`. Los temas están en `app/themes.js`.
 - 📱 App Android: Capacitor 9, con el plugin nativo `MaxBridge`.
 - ☕ Nativo: Java, JDK 21, Android SDK, `minSdk` 24 y `compileSdk` 36.
-- 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Google TV y Android TV usan los puertos 6467 para emparejar y 6466 para controlar. Vizio usa SmartCast en 7345 o 9000. Roku usa ECP. Samsung y LG usan WebSocket.
+- 📶 Red local: SSDP y DIAL para encontrar la TV. Fire TV usa el servicio remoto en el puerto 8009 y la API HTTPS en el 8080. Google TV y Android TV usan los puertos 6467 para emparejar y 6466 para controlar. Vizio usa SmartCast en 7345 o 9000. Roku usa ECP. Samsung usa WebSocket. LG usa SSAP en los puertos 3000 y 3001.
 - 📶 Bluetooth: `BluetoothHidDevice` cuando el teléfono puede anunciarse como mando.
 - 📡 Infrarrojo: `ConsumerIrManager` cuando el teléfono tiene emisor.
 - 🧪 Pruebas: `node:test` para la interfaz y la lógica, pruebas unitarias de Android y pruebas E2E con Playwright en `e2e/`.
@@ -221,7 +226,7 @@ npm run check
 npm run report
 ```
 
-Los controles de `.githooks/` se instalan con `npm install`, `npm test` o `npm run check` y ejecutan `npm run check` antes de cada commit: pruebas unitarias de JavaScript y Android y las E2E con simuladores de Fire Stick, Fire TV, Roku, Google TV y Vizio. Esa validación también se aplica cuando un commit intenta saltarse el pre-commit. Además, se quita cualquier línea `Co-authored-by` del mensaje. Las E2E usan el mismo código nativo del APK. Si alguna falla, el commit no se crea. El resultado queda en `reports/index.html`, y el detalle de cada E2E en `reports/e2e/index.html`.
+Los controles de `.githooks/` se instalan con `npm install`, `npm test` o `npm run check` y ejecutan `npm run check` antes de cada commit: pruebas unitarias de JavaScript y Android y las E2E con simuladores de Fire Stick, Fire TV, Roku, Google TV, Vizio y LG. Esa validación también se aplica cuando un commit intenta saltarse el pre-commit. Además, se quita cualquier línea `Co-authored-by` del mensaje. Las E2E usan el mismo código nativo del APK. Si alguna falla, el commit no se crea. El resultado queda en `reports/index.html`, y el detalle de cada E2E en `reports/e2e/index.html`.
 
 Para levantar un simulador suelto:
 

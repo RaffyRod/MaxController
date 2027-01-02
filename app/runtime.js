@@ -28,6 +28,7 @@ export const runtime = {
   lang: detectLang(localStorage.getItem("pulso-lang"), navigator.language),
   irNote: "",
   roomFilter: "",
+  roomMenuOpen: false,
   pairChecking: false,
   pairError: "",
   pairNeedsRetry: false,

@@ -28,9 +28,30 @@ test.describe("Home and devices", () => {
     await withTwoTvs(lab);
     await lab.open();
     await expect(page.getByText("Equipos listos: 2")).toBeVisible();
-    await page.getByRole("group").getByRole("button", { name: "Cuarto" }).click();
+    await page.getByRole("button", { name: "Habitaciones" }).click();
+    await page.getByRole("option", { name: "Cuarto" }).click();
     await expect(lab.button(/^Toshiba/)).toBeHidden();
     await expect(lab.button(/^Roku/)).toBeVisible();
+  });
+
+  test("opens the room menu and filters the saved devices", async ({ lab, page }) => {
+    const rooms = ["Sala", "Sala San Juan", "Colmado", "Patio", "Cuarto de huéspedes", "Cocina", "Terraza", "Oficina", "Habitación", "Balcón"];
+    for (const [index, room] of rooms.entries()) {
+      lab.saved({ id: `tv-${index}`, name: `TV ${index + 1}`, room, brand: "Roku", platform: "roku", host: `10.77.0.${30 + index}`, token: `roku-${index}` });
+    }
+    await lab.open();
+    const toggle = page.getByRole("button", { name: "Habitaciones" });
+    await expect(toggle).toHaveText("Todas");
+    await expect(page.getByRole("listbox", { name: "Habitaciones" })).toBeHidden();
+    await toggle.click();
+    const menu = page.getByRole("listbox", { name: "Habitaciones" });
+    await expect(menu).toBeVisible();
+    for (const room of ["Todas", ...rooms]) await expect(menu.getByRole("option", { name: room, exact: true })).toBeVisible();
+    await menu.getByRole("option", { name: "Colmado", exact: true }).click();
+    await expect(toggle).toHaveText("Colmado");
+    await expect(menu).toBeHidden();
+    await expect(lab.button(/^TV 3/)).toBeVisible();
+    await expect(lab.button(/^TV 1/)).toBeHidden();
   });
 
   test("runs quick actions on the chosen device", async ({ lab }) => {

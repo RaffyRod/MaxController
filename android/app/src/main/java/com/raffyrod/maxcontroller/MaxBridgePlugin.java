@@ -22,6 +22,7 @@ public class MaxBridgePlugin extends Plugin {
     private FireTvRemote fireTv;
     private RokuRemote roku;
     private WebRemote webRemote;
+    private LgRemote lg;
     private LanScanner scanner;
     private BluetoothHidRemote bluetooth;
     private final Map<String, String> platforms = new HashMap<>();
@@ -153,6 +154,8 @@ public class MaxBridgePlugin extends Plugin {
                     linked = keepOrRefresh(RemoteKeys.realFireToken(token), fireTv.tokenWorks(host, token), fireTv.speaks(host, true) || LanHttp.portOpen(host, 8080, 350));
                 } else if ("vizio".equals(platform) || vizio.speaks(host, true)) {
                     linked = keepOrRefresh(token != null && !token.isEmpty(), vizio.tokenWorks(host, token), vizio.speaks(host, true));
+                } else if ("lg".equals(platform) || LgRemote.speaks(host, true)) {
+                    linked = keepOrRefresh(token != null && !token.isEmpty() && !token.endsWith("-token"), lg.linked(host, token), LgRemote.speaks(host, true));
                 } else if ("androidtv".equals(platform) || AndroidTvRemote.speaks(host, true)) {
                     linked = keepOrRefresh(RemoteKeys.realPairToken(token), androidTv.linked(host), AndroidTvRemote.speaks(host, true));
                 } else {
@@ -191,7 +194,9 @@ public class MaxBridgePlugin extends Plugin {
                     platform = "roku";
                 } else if ("firetv".equals(platform)) {
                     fireTv.showPin(host);
-                } else if ("samsung".equals(platform) || "lg".equals(platform)) {
+                } else if ("lg".equals(platform)) {
+                    result.put("pair", lg.startPair(host));
+                } else if ("samsung".equals(platform)) {
                     webRemote.command(host, platform, null, null);
                 } else if ("vizio".equals(platform)) {
                     vizio.startPair(host);
@@ -274,7 +279,9 @@ public class MaxBridgePlugin extends Plugin {
                     token = vizio.finishPair(host, pin);
                 } else if ("androidtv".equals(platform)) {
                     token = androidTv.finishPair(host, pin);
-                } else if ("samsung".equals(platform) || "lg".equals(platform)) {
+                } else if ("lg".equals(platform)) {
+                    token = lg.finishPair(host, pin);
+                } else if ("samsung".equals(platform)) {
                     String paired = webRemote.command(host, platform, null, null);
                     token = paired != null && !paired.isEmpty() ? paired : platform + "-token";
                 } else if ("roku".equals(platform)) {
@@ -321,7 +328,8 @@ public class MaxBridgePlugin extends Plugin {
                 else if ("firetv".equals(platform)) fireTv.command(host, token, command, target, text);
                 else if ("vizio".equals(platform)) vizio.command(host, token, command, target, text);
                 else if ("androidtv".equals(platform)) androidTv.command(host, command, target, text);
-                else if ("samsung".equals(platform) || "lg".equals(platform)) webRemote.command(host, platform, token, command);
+                else if ("lg".equals(platform)) lg.command(host, token, command, target, text);
+                else if ("samsung".equals(platform)) webRemote.command(host, platform, token, command);
                 else throw new Exception("Esta TV todavía no se puede controlar por Wi-Fi");
                 result.put("ok", true);
                 call.resolve(result);
@@ -375,6 +383,7 @@ public class MaxBridgePlugin extends Plugin {
         if (fireTv == null) fireTv = new FireTvRemote();
         if (roku == null) roku = new RokuRemote();
         if (webRemote == null) webRemote = new WebRemote();
+        if (lg == null) lg = new LgRemote();
         if (scanner == null) scanner = new LanScanner(getContext(), fireTv, vizio);
         if (bluetooth == null) bluetooth = new BluetoothHidRemote(getContext());
     }

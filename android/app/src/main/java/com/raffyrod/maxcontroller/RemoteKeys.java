@@ -73,8 +73,20 @@ final class RemoteKeys {
         if ("ok".equals(command)) return "ENTER";
         if ("vol-up".equals(command)) return "VOLUMEUP";
         if ("vol-down".equals(command)) return "VOLUMEDOWN";
+        if ("mute".equals(command)) return "MUTE";
+        if ("ch-up".equals(command)) return "CHANNELUP";
+        if ("ch-down".equals(command)) return "CHANNELDOWN";
         if ("back".equals(command)) return "BACK";
         if ("home".equals(command)) return "HOME";
+        if ("up".equals(command)) return "UP";
+        if ("down".equals(command)) return "DOWN";
+        if ("left".equals(command)) return "LEFT";
+        if ("right".equals(command)) return "RIGHT";
+        if ("play".equals(command)) return "PLAY";
+        if ("rewind".equals(command)) return "REWIND";
+        if ("forward".equals(command)) return "FASTFORWARD";
+        if ("guide".equals(command)) return "GUIDE";
+        if ("menu".equals(command) || "settings".equals(command)) return "MENU";
         if ("input".equals(command) || (command != null && command.startsWith("hdmi"))) return "INPUT";
         return command == null ? "HOME" : command.toUpperCase(Locale.US).replace("-", "");
     }

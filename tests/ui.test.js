@@ -4,7 +4,7 @@ import { commandId, touchCommand } from "../app/commands.js";
 import { letterKeys, NUMBER_KEYS, SYMBOL_KEYS } from "../app/keyboard-layout.js";
 import { backTarget, displayRoom, greetingKey, navName, pairLost, platformLabel } from "../app/nav.js";
 import { pairView } from "../app/pair-view.js";
-import { deviceListMarkup, homeSessionMarkup, scanButtonsMarkup } from "../app/views.js";
+import { deviceListMarkup, homeSessionMarkup, roomMenuMarkup, scanButtonsMarkup } from "../app/views.js";
 import { t } from "../app/i18n.js";
 
 const tx = (key, vars) => t("es", key, vars);
@@ -54,6 +54,23 @@ test("keyboard layout keeps numbers, ñ and symbols", () => {
   assert.equal(letterKeys(false).includes("ñ"), true);
   assert.equal(letterKeys(true).includes("Ñ"), true);
   assert.equal(SYMBOL_KEYS.includes("¿"), true);
+});
+
+test("room menu lists every saved room under the current choice", () => {
+  const devices = [
+    { room: "Sala" },
+    { room: "Colmado" },
+    { room: "Sala San Juan" },
+  ];
+  const closed = roomMenuMarkup(devices, "", false, tx);
+  assert.match(closed, /aria-expanded="false"/);
+  assert.match(closed, /<span>Todas<\/span>/);
+  assert.match(closed, /hidden/);
+  const open = roomMenuMarkup(devices, "Colmado", true, tx);
+  assert.match(open, /aria-expanded="true"/);
+  assert.match(open, /<span>Colmado<\/span>/);
+  assert.match(open, /data-room="Sala San Juan"/);
+  assert.doesNotMatch(open, / hidden/);
 });
 
 test("home markup asks to pair an unlinked TV and lists saved devices", () => {
@@ -150,6 +167,8 @@ test("PIN entry keeps only the characters each TV accepts", async () => {
   const { cleanPin, pinExpired, pinKeys } = await import("../app/pair-view.js");
   assert.equal(cleanPin("a1b2c3ff", 6), "A1B2C3");
   assert.equal(cleanPin("12a45", 4), "1245");
+  assert.equal(cleanPin("12ab3456789", 8), "12345678");
+  assert.equal(pinKeys(8).join(""), "1234567890");
   assert.equal(pinKeys(6).length, 16);
   assert.equal(pinExpired("Pide el PIN otra vez"), true);
   assert.equal(pinExpired("PIN incorrecto"), false);

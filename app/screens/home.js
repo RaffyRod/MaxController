@@ -1,18 +1,19 @@
 import { BASE_CATALOG, activeDevice } from "../../src/logic/index.js";
 import { icon } from "../icons.js";
 import { runtime, tx } from "../runtime.js";
-import { deviceConfirmMarkup, deviceListMarkup, homeLead, homeSessionMarkup, roomChipsMarkup, roomNames } from "../views.js";
+import { deviceConfirmMarkup, deviceListMarkup, homeLead, homeSessionMarkup, roomMenuMarkup, roomNames } from "../views.js";
 
 export function renderHome() {
   const list = document.querySelector("#device-list");
   const lead = document.querySelector("#home-lead");
-  const chips = document.querySelector("#room-chips");
+  const menu = document.querySelector("#room-pick");
   const devices = runtime.state.devices;
   if (runtime.roomFilter && !roomNames(devices, tx).includes(runtime.roomFilter)) runtime.roomFilter = "";
+  if (!devices.length) runtime.roomMenuOpen = false;
   if (lead) lead.textContent = homeLead(devices, tx);
-  if (chips) {
-    chips.hidden = !devices.length;
-    chips.innerHTML = roomChipsMarkup(devices, runtime.roomFilter, tx);
+  if (menu) {
+    menu.hidden = !devices.length;
+    menu.innerHTML = roomMenuMarkup(devices, runtime.roomFilter, runtime.roomMenuOpen, tx);
   }
   if (!list) return;
   const doomed = runtime.confirmDelete && devices.find((item) => item.id === runtime.confirmDelete);
