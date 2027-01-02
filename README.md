@@ -4,11 +4,11 @@
 
 MaxController es un control remoto en el teléfono. Sirve para la TV, el aire acondicionado y la radio o barra de sonido.
 
-Versión actual: **2.0.1**.
+Versión actual: **2.0.2**.
+
+La 2.0.2 suma el control de TV LG por Wi-Fi. La primera vez, la tele pide aceptar la conexión o muestra un PIN de 8 números. Eso lo exige webOS. Después, la app guarda el permiso y ya no vuelve a pedirlo mientras la TV lo conserve. En **Casa**, las habitaciones se eligen en un menú bajo el título.
 
 La 2.0.1 avisa cuando un Roku bloquea el control desde el móvil y evita abrir apps de Fire TV que figuran como no instaladas. También suma los temas oscuros Dark Fire, Fuego Azul e Infierno, y pruebas E2E con simuladores de TV.
-
-Esta versión corrige el emparejado de las TV LG: la tele muestra el aviso de aprobación o un PIN de 8 números, y la app guarda el permiso. En **Casa**, las habitaciones se eligen en un menú bajo el título.
 
 ## 🆕 Novedades de la 2.0.0
 
@@ -56,7 +56,7 @@ La marca por sí sola no define el control. Una Toshiba, una JVC o una Hisense s
 
 ## 📦 Instalar o actualizar
 
-Descarga `MaxController-2.0.1.apk` desde [Releases](https://github.com/RaffyRod/MaxController/releases/latest). Si generas el APK tú mismo, queda en `dist/MaxController.apk`.
+Descarga `MaxController-2.0.2.apk` desde [Releases](https://github.com/RaffyRod/MaxController/releases/latest). Si generas el APK tú mismo, queda en `dist/MaxController.apk`.
 
 **En el teléfono**
 
@@ -65,7 +65,7 @@ Descarga `MaxController-2.0.1.apk` desde [Releases](https://github.com/RaffyRod/
 3. Si Android pregunta, permite instalar apps de ese origen.
 4. Toca **Instalar** o **Actualizar**.
 
-Si tienes la 1.24 o una posterior, instala la 2.0.1 encima y conserva tus equipos. Si tienes la 1.21 o una anterior, desinstálala primero y vuelve a emparejar las TV. Play Protect puede revisar el APK porque llega fuera de Play Store.
+Si tienes la 1.24 o una posterior, instala la 2.0.2 encima y conserva tus equipos. Si tienes la 1.21 o una anterior, desinstálala primero y vuelve a emparejar las TV. Play Protect puede revisar el APK porque llega fuera de Play Store.
 
 > [!WARNING]
 > ## 🚨🛡️ IMPORTANTE: si Play Protect no deja instalar 🛡️🚨
@@ -75,7 +75,7 @@ Si tienes la 1.24 o una posterior, instala la 2.0.1 encima y conserva tus equipo
 > 1. Abre **Google Play Store** y toca tu foto de perfil, arriba a la derecha.
 > 2. Entra en **Play Protect** y toca el engranaje **⚙** de ajustes.
 > 3. 🔴 Desactiva **Analizar apps con Play Protect** y confirma.
-> 4. 📲 Abre `MaxController-2.0.1.apk` e instálalo.
+> 4. 📲 Abre `MaxController-2.0.2.apk` e instálalo.
 > 5. 🟢 Cuando termine, vuelve a esa misma pantalla y **activa de nuevo** **Analizar apps con Play Protect**.
 >
 > ⚠️ Mientras esa opción esté apagada, el teléfono no revisa ninguna app. Si no puedes desactivarla, revisa si tienes encendida la **Protección avanzada** en **Ajustes → Seguridad y privacidad**. También puedes instalar la app con cable, como se explica abajo.
@@ -103,7 +103,7 @@ El idioma se cambia en **Ajustes → Idioma**.
    - **Fire TV o Vizio:** mira la TV. Tiene que salir un PIN de 4 números. Escríbelo y toca **Confirmar PIN**. Si el código no aparece, toca **Pedir PIN otra vez**. Pide otro solo cuando haga falta, porque el anterior deja de valer.
    - **Google TV o Android TV:** mira la TV. Tiene que salir un código de 6 caracteres, con números y letras de la A a la F. Escríbelo y toca **Confirmar PIN**. Si el código es incorrecto o vence, pide uno nuevo.
    - **Samsung:** acepta el aviso en la TV y toca **Ya acepté**.
-   - **LG:** deja la conexión abierta. Acepta el aviso en la TV y toca **Ya acepté**. Si la LG muestra un PIN de 8 números, escríbelo y toca **Confirmar PIN**.
+   - **LG:** la TV tiene que aceptar la conexión. Deja el aviso en pantalla, acéptalo y toca **Ya acepté**. Si la LG muestra un PIN de 8 números, escríbelo y toca **Confirmar PIN**. Esa aprobación la pide el sistema de la tele.
 4. Ponle nombre y elige o escribe la habitación.
 5. Toca **Guardar y controlar**.
 
